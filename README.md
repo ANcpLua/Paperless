@@ -45,7 +45,8 @@ Contributor & agent conventions live in [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` is
 ## Quick start
 
 ```bash
-docker compose up -d                    # postgres, rabbitmq, minio, elasticsearch
+cp .env.example .env                    # local defaults; add your Gemini key for AI summaries
+docker compose up -d                    # infrastructure, REST API, OCR/GenAI worker, Blazor UI at http://localhost
 ./build.sh Compile                      # NUKE: builds the slnx end-to-end
 ./build.sh UnitTests                    # MTP v2 + xUnit v3
 ./build.sh IntegrationTests             # Testcontainers
