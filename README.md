@@ -40,7 +40,7 @@ Paperless.slnx                          # MSBuild slnx (modern format)
 
 The production demo UI is **PaperlessUI.Blazor** (Interactive Server), which nginx serves at `/` in `compose.yaml` — a vanilla-Blazor port of the original `PaperlessREST/wwwroot/` SPA that it replaced at the root. React and Angular are parallel SDK-stack implementations consuming the same `/api/*` surface (built/validated in CI, not deployed in compose). The `wwwroot/` SPA still ships via `UseStaticFiles`.
 
-Contributor & agent conventions live in [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` is a symlink to it).
+Contributor & agent conventions live in [`CLAUDE.md`](CLAUDE.md).
 
 ## Quick start
 
