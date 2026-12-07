@@ -152,7 +152,6 @@ Inline versions drift; treat `Version.props` + `Directory.Packages.props` as the
 
 ## House rules
 
-- Branch protection on `main` requires `Build & Test (backend)` green. No admin bypass.
-- No commits to `main` directly — PR everything.
-- No "AI slop" in PR titles/bodies. Write what the change does and why, no meta narration.
+- Commit directly to `main` after the local gate passes and push at once (no pull request required; as of 2026-12-07 GitHub branch protection on `main` blocks force-pushes and deletions, with `enforce_admins: false` and no required PR reviews or status checks).
+- No "AI slop" in commit messages or PR titles/bodies. Write what the change does and why, no meta narration.
 - Don't rewrite a test to pass; rewrite the production code (or the timing) to make the assertion truthful. See `OcrWorker.EmptyStream_CompletesGracefully` for the canonical fix.
