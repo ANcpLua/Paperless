@@ -38,9 +38,9 @@ public class OcrWorker(
 
 			ErrorOr<OcrEvent> result = await processor.ProcessDocumentAsync(request, cancellationToken);
 
-			if (result.IsError)
+			if (result.Value is Failure failure)
 			{
-				Error error = result.FirstError;
+				Error error = failure.Errors[0];
 				logger.LogWarning(
 					"OCR job {JobId} failed: [{Code}] {Description}",
 					request.JobId,
@@ -60,7 +60,7 @@ public class OcrWorker(
 				return;
 			}
 
-			OcrEvent ocrResult = result.Value;
+			OcrEvent ocrResult = result.SuccessValue;
 
 			// Publish the processor's result directly — reconstructing an OcrEvent with
 			// identical field values added no behavior and obscured the pass-through.

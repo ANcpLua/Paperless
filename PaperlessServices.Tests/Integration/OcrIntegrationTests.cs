@@ -18,7 +18,7 @@ public class OcrIntegrationTests(SharedContainerFixture fixture)
 
 		// Assert
 		errorOrResult.IsError.Should().BeFalse();
-		errorOrResult.Value.Should().Satisfy<OcrEvent>(result =>
+		errorOrResult.SuccessValue.Should().Satisfy<OcrEvent>(result =>
 		{
 			result.Status.Should().Be("Completed");
 			result.Text.Should().Contain("INV-2024-001");
@@ -59,7 +59,7 @@ public class OcrIntegrationTests(SharedContainerFixture fixture)
 		errorOrResults.Should().AllSatisfy(r =>
 		{
 			r.IsError.Should().BeFalse();
-			r.Value.Status.Should().Be("Completed");
+			r.SuccessValue.Status.Should().Be("Completed");
 		});
 	}
 }

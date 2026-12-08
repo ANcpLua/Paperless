@@ -66,7 +66,7 @@ public class SearchIndexIntegrationTests(SharedContainerFixture fixture)
 
 		// Assert - processing succeeded
 		errorOrResult.IsError.Should().BeFalse();
-		errorOrResult.Value.Status.Should().Be("Completed");
+		errorOrResult.SuccessValue.Status.Should().Be("Completed");
 
 		// Check if indexing failed during processing (SearchIndexService logs warning but continues)
 		bool indexingFailed = Logs.GetSnapshot()

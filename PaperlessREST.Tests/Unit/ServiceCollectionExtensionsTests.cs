@@ -352,15 +352,15 @@ public sealed class ServiceCollectionExtensionsTests
 	}
 
 	[Fact]
-	public void MapEndpoints_WhenIsDev_ScalarConfigureCallback_SetsTitleServersAndTheme()
+	public async Task MapEndpoints_WhenIsDev_ScalarConfigureCallback_SetsTitleServersAndTheme()
 	{
 		var builder = CreateWiredBuilder("Development");
 		var app = builder.Build();
 
 		app.MapEndpoints();
 
-		// Scalar's MapScalarApiReference captures the options Action inside the request delegate
-		// (it runs lazily on HTTP request, not at map time). Extract it via the documented
+		// Scalar 3.x wraps the MapScalarApiReference options Action in a Func<ScalarOptions, HttpContext, Task>
+		// inside the request delegate (it runs lazily on HTTP request, not at map time). Extract it via the
 		// internal field path and invoke it manually to verify the production lambda body.
 		var scalarEndpoint = ((IEndpointRouteBuilder)app).DataSources
 			.SelectMany(s => s.Endpoints)
@@ -376,12 +376,12 @@ public sealed class ServiceCollectionExtensionsTests
 		var configureField = scalarClosure.GetType()
 			.GetField("configureOptions", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance)!;
 		var productionConfigure =
-			(Action<ScalarOptions, HttpContext>)configureField.GetValue(scalarClosure)!;
+			(Func<ScalarOptions, HttpContext, Task>)configureField.GetValue(scalarClosure)!;
 
 		ScalarOptions scalarOpts = new();
 		DefaultHttpContext http = new();
 
-		productionConfigure(scalarOpts, http);
+		await productionConfigure(scalarOpts, http);
 
 		scalarOpts.Title.Should().Be("Paperless OCR API");
 		scalarOpts.Servers.Should().NotBeNull();

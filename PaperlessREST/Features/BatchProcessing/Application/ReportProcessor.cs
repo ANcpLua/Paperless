@@ -13,12 +13,12 @@ public sealed class ReportProcessor(
 	public async Task<ErrorOr<ProcessingResult>> ProcessAsync(string path, CancellationToken ct)
 	{
 		var parseResult = await ParseAndValidateXmlAsync(path);
-		if (parseResult.IsError)
+		if (parseResult.Value is Failure failure)
 		{
-			return parseResult.Errors.ToArray();
+			return failure;
 		}
 
-		var (dto, date) = parseResult.Value;
+		var (dto, date) = parseResult.SuccessValue;
 
 		if (dto.Documents.Count is 0)
 		{

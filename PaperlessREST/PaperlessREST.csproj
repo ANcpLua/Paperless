@@ -3,6 +3,9 @@
 	<PropertyGroup>
 		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
 		<IsPackable>false</IsPackable>
+		<!-- Asp.Versioning 10.2.x AV0029/AV0030 push Asp.Versioning.OpenApi and also fire on
+		     Microsoft.AspNetCore.OpenApi / ErrorOrX generated files. PaperlessREST registers a single v1 doc via AddOpenApi(). -->
+		<NoWarn>$(NoWarn);AV0029;AV0030</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

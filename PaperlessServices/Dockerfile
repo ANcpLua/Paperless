@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:7644f992230d35cf230017189d4038c0ae0f7388b13f4f7ae1900a155bafb597 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:11.0@sha256:529e320c926237e4e65460db697c580d8f83c0c573bb340e6846a7e8d46cb8bf AS base
 
 # Privileged ops (apt install of ghostscript + tesseract-ocr) require root;
 # the final USER directive drops back to the base image's non-root 'app' user
@@ -13,7 +13,7 @@ USER app
 WORKDIR /app
 EXPOSE 8082
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:ea8bde36c11b6e7eec2656d0e59101d4462f6bd630730f2c8201ed0572b295d5 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:df45bb838cf806ad4436aac1bf2246187824dd6b87c7c6d08b35238a33a57112 AS build
 ARG BUILD_CONFIGURATION=Release
 ENV DOCKER_BUILD=true
 WORKDIR /src

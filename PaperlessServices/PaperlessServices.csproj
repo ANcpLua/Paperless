@@ -24,7 +24,6 @@
 		<PackageReference Include="Elastic.Clients.Elasticsearch"/>
 		<PackageReference Include="ErrorOrX"/>
 		<PackageReference Include="Microsoft.Extensions.Hosting"/>
-		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions"/>
 		<PackageReference Include="Microsoft.Extensions.Options.DataAnnotations"/>
 		<PackageReference Include="Microsoft.Extensions.Telemetry.Abstractions"/>
 		<PackageReference Include="Minio"/>

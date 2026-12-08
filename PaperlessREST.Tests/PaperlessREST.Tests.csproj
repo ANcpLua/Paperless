@@ -13,6 +13,9 @@
 		<UseMicrosoftTestingPlatform>true</UseMicrosoftTestingPlatform>
 		<RootNamespace>PaperlessREST.Tests</RootNamespace>
 		<NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
+		<!-- .NET 11.0.100 StaticWebAssets JSModules target fails in Debug when a Web-SDK test project
+		     references another Web-SDK project (BlazorWeb.HotReload lib.module.js has no matching endpoint). -->
+		<StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
 	</PropertyGroup>
 
 	<ItemGroup>

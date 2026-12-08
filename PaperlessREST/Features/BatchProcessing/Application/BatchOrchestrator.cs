@@ -108,21 +108,23 @@ public sealed class BatchOrchestrator(
 
 		var result = await processor.ProcessAsync(path, ct);
 
-		if (result.IsError)
+		if (result.Value is Failure failure)
 		{
+			var first = failure.Errors[0];
 			logger.LogError(
 				"File {File} quarantined: [{Code}] {Description}",
-				originalName, result.FirstError.Code, result.FirstError.Description);
+				originalName, first.Code, first.Description);
 
 			MoveFileOrThrow(path, _opts.ErrorPath, originalName, FailedExt);
 			return false;
 		}
 
+		var processed = result.SuccessValue;
 		MoveFileOrThrow(path, _opts.ArchivePath, originalName);
 
 		logger.LogInformation(
 			"Successfully processed {File}: {Processed} processed, {Skipped} skipped",
-			originalName, result.Value.ProcessedCount, result.Value.SkippedCount);
+			originalName, processed.ProcessedCount, processed.SkippedCount);
 
 		return true;
 	}

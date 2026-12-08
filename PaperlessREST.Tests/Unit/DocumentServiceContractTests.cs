@@ -68,7 +68,7 @@ public sealed class DocumentServiceContractTests : DocumentServiceTestBase
 
 		using AssertionScope _ = new();
 		result.IsError.Should().BeFalse();
-		Document saved = result.Value;
+		Document saved = result.SuccessValue;
 		string expectedStoragePath = $"documents/{s_uploadedAt.UtcDateTime:yyyy-MM}/{saved.Id}.pdf";
 
 		saved.FileName.Should().Be(FileName);
@@ -236,7 +236,7 @@ public sealed class DocumentServiceContractTests : DocumentServiceTestBase
 
 		using AssertionScope _ = new();
 		result.IsError.Should().BeFalse();
-		result.Value.Should().Be(Result.Updated);
+		result.SuccessValue.Should().Be(Result.Updated);
 
 		documentGivenToRepository.Should().NotBeNull();
 		documentGivenToRepository!.Status.Should().Be(expectedStatus);
@@ -328,7 +328,7 @@ public sealed class DocumentServiceContractTests : DocumentServiceTestBase
 
 		using AssertionScope _ = new();
 		result.IsError.Should().BeFalse();
-		result.Value.Should().Be(Result.Updated);
+		result.SuccessValue.Should().Be(Result.Updated);
 		ShouldHaveLog(LogLevel.Information, "GenAI summary", Summary.Length.ToString());
 	}
 
@@ -366,7 +366,7 @@ public sealed class DocumentServiceContractTests : DocumentServiceTestBase
 
 		using AssertionScope _ = new();
 		result.IsError.Should().BeFalse();
-		result.Value.Should().Be(Result.Deleted);
+		result.SuccessValue.Should().Be(Result.Deleted);
 		ShouldHaveLog(LogLevel.Information, "deleted successfully", document.Id.ToString());
 	}
 
@@ -463,7 +463,7 @@ public sealed class DocumentServiceContractTests : DocumentServiceTestBase
 
 		using AssertionScope _ = new();
 		result.IsError.Should().BeFalse();
-		result.Value.Should().BeSameAs(document);
+		result.SuccessValue.Should().BeSameAs(document);
 	}
 
 	[Fact]

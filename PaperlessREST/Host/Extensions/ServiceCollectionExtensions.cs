@@ -360,6 +360,7 @@ public static class ServiceCollectionExtensions
 				v.DefaultApiVersion = new ApiVersion(1, 0);
 				v.AssumeDefaultVersionWhenUnspecified = true;
 				v.ReportApiVersions = true;
+				v.ApiVersionReader = new UrlSegmentApiVersionReader();
 			}).AddApiExplorer(static opts =>
 			{
 				opts.GroupNameFormat = "'v'VVV";

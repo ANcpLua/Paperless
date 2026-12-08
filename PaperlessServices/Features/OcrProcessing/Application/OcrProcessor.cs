@@ -18,21 +18,21 @@ public class OcrProcessor(
 	{
 		// Step 1: Download PDF from storage
 		ErrorOr<Stream> streamResult = await DownloadAsync(command.FilePath, cancellationToken);
-		if (streamResult.IsError)
+		if (streamResult.Value is Failure streamFailure)
 		{
-			return streamResult.Errors.ToArray();
+			return streamFailure;
 		}
 
-		await using Stream stream = streamResult.Value;
+		await using Stream stream = streamResult.SuccessValue;
 
 		// Step 2: Extract text using OCR
 		ErrorOr<string> textResult = await pdfExtractor.ExtractTextAsync(stream, cancellationToken);
-		if (textResult.IsError)
+		if (textResult.Value is Failure textFailure)
 		{
-			return textResult.Errors.ToArray();
+			return textFailure;
 		}
 
-		string text = textResult.Value;
+		string text = textResult.SuccessValue;
 
 		// Step 3: Index document in search engine
 		await searchService.IndexDocumentAsync(

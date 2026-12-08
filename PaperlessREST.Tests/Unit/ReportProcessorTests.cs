@@ -198,8 +198,8 @@ public sealed class ReportProcessorTests : IDisposable
 
 		// Assert
 		result.IsError.Should().BeFalse();
-		result.Value.ProcessedCount.Should().Be(0);
-		result.Value.SkippedCount.Should().Be(0);
+		result.SuccessValue.ProcessedCount.Should().Be(0);
+		result.SuccessValue.SkippedCount.Should().Be(0);
 	}
 
 	[Fact]
@@ -268,8 +268,8 @@ public sealed class ReportProcessorTests : IDisposable
 
 		// Assert
 		result.IsError.Should().BeFalse();
-		result.Value.ProcessedCount.Should().Be(expectedProcessed);
-		result.Value.SkippedCount.Should().Be(expectedSkipped);
+		result.SuccessValue.ProcessedCount.Should().Be(expectedProcessed);
+		result.SuccessValue.SkippedCount.Should().Be(expectedSkipped);
 	}
 
 	[Fact]
@@ -306,8 +306,8 @@ public sealed class ReportProcessorTests : IDisposable
 
 		// Assert
 		result.IsError.Should().BeFalse();
-		result.Value.ProcessedCount.Should().Be(0);
-		result.Value.SkippedCount.Should().Be(2);
+		result.SuccessValue.ProcessedCount.Should().Be(0);
+		result.SuccessValue.SkippedCount.Should().Be(2);
 	}
 
 	[Fact]
@@ -345,8 +345,8 @@ public sealed class ReportProcessorTests : IDisposable
 
 		// Assert
 		result.IsError.Should().BeFalse();
-		result.Value.ProcessedCount.Should().Be(1);
-		result.Value.SkippedCount.Should().Be(1);
+		result.SuccessValue.ProcessedCount.Should().Be(1);
+		result.SuccessValue.SkippedCount.Should().Be(1);
 	}
 
 	[Fact]
@@ -384,7 +384,7 @@ public sealed class ReportProcessorTests : IDisposable
 
 		// Assert
 		result.IsError.Should().BeFalse();
-		result.Value.ProcessedCount.Should().Be(1);
+		result.SuccessValue.ProcessedCount.Should().Be(1);
 	}
 
 	[Fact]
@@ -421,8 +421,8 @@ public sealed class ReportProcessorTests : IDisposable
 
 		// Assert
 		result.IsError.Should().BeFalse();
-		result.Value.ProcessedCount.Should().Be(2);
-		result.Value.SkippedCount.Should().Be(0);
+		result.SuccessValue.ProcessedCount.Should().Be(2);
+		result.SuccessValue.SkippedCount.Should().Be(0);
 	}
 
 	[Fact]

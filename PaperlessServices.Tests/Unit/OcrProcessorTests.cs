@@ -147,9 +147,9 @@ public sealed class OcrProcessorTests : IDisposable
 
 		// Assert
 		result.IsError.Should().BeFalse();
-		result.Value.JobId.Should().Be(s_testJobId);
-		result.Value.Status.Should().Be("Completed");
-		result.Value.Text.Should().Be(ExtractedOcrText);
+		result.SuccessValue.JobId.Should().Be(s_testJobId);
+		result.SuccessValue.Status.Should().Be("Completed");
+		result.SuccessValue.Text.Should().Be(ExtractedOcrText);
 		pdfStream.CanRead.Should().BeFalse("OcrProcessor owns the downloaded stream");
 	}
 
@@ -377,8 +377,8 @@ public sealed class OcrProcessorTests : IDisposable
 
 		// Assert - Empty text is valid result
 		result.IsError.Should().BeFalse();
-		result.Value.Status.Should().Be("Completed");
-		result.Value.Text.Should().BeEmpty();
+		result.SuccessValue.Status.Should().Be("Completed");
+		result.SuccessValue.Text.Should().BeEmpty();
 	}
 
 	[Fact]
@@ -404,6 +404,6 @@ public sealed class OcrProcessorTests : IDisposable
 
 		// Assert
 		result.IsError.Should().BeFalse();
-		result.Value.Text.Should().HaveLength(100_000);
+		result.SuccessValue.Text.Should().HaveLength(100_000);
 	}
 }

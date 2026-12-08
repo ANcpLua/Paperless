@@ -232,11 +232,7 @@
         }
     }
 
-    private async Task RefreshAsync()
-    {
-        await LoadDocumentsAsync();
-        StateHasChanged();
-    }
+    private Task RefreshAsync() => LoadDocumentsAsync();
 
     private async Task OnFilesSelectedAsync(InputFileChangeEventArgs e)
     {
@@ -275,8 +271,6 @@
 
             Notify($"Uploaded {file.Name}", "success");
         }
-
-        StateHasChanged();
     }
 
     private async Task RunSearchAsync()
@@ -308,8 +302,6 @@
         {
             // Circuit disposed during search.
         }
-
-        StateHasChanged();
     }
 
     private async Task ClearSearchAsync()
@@ -317,7 +309,6 @@
         _searchText = "";
         _activeSearch = "";
         await LoadDocumentsAsync();
-        StateHasChanged();
     }
 
     private async Task OnSearchKeyUpAsync(KeyboardEventArgs e)
@@ -354,8 +345,6 @@
         {
             Notify(outcome.IsNetworkError ? "Error deleting document" : "Delete failed", "danger");
         }
-
-        StateHasChanged();
     }
 
     private void Notify(string message, string level)
