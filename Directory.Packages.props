@@ -69,7 +69,7 @@
     <PackageVersion Include="Testably.Abstractions" Version="$(TestablyAbstractionsVersion)" />
     <PackageVersion Include="Testably.Abstractions.Testing" Version="$(TestablyAbstractionsTestingVersion)" />
     <PackageVersion Include="Testcontainers.Elasticsearch" Version="$(TestcontainersVersion)" />
-    <PackageVersion Include="Testcontainers.Minio" Version="$(TestcontainersMinioVersion)" />
+    <PackageVersion Include="Testcontainers.Minio" Version="$(TestcontainersVersion)" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="$(TestcontainersVersion)" />
     <PackageVersion Include="Testcontainers.RabbitMq" Version="$(TestcontainersVersion)" />
   </ItemGroup>

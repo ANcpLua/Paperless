@@ -70,11 +70,11 @@
     <TestablyAbstractionsVersion>11.1.0</TestablyAbstractionsVersion>
     <!-- renovate: datasource=nuget depName=Testably.Abstractions.Testing -->
     <TestablyAbstractionsTestingVersion>8.1.2</TestablyAbstractionsTestingVersion>
-    <!-- renovate: datasource=nuget depName=Testcontainers.PostgreSql -->
-    <TestcontainersVersion>4.17.0</TestcontainersVersion>
-    <!-- Testcontainers.Minio's latest release on nuget.org is 4.15.0 (depends on Testcontainers >= 4.15.0). Checked 2026-12-08. -->
+    <!-- All Testcontainers.* packages must move together: Testcontainers 4.17.0 changed
+         ContainerConfiguration..ctor, throwing MissingMethodException from Testcontainers.Minio 4.15.0
+         (the latest Minio release on nuget.org). Verified 2026-12-08. -->
     <!-- renovate: datasource=nuget depName=Testcontainers.Minio -->
-    <TestcontainersMinioVersion>4.15.0</TestcontainersMinioVersion>
+    <TestcontainersVersion>4.15.0</TestcontainersVersion>
   </PropertyGroup>
 
   <PropertyGroup Label="Build tooling">
