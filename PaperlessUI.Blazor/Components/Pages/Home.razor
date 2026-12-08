@@ -1,6 +1,6 @@
 @page "/"
 @page "/documents"
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.JSInterop
 @using PaperlessUI.Blazor.Models
