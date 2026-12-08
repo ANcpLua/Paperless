@@ -1,16 +1,11 @@
 # Paperless — repo guide for Claude
 
-## Status: unmaintained
+## Status (as of 2026-12-08)
 
-This repository is currently unmaintained until the owner decides otherwise. Don't start work
-here unless a task explicitly asks for it. If work resumes, expect a refactor first: too much has
-changed since.
+- **Backend stays on `.NET 10`** (`10.0.301` + `ANcpLua.NET.Sdk 3.4.42`) until `ErrorOrX` and `ANcpLua.NET.Sdk` finish their `.NET 11` / C# 15 work; do not upgrade the backend to `.NET 11` until asked.
+- **Frontends follow `PaperlessUI.Angular` (1:1 mirror of `ANcpLua/Paperless-Angular`)**: `PaperlessUI.React` and `PaperlessUI.Blazor` are 1:1 copies of the Angular UI (same Bootstrap 5.3 layout, upload zone, search, document cards, dual OCR/GenAI SSE streams, theme toggle, toasts, and `data-testid` surface) so UI work is not reinvented three times.
 
-Paperless was planned as a single repository. The Angular scope was the actual end goal; the
-multi-frontend exists for experimenting, learning and trying things out. It is not a NuGet
-package.
-
-Document management with OCR, AI summarization, and full-text search. .NET 10 backend. Frontend story: the production demo UI served by `compose.yaml`/nginx (at `/`) is **PaperlessUI.Blazor** — an Interactive-Server Blazor port of the original `PaperlessREST/wwwroot/` SPA, which it replaced at the nginx root (drag-drop upload, live OCR + AI-summary over SSE, SignalR circuit). React is the canonical/priority frontend implementation and Angular a parallel one kept for stack comparison; both consume the same `/api/*` backend and are built/validated in CI but are not the deployed compose UI. The `wwwroot/` SPA still ships (served by the REST app's `UseStaticFiles`) as the original Blazor ported from.
+Document management with OCR, AI summarization, and full-text search. .NET 10 backend. Frontend story: **PaperlessUI.Angular** is the reference frontend (Angular 21, 1:1 with `ANcpLua/Paperless-Angular`). **PaperlessUI.Blazor** (Interactive Server, deployed behind nginx at `/` in `compose.yaml`) and **PaperlessUI.React** (Vite 8 + React 19 + TS) mirror it 1:1 against the same `/api/*` backend. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`.
 
 This file is the on-disk source of truth for working in this repo. Read it before touching anything.
 
@@ -27,9 +22,9 @@ Paperless.slnx                       # modern slnx; flat — NUKE 10 doesn't tra
 ├── PaperlessREST.Tests/             # xUnit v3 + Testcontainers
 ├── PaperlessServices.Tests/         # xUnit v3 + Testcontainers
 ├── Paperless.TestSupport/           # Shared test lib — ContainerFixtureBase (template-method) + builders + TestPdf + AsyncCleanup
-├── PaperlessUI.Blazor/              # Blazor Web App (Interactive Server) — production demo UI behind nginx /; in slnx, compiled by backend CI, has Dockerfile + paperless-blazor compose service
-├── PaperlessUI.React/               # Vite + React 19 + TS  (canonical frontend)  — PaperlessUI.React.esproj
-├── PaperlessUI.Angular/             # Angular 21 + pnpm     (parallel implementation) — PaperlessUI.Angular.esproj
+├── PaperlessUI.Blazor/              # Blazor Web App (Interactive Server) — 1:1 mirror of Angular, deployed behind nginx /
+├── PaperlessUI.React/               # Vite 8 + React 19 + TS + Bun — 1:1 mirror of Angular (PaperlessUI.React.esproj)
+├── PaperlessUI.Angular/             # Angular 21 + Bun — reference frontend (PaperlessUI.Angular.esproj)
 ├── Pipeline/                        # NUKE build (Build.csproj)
 ├── docker/, compose.yaml
 └── docs/99_Reference/Rating-Matrix/ # course grading rubric (PDF + xlsx)
@@ -52,12 +47,12 @@ NUKE-based, single entry point. Targets compose via `Pipeline/Components/*.cs` (
 The `ReportCoverage` gate is report-only (thresholds 0/0). CI publishes the markdown
 summary and Codecov diff; regressions surface in PR review, not as a hard build fail.
 
-The React/Angular UIs are `esproj` and build via their pnpm toolchains, never via NUKE. Blazor is a `.csproj` in the slnx, so `./build.sh Compile` builds it like any backend project:
+The React/Angular UIs are `esproj` and build/test via Bun, never via NUKE. Blazor is a `.csproj` in the slnx, so `./build.sh Compile` builds it like any backend project:
 
 ```bash
-cd PaperlessUI.React   && pnpm install --frozen-lockfile && pnpm dev       # canonical
-cd PaperlessUI.Angular && pnpm install --frozen-lockfile && pnpm start     # parallel impl
-dotnet run --project PaperlessUI.Blazor                                    # deployed demo UI (also compiled by ./build.sh Compile)
+cd PaperlessUI.Angular && bun install --frozen-lockfile && bun run start    # reference UI
+cd PaperlessUI.React   && bun install --frozen-lockfile && bun run dev      # 1:1 React copy
+dotnet run --project PaperlessUI.Blazor                                     # 1:1 Blazor copy (deployed behind nginx /)
 ```
 
 ## CI
@@ -66,9 +61,9 @@ dotnet run --project PaperlessUI.Blazor                                    # dep
 
 | job | gate | runs |
 |---|---|---|
-| `Build & Test (backend)` | **required** | NUKE UnitTests → IntegrationTests → Coverage → markdown summary (no hard gate) → Codecov upload |
-| `Build (PaperlessUI.Angular)` | non-blocking | `pnpm install --frozen-lockfile && pnpm run build` (ng's default config is production — do NOT pass `--configuration production` after `--`; pnpm 10 passes `--` literally to scripts) |
-| `Build (PaperlessUI.React)` | non-blocking | `pnpm install --frozen-lockfile && pnpm run build` |
+| `Build & Test (backend)` | **required** | NUKE UnitTests → IntegrationTests → Coverage → markdown summary → Codecov upload |
+| `Build & Test (PaperlessUI.Angular)` | frontend | `bun install --frozen-lockfile && bun run build && bun run test:coverage` (100% per-file Vitest gate) |
+| `Build & Test (PaperlessUI.React)` | frontend | `bun install --frozen-lockfile && bun run lint && bun run build && bun run test:coverage` (100% per-file Vitest gate) |
 
 `PaperlessUI.Blazor` is a `.csproj` in the slnx, so the backend job compiles it as part of the NUKE build — there is no separate Blazor CI job; its Dockerfile + `paperless-blazor` compose service serve it behind nginx at `/`.
 
@@ -145,9 +140,8 @@ Inline versions drift; treat `Version.props` + `Directory.Packages.props` as the
 | Hangfire | 1.8.23 (Hangfire + Hangfire.AspNetCore share `$(HangfireVersion)` MSBuild var; Hangfire.PostgreSql 1.21.1) |
 | xUnit | v3.2.x + MTP v2 (`Version.props:XunitV3MtpV2Version`) |
 | SWEN3.Paperless.RabbitMq | 2.3.1 |
-| React | 19.2 + Vite 8 + TypeScript 6 |
-| Angular | 21 (pnpm 10.30.2 via corepack) |
-| Node | 22 LTS in CI |
+| React | 19.x + Vite 8 + TypeScript 6 (Bun 1.4.5) |
+| Angular | 21 (Bun 1.4.5) |
 | Postgres / RabbitMQ / MinIO / Elasticsearch | 17-alpine / 4.3.0-management / RELEASE-date-pinned / 9.1.3 |
 
 ## House rules

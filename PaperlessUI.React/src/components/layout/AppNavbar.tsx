@@ -1,31 +1,33 @@
-import { NavLink } from 'react-router-dom';
-
-const navLinkClass = ({ isActive }: { isActive: boolean }): string =>
-  `app-navbar__link${isActive ? ' is-active' : ''}`;
+import { useTheme } from '@/core/theme/theme-context';
+import { useDocuments } from '@/features/documents/data/documents-context';
 
 export function AppNavbar() {
+  const theme = useTheme();
+  const docs = useDocuments();
+
   return (
-    <nav className="app-navbar">
-      <NavLink to="/documents" className="app-navbar__brand">
-        Paperless
-      </NavLink>
-      <ul className="app-navbar__links">
-        <li>
-          <NavLink to="/documents" className={navLinkClass}>
-            Documents
-          </NavLink>
-        </li>
-        <li>
-          <NavLink to="/upload" className={navLinkClass}>
-            Upload
-          </NavLink>
-        </li>
-        <li>
-          <NavLink to="/search" className={navLinkClass}>
-            Search
-          </NavLink>
-        </li>
-      </ul>
-    </nav>
+    <>
+      <button
+        className="btn btn-outline-secondary position-fixed top-0 end-0 m-3"
+        style={{ zIndex: 1050 }}
+        type="button"
+        aria-label="Toggle light / dark"
+        data-testid="theme-toggle"
+        onClick={theme.toggle}
+      >
+        <i className={`bi ${theme.theme === 'dark' ? 'bi-sun' : 'bi-moon'}`} />
+      </button>
+
+      {docs.liveDisconnected && (
+        <div
+          className="alert alert-danger position-fixed top-0 end-0 me-3"
+          style={{ marginTop: '60px', zIndex: 1050 }}
+          role="alert"
+          data-testid="sse-status"
+        >
+          <i className="bi bi-wifi-off" /> Live Updates Disconnected
+        </div>
+      )}
+    </>
   );
 }

@@ -1,141 +1,244 @@
 @page "/"
+@page "/documents"
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.JSInterop
 @using PaperlessUI.Blazor.Models
 @using PaperlessUI.Blazor.Services
 @using Polly.Timeout
 @inject PaperlessApiClient Api
 @inject DocumentEventStream Events
+@inject IJSRuntime JS
 @implements IAsyncDisposable
 
-<PageTitle>Paperless OCR System</PageTitle>
+<PageTitle>Paperless – Document OCR System</PageTitle>
 
-<div data-bs-theme="@_theme" class="container-xl py-4">
-    <button class="btn btn-outline-secondary position-fixed top-0 end-0 m-3" style="z-index:1050"
-            title="Toggle light / dark" @onclick="ToggleTheme">
-        <i class="bi @(_theme == "dark" ? "bi-sun" : "bi-moon")"></i>
-    </button>
+<button class="btn btn-outline-secondary position-fixed top-0 end-0 m-3"
+        style="z-index:1050"
+        type="button"
+        aria-label="Toggle light / dark"
+        data-testid="theme-toggle"
+        @onclick="ToggleThemeAsync">
+    <i class="bi @(_theme == "dark" ? "bi-sun" : "bi-moon")"></i>
+</button>
 
-    @if (!Events.Connected)
-    {
-        <div class="alert alert-danger position-fixed top-0 end-0 m-3" style="margin-top:60px!important">
-            <i class="bi bi-wifi-off"></i> Live Updates Disconnected
-        </div>
-    }
-
-    <h1 class="text-center mb-4"><i class="bi bi-file-earmark-text"></i> Paperless OCR System</h1>
-
-    <div class="border border-2 border-primary rounded p-4 text-center bg-body-tertiary mb-4 position-relative">
-        <i class="bi bi-cloud-upload fs-1 text-primary"></i>
-        <h4 class="mt-3 text-body">Upload PDF Documents</h4>
-        <p class="text-body-secondary">Drag and drop PDF files here or click to browse</p>
-        <InputFile OnChange="OnFilesSelected" multiple accept=".pdf"
-                   class="position-absolute top-0 start-0 w-100 h-100 opacity-0"
-                   style="cursor:pointer" />
+@if (!Events.Connected)
+{
+    <div class="alert alert-danger position-fixed top-0 end-0 me-3"
+         style="margin-top:60px; z-index:1050"
+         role="alert"
+         data-testid="sse-status">
+        <i class="bi bi-wifi-off"></i> Live Updates Disconnected
     </div>
+}
+
+<div class="container-xl py-4">
+    <h1 class="text-center mb-4">
+        <i class="bi bi-file-earmark-text"></i> Paperless OCR System
+    </h1>
+
+    <UploadZone OnFilesSelected="OnFilesSelectedAsync" />
 
     <div class="input-group mb-4">
         <span class="input-group-text"><i class="bi bi-search"></i></span>
-        <input class="form-control" placeholder="Search documents…" @bind="_searchText"
-               @bind:event="oninput" @onkeydown="OnSearchKey" />
-        <button class="btn btn-outline-primary" @onclick="RunSearch">Search</button>
-        <button class="btn btn-outline-secondary" @onclick="ClearSearch">Clear</button>
+        <label class="visually-hidden" for="searchInput">Search documents</label>
+        <input id="searchInput"
+               class="form-control"
+               type="text"
+               placeholder="Search documents…"
+               data-testid="search-input"
+               @bind="_searchText"
+               @bind:event="oninput"
+               @onkeyup="OnSearchKeyUpAsync" />
+        <button class="btn btn-outline-primary"
+                type="button"
+                data-testid="search-btn"
+                @onclick="RunSearchAsync">
+            Search
+        </button>
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-testid="clear-btn"
+                @onclick="ClearSearchAsync">
+            Clear
+        </button>
     </div>
 
-    <div class="alert alert-info mb-4">
-        <i class="bi bi-info-circle me-2"></i>
-        <strong>Batch Processing:</strong> Monitor batch jobs via the
-        <a class="alert-link" href="/hangfire">Hangfire Dashboard</a>
+    <div class="alert alert-info mb-4" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            <div>
+                <strong>Batch Processing:</strong> Monitor and manage batch jobs via the
+                <a class="alert-link" href="/hangfire">Hangfire Dashboard</a>
+            </div>
+        </div>
     </div>
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3>Documents</h3>
-        <button class="btn btn-sm btn-outline-primary" @onclick="Refresh">
+        <button class="btn btn-sm btn-outline-primary"
+                type="button"
+                data-testid="refresh-btn"
+                @onclick="RefreshAsync">
             <i class="bi bi-arrow-clockwise"></i> Refresh
         </button>
     </div>
 
-    @if (_documents.Count == 0)
-    {
-        <div class="text-center text-muted py-5">
-            <i class="bi bi-inbox fs-1"></i>
-            <p>@(string.IsNullOrEmpty(_activeSearch) ? "No documents uploaded yet" : "No documents match your search")</p>
-        </div>
-    }
-    else
-    {
-        @foreach (var doc in _documents)
+    <div data-testid="documents-container">
+        @if (_loading)
         {
-            <DocumentCard Doc="doc" OnDelete="Delete" />
+            <div class="text-center text-muted py-5">
+                <div class="spinner-border" role="status"></div>
+            </div>
         }
-    }
+        else if (VisibleDocuments.Count == 0)
+        {
+            <div class="text-center text-muted py-5" data-testid="empty-state">
+                <i class="bi bi-inbox fs-1"></i>
+                <p>@(string.IsNullOrEmpty(_activeSearch) ? "No documents uploaded yet" : "No documents match your search")</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var doc in VisibleDocuments)
+            {
+                <DocumentCard @key="doc.Id" Doc="doc" OnDelete="DeleteAsync" />
+            }
+        }
+    </div>
 </div>
 
-<div class="position-fixed bottom-0 end-0 m-3" style="z-index:1050; max-width:350px">
-    @foreach (var toast in _toasts)
-    {
-        <div class="alert alert-@toast.Level alert-dismissible show mb-2">
-            @toast.Message
-            <button class="btn-close" @onclick="() => _toasts.Remove(toast)"></button>
-        </div>
-    }
-</div>
+<Notifications Items="_toasts" OnDismiss="DismissToast" />
 
 @code {
+    private static readonly TimeSpan s_toastDuration = TimeSpan.FromSeconds(2);
+
+    private readonly CancellationTokenSource _disposeCts = new();
     private readonly List<DocumentDto> _documents = [];
-    private readonly List<Toast> _toasts = [];
+    private readonly List<ToastNotification> _toasts = [];
+    private long _nextToastId;
     private string _searchText = "";
     private string _activeSearch = "";
     private string _theme = "light";
+    private bool _loading = true;
+    private bool _themeHydrated;
 
-    private sealed record Toast(string Message, string Level);
+    private IReadOnlyList<DocumentDto> VisibleDocuments =>
+        string.IsNullOrEmpty(_activeSearch)
+            ? _documents
+            : _documents
+                .Where(d =>
+                    d.FileName.Contains(_activeSearch, StringComparison.OrdinalIgnoreCase) ||
+                    (d.Content?.Contains(_activeSearch, StringComparison.OrdinalIgnoreCase) ?? false))
+                .ToList();
 
     protected override async Task OnInitializedAsync()
     {
-        Events.OnChanged += HandleChanged;
+        Events.OnEvent += HandleStreamEvent;
         Events.Start();
-        await ReloadAsync();
+        await LoadDocumentsAsync();
     }
 
-    private void ToggleTheme() => _theme = _theme == "dark" ? "light" : "dark";
-
-    // SSE callback — runs off the render thread, so marshal onto the circuit.
-    // Signature matches DocumentEventStream's `event EventHandler? OnChanged` (CA1003-clean).
-    private void HandleChanged(object? sender, EventArgs e) => _ = InvokeAsync(async () =>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await ReloadAsync();
+        if (!firstRender || _themeHydrated) return;
+        _themeHydrated = true;
+        try
+        {
+            var stored = await JS.InvokeAsync<string>("paperlessTheme.get");
+            var normalized = string.Equals(stored, "dark", StringComparison.Ordinal) ? "dark" : "light";
+            if (!string.Equals(_theme, normalized, StringComparison.Ordinal))
+            {
+                _theme = normalized;
+                StateHasChanged();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit disconnected before initial theme read completed.
+        }
+        catch (TaskCanceledException)
+        {
+            // Circuit disposed before initial theme read completed.
+        }
+    }
+
+    private async Task ToggleThemeAsync()
+    {
+        _theme = _theme == "dark" ? "light" : "dark";
+        try
+        {
+            await JS.InvokeVoidAsync("paperlessTheme.set", _theme);
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit disconnected while persisting theme.
+        }
+        catch (TaskCanceledException)
+        {
+            // Circuit disposed while persisting theme.
+        }
+    }
+
+    private void HandleStreamEvent(object? sender, DocumentStreamEventArgs e) => _ = InvokeAsync(async () =>
+    {
+        if (!e.IsConnectionChange)
+        {
+            await LoadDocumentsAsync();
+            switch (e.EventType)
+            {
+                case "ocr-completed":
+                    Notify("OCR completed", "success");
+                    break;
+                case "ocr-failed":
+                    Notify("OCR failed", "danger");
+                    break;
+                case "genai-completed":
+                    Notify("Summary generated", "success");
+                    break;
+                case "genai-failed":
+                    Notify("Summary generation failed", "danger");
+                    break;
+            }
+        }
+
         StateHasChanged();
     });
 
-    private async Task ReloadAsync()
+    private async Task LoadDocumentsAsync()
     {
+        _loading = true;
         try
         {
-            var docs = string.IsNullOrEmpty(_activeSearch)
-                ? await Api.GetDocumentsAsync()
-                : await Api.SearchAsync(_activeSearch);
+            var docs = await Api.GetDocumentsAsync(_disposeCts.Token);
             _documents.Clear();
             _documents.AddRange(docs);
         }
-        catch (HttpRequestException ex)
+        catch (HttpRequestException)
         {
-            // Transient network/HTTP fault — surface as toast, keep the existing list.
-            Notify($"Failed to load documents: {ex.Message}", "danger");
+            Notify("Failed to load documents", "danger");
         }
-        catch (TimeoutRejectedException ex)
+        catch (TimeoutRejectedException)
         {
-            // Resilience pipeline timed out (commonly: API still starting up on first load).
-            Notify($"Failed to load documents: {ex.Message}", "danger");
+            Notify("Failed to load documents", "danger");
+        }
+        catch (OperationCanceledException) when (_disposeCts.IsCancellationRequested)
+        {
+            // Circuit disposed during load.
+        }
+        finally
+        {
+            _loading = false;
         }
     }
 
-    private async Task Refresh()
+    private async Task RefreshAsync()
     {
-        await ReloadAsync();
+        await LoadDocumentsAsync();
         StateHasChanged();
     }
 
-    private async Task OnFilesSelected(InputFileChangeEventArgs e)
+    private async Task OnFilesSelectedAsync(InputFileChangeEventArgs e)
     {
         foreach (var file in e.GetMultipleFiles(maximumFileCount: 20))
         {
@@ -145,18 +248,28 @@
                 continue;
             }
 
-            var (doc, error) = await Api.UploadAsync(file);
-            if (error is not null)
+            var outcome = await Api.UploadAsync(file, _disposeCts.Token);
+            if (outcome.IsNetworkError)
             {
-                Notify($"Failed: {error}", "danger");
+                Notify($"Error uploading {file.Name}", "danger");
                 continue;
             }
 
-            if (doc is not null && !_documents.Exists(d => d.Id == doc.Id))
+            if (outcome.ProblemDetail is not null)
             {
-                _documents.Insert(0, new DocumentDto
+                Notify($"Failed: {outcome.ProblemDetail}", "danger");
+                continue;
+            }
+
+            if (outcome.Document is { } created)
+            {
+                _documents.RemoveAll(d => d.Id == created.Id);
+                _documents.Add(new DocumentDto
                 {
-                    Id = doc.Id, FileName = doc.FileName, Status = doc.Status, CreatedAt = doc.CreatedAt
+                    Id = created.Id,
+                    FileName = created.FileName,
+                    Status = created.Status,
+                    CreatedAt = created.CreatedAt
                 });
             }
 
@@ -166,51 +279,116 @@
         StateHasChanged();
     }
 
-    private async Task RunSearch()
+    private async Task RunSearchAsync()
     {
-        _activeSearch = _searchText.Trim();
-        await ReloadAsync();
+        var query = _searchText.Trim();
+        if (string.IsNullOrEmpty(query))
+        {
+            await ClearSearchAsync();
+            return;
+        }
+
+        try
+        {
+            var results = await Api.SearchAsync(query, PaperlessApiClient.PageSize, _disposeCts.Token);
+            _documents.Clear();
+            _documents.AddRange(results);
+            _activeSearch = query;
+            Notify($"Found {results.Count} result(s)", "info");
+        }
+        catch (HttpRequestException)
+        {
+            Notify("Search failed", "danger");
+        }
+        catch (TimeoutRejectedException)
+        {
+            Notify("Search failed", "danger");
+        }
+        catch (OperationCanceledException) when (_disposeCts.IsCancellationRequested)
+        {
+            // Circuit disposed during search.
+        }
+
         StateHasChanged();
     }
 
-    private async Task ClearSearch()
+    private async Task ClearSearchAsync()
     {
         _searchText = "";
         _activeSearch = "";
-        await ReloadAsync();
+        await LoadDocumentsAsync();
         StateHasChanged();
     }
 
-    private async Task OnSearchKey(KeyboardEventArgs e)
+    private async Task OnSearchKeyUpAsync(KeyboardEventArgs e)
     {
-        if (e.Key == "Enter") await RunSearch();
+        if (string.Equals(e.Key, "Enter", StringComparison.Ordinal))
+            await RunSearchAsync();
     }
 
-    private async Task Delete(Guid id)
+    private async Task DeleteAsync(Guid id)
     {
-        if (await Api.DeleteAsync(id))
+        bool confirmed;
+        try
+        {
+            confirmed = await JS.InvokeAsync<bool>("confirm", "Delete this document?");
+        }
+        catch (JSDisconnectedException)
+        {
+            return;
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        if (!confirmed) return;
+
+        var outcome = await Api.DeleteAsync(id, _disposeCts.Token);
+        if (outcome.Succeeded)
         {
             _documents.RemoveAll(d => d.Id == id);
             Notify("Document deleted", "success");
         }
         else
         {
-            Notify("Delete failed", "danger");
+            Notify(outcome.IsNetworkError ? "Error deleting document" : "Delete failed", "danger");
         }
+
         StateHasChanged();
     }
 
     private void Notify(string message, string level)
     {
-        var toast = new Toast(message, level);
-        _toasts.Add(toast);
-        _ = Task.Delay(TimeSpan.FromSeconds(4)).ContinueWith(_ =>
-            InvokeAsync(() => { _toasts.Remove(toast); StateHasChanged(); }));
+        var id = ++_nextToastId;
+        _toasts.Add(new ToastNotification(id, message, level));
+        _ = AutoDismissAsync(id);
     }
+
+    private async Task AutoDismissAsync(long id)
+    {
+        try
+        {
+            await Task.Delay(s_toastDuration, _disposeCts.Token);
+            await InvokeAsync(() =>
+            {
+                DismissToast(id);
+                StateHasChanged();
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            // Circuit disposed before auto-dismiss fired.
+        }
+    }
+
+    private void DismissToast(long id) => _toasts.RemoveAll(t => t.Id == id);
 
     public ValueTask DisposeAsync()
     {
-        Events.OnChanged -= HandleChanged;
-        return ValueTask.CompletedTask; // the scoped DocumentEventStream is disposed with the circuit
+        Events.OnEvent -= HandleStreamEvent;
+        _disposeCts.Cancel();
+        _disposeCts.Dispose();
+        return ValueTask.CompletedTask;
     }
 }

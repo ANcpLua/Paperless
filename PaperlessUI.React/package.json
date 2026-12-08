@@ -4,32 +4,39 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "generate:types": "openapi-typescript ../PaperlessREST/openapi/paperless.json -o src/types/api.ts"
+    "dev": "bunx --bun vite",
+    "build": "bunx --bun tsc --noEmit && bunx --bun vite build",
+    "preview": "bunx --bun vite preview",
+    "lint": "bunx --bun eslint .",
+    "typecheck": "bunx --bun tsc --noEmit",
+    "test": "bunx --bun vitest run",
+    "test:coverage": "bunx --bun vitest run --coverage",
+    "generate:types": "bunx --bun openapi-typescript ../PaperlessREST/openapi/paperless.json -o src/core/api/generated/api-types.ts"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.99.2",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-router-dom": "^7.14.2"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.1",
     "@types/node": "24.12.4",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.3",
+    "@vitest/coverage-v8": "4.1.9",
     "eslint": "10.5.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.3",
     "globals": "17.7.0",
+    "jsdom": "28.1.0",
     "openapi-typescript": "7.13.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.62.0",
-    "vite": "8.1.0"
+    "vite": "8.1.0",
+    "vitest": "4.1.9"
   }
 }

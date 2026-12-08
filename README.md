@@ -26,11 +26,11 @@ Paperless.slnx                          # MSBuild slnx (modern format)
 ├── PaperlessServices.Tests/            # xUnit v3 (unit + integration)
 ├── Paperless.TestSupport/              # Shared test lib (ContainerFixtureBase + builders + TestPdf + AsyncCleanup)
 ├── PaperlessREST/wwwroot/              # Original vanilla Bootstrap SPA (served via UseStaticFiles); Blazor took over nginx /
-├── PaperlessUI.Blazor/                 # Blazor Web App (Interactive Server) — production demo UI behind nginx /; in slnx, built by CI
+├── PaperlessUI.Blazor/                 # Blazor Web App (Interactive Server) — 1:1 mirror of Angular, deployed behind nginx /
 │   └── PaperlessUI.Blazor.csproj
-├── PaperlessUI.React/                  # Frontend variant — Vite 8 + React 19 + TypeScript (canonical)
+├── PaperlessUI.React/                  # React 19 + Vite 8 + TS + Bun — 1:1 mirror of Angular
 │   └── PaperlessUI.React.esproj
-├── PaperlessUI.Angular/                # Frontend variant — Angular 21 + pnpm (parallel impl)
+├── PaperlessUI.Angular/                # Angular 21 + Bun — reference frontend (1:1 with Paperless-Angular)
 │   └── PaperlessUI.Angular.esproj
 ├── Pipeline/                           # NUKE build (`./build.sh <Target>`)
 ├── docker/                             # nginx config (single file: docker/nginx.conf)
@@ -38,7 +38,7 @@ Paperless.slnx                          # MSBuild slnx (modern format)
 └── compose.yaml                        # Local stack (postgres, minio, rabbitmq, elastic)
 ```
 
-The production demo UI is **PaperlessUI.Blazor** (Interactive Server), which nginx serves at `/` in `compose.yaml` — a vanilla-Blazor port of the original `PaperlessREST/wwwroot/` SPA that it replaced at the root. React and Angular are parallel SDK-stack implementations consuming the same `/api/*` surface (built/validated in CI, not deployed in compose). The `wwwroot/` SPA still ships via `UseStaticFiles`.
+**PaperlessUI.Angular** is the reference frontend (1:1 with `ANcpLua/Paperless-Angular`). **PaperlessUI.Blazor** (Interactive Server, served by nginx at `/` in `compose.yaml`) and **PaperlessUI.React** (Vite 8 + React 19 + TypeScript) are 1:1 copies of it against the same `/api/*` surface. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`.
 
 Contributor & agent conventions live in [`CLAUDE.md`](CLAUDE.md).
 
@@ -59,13 +59,13 @@ docker compose up -d                    # infrastructure, REST API, OCR/GenAI wo
 ### Run individual UIs
 
 ```bash
-# React (Vite) — canonical
-cd PaperlessUI.React   && pnpm install --frozen-lockfile && pnpm dev
+# Angular (reference frontend)
+cd PaperlessUI.Angular && bun install --frozen-lockfile && bun run start
 
-# Angular — parallel implementation
-cd PaperlessUI.Angular && pnpm install --frozen-lockfile && pnpm start
+# React (1:1 mirror of Angular)
+cd PaperlessUI.React   && bun install --frozen-lockfile && bun run dev
 
-# Blazor — deployed demo UI (in slnx; also compiled by ./build.sh Compile)
+# Blazor (1:1 mirror of Angular, deployed behind nginx /; also compiled by ./build.sh Compile)
 dotnet run --project PaperlessUI.Blazor
 ```
 
@@ -95,7 +95,7 @@ flowchart LR
 ## CI + Coverage
 
 `Build & Test` (gate): backend unit + integration + coverage gate + Codecov upload (also compiles `PaperlessUI.Blazor`, which is in the slnx).
-Two non-gating jobs build the Angular and React apps via `pnpm`.
+Two parallel Bun jobs build and run 100%-coverage unit tests for `PaperlessUI.Angular` and `PaperlessUI.React` (plus ESLint on React).
 
 Coverage uploads to https://codecov.io/gh/ANcpLua/Paperless via tokenless OIDC.
 `codecov.yml` ignores host entry points, EF migrations, and the build pipeline so the score reflects production surface only.

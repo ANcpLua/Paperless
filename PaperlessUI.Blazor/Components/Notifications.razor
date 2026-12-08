@@ -1,0 +1,21 @@
+@using PaperlessUI.Blazor.Models
+
+<div class="position-fixed bottom-0 end-0 m-3"
+     style="z-index:1050; max-width:350px"
+     data-testid="notifications">
+    @foreach (var toast in Items)
+    {
+        <div class="alert alert-@toast.Level alert-dismissible fade show" role="alert">
+            <span>@toast.Message</span>
+            <button class="btn-close"
+                    type="button"
+                    aria-label="Close"
+                    @onclick="() => OnDismiss.InvokeAsync(toast.Id)"></button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public required IReadOnlyList<ToastNotification> Items { get; set; }
+    [Parameter] public EventCallback<long> OnDismiss { get; set; }
+}
