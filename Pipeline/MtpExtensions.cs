@@ -1,4 +1,4 @@
-using Nuke.Common.IO;
+using Fallout.Common.IO;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,7 +6,7 @@ using System.Text;
 namespace Build;
 
 /// <summary>
-///     Microsoft Testing Platform extensions for NUKE (.NET 10+ / xUnit v3).
+///     Microsoft Testing Platform extensions for Fallout (.NET 11+ / xUnit v3).
 /// </summary>
 /// <remarks>
 ///     xUnit v3 MTP filter options (passed after --):

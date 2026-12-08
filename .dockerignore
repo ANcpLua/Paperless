@@ -74,7 +74,6 @@
 **/data/
 **/schemas/
 
-# Repo-root build bootstrapper (NUKE entrypoint, not shipped to images).
-# Scoped exclusion (was '**/*.sh', which would silently swallow any future
-# entrypoint scripts under PaperlessREST/scripts/ or PaperlessServices/scripts/).
-/build.sh
+# Fallout local tool metadata & temp files (not shipped to images).
+.fallout/
+.config/

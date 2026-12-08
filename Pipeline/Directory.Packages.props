@@ -3,8 +3,8 @@
   Pipeline opts out of central package management.
 
   Pipeline/Directory.Build.props already isolates this subtree from the parent
-  Directory.Build.props (see the commented Import). Nuke build pinning is kept
-  on Build.csproj directly so the NUKE bootstrap stays self-contained.
+  Directory.Build.props (see the commented Import). Fallout build pinning is kept
+  on Build.csproj directly so the Fallout bootstrap stays self-contained.
   -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>

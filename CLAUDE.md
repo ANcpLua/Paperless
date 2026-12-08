@@ -14,7 +14,7 @@ This file is the on-disk source of truth for working in this repo. Read it befor
 ## Layout
 
 ```
-Paperless.slnx                       # modern slnx; flat — NUKE 10 doesn't traverse <Folder> wrappers
+Paperless.slnx                       # modern slnx; flat layout
 ├── PaperlessREST/                   # ASP.NET Core API (REST + SSE)
 │   ├── wwwroot/                     # Original vanilla Bootstrap SPA (still served via UseStaticFiles); Blazor is the port that took over nginx /
 │   └── sample-data/                 # XML batch fixtures (input/archive/error), mounted by compose
@@ -26,7 +26,7 @@ Paperless.slnx                       # modern slnx; flat — NUKE 10 doesn't tra
 ├── PaperlessUI.React/               # Vite 8 + React 19 + TS + Bun — 1:1 mirror of Angular (PaperlessUI.React.esproj)
 ├── PaperlessUI.Angular/             # Angular 21 + Bun — reference frontend (PaperlessUI.Angular.esproj)
 ├── e2e/                             # Shared Playwright E2E contract suite + Bun mock API (runs Angular, React, Blazor)
-├── Pipeline/                        # NUKE build (Build.csproj)
+├── Pipeline/                        # Fallout build (Build.csproj)
 ├── docker/, compose.yaml
 └── docs/99_Reference/Rating-Matrix/ # course grading rubric (PDF + xlsx)
 ```
@@ -35,19 +35,20 @@ Paperless.slnx                       # modern slnx; flat — NUKE 10 doesn't tra
 
 ## Build & test
 
-NUKE-based, single entry point. Targets compose via `Pipeline/Components/*.cs` (`ICompile`, `ITest`, `ICoverage`, `IReportCoverage`). `build.sh` is the only bootstrapper kept at root; the Windows `build.cmd`/`build.ps1` were retired (regenerate via NUKE setup if Windows support is ever needed).
+Fallout-based, single entry point via the local tool manifest (`.config/dotnet-tools.json`, `fallout.globaltool 10.5.0`) and `.fallout/parameters.json`. Targets compose via `Pipeline/Components/*.cs` (`ICompile`, `ITest`, `ICoverage`, `ICoverageReport`).
 
 ```bash
-./build.sh Compile                          # full slnx build
-./build.sh UnitTests                        # MTP v2 + xUnit v3, no containers
-./build.sh IntegrationTests                 # spins Testcontainers (Postgres, MinIO, RabbitMQ, ES)
-./build.sh Coverage                         # Cobertura via the MTP CodeCoverage extension
-./build.sh ReportCoverage --coverage-min-line 95 --coverage-min-branch 75 --coverage-format markdown --coverage-exclude-generated-param true
+dotnet tool restore                         # once per checkout
+dotnet fallout Compile                      # full slnx build
+dotnet fallout UnitTests                    # MTP v2 + xUnit v3, no containers
+dotnet fallout IntegrationTests             # spins Testcontainers (Postgres, MinIO, RabbitMQ, ES)
+dotnet fallout Coverage                     # Cobertura via the MTP CodeCoverage extension
+dotnet fallout ReportCoverage --coverage-min-line 95 --coverage-min-branch 75 --coverage-format markdown --coverage-exclude-generated-param true --coverage-exclude-test-code-param true --coverage-exclude-external-param true --coverage-pattern "**/coverage.cobertura.xml"
 ```
 
 CI enforces `--coverage-min-line 95 --coverage-min-branch 75` in `.github/workflows/ci.yml` and also publishes the markdown summary and Codecov diff.
 
-The React/Angular UIs are `esproj` and build/test via Bun, never via NUKE. Blazor is a `.csproj` in the slnx, so `./build.sh Compile` builds it like any backend project:
+The React/Angular UIs are `esproj` and build/test via Bun, never via Fallout. Blazor is a `.csproj` in the slnx, so `dotnet fallout Compile` builds it like any backend project:
 
 ```bash
 cd PaperlessUI.Angular && bun install --frozen-lockfile && bun run start    # reference UI
@@ -62,12 +63,12 @@ cd e2e                 && bun install --frozen-lockfile && bun run test     # sh
 
 | job | gate | runs |
 |---|---|---|
-| `Build & Test (backend)` | **required** | NUKE UnitTests → IntegrationTests → Coverage → 95/75 coverage gate → Codecov upload |
+| `Build & Test (backend)` | **required** | `dotnet tool restore` → Fallout `UnitTests` → `IntegrationTests` → `Coverage` → 95/75 `ReportCoverage` gate → Codecov upload |
 | `Build & Test (PaperlessUI.Angular)` | frontend | `bun install --frozen-lockfile && bun run build && bun run test:coverage` (100% per-file Vitest gate) |
 | `Build & Test (PaperlessUI.React)` | frontend | `bun install --frozen-lockfile && bun run lint && bun run build && bun run test:coverage` (100% per-file Vitest gate) |
 | `E2E Contract (Angular, React, Blazor)` | frontend E2E | Shared `e2e/` Playwright suite (`bun run typecheck && bun run test`, 9 tests × 3 UIs = 27 tests against `e2e/mock-api.ts`) |
 
-`PaperlessUI.Blazor` is a `.csproj` in the slnx, so the backend job compiles it as part of the NUKE build — there is no separate Blazor CI job; its Dockerfile + `paperless-blazor` compose service serve it behind nginx at `/`.
+`PaperlessUI.Blazor` is a `.csproj` in the slnx, so the backend job compiles it as part of the Fallout build — there is no separate Blazor CI job; its Dockerfile + `paperless-blazor` compose service serve it behind nginx at `/`.
 
 The workflow declares `concurrency:` (cancel-in-progress on PRs only) and least-privilege `permissions:` (read defaults; codecov/check annotations escalate as needed).
 
@@ -75,16 +76,16 @@ Coverage uploads to https://codecov.io/gh/ANcpLua/Paperless via tokenless OIDC. 
 
 ## Coverage tooling — dotcov
 
-Coverage uses `DotCov.Nuke` (NuGet, owner `ANcpLua/dotcov`) as a NUKE component package — `Pipeline/Build.csproj:29` references it, `Pipeline/Build.cs:43` mixes the `ICoverageReport` interface into the build class. There is no `dotnet tool` CLI; the gate runs via `./build.sh ReportCoverage`. Two parameters matter on this repo:
+Coverage uses `DotCov.Fallout` `4.7.1` (NuGet, owner `ANcpLua/dotcov`) as a Fallout component package — `Pipeline/Build.csproj` references it, `Pipeline/Build.cs` mixes `ICoverageReport` into the build class. Run the gate via `dotnet fallout ReportCoverage`:
 
-- `--coverage-exclude-generated-param true` (the NUKE [Parameter] kebab-cased form of `--exclude-generated`) strips generators, migrations, designer files, async state-machine sequence points, `Program.cs`. With this flag, the gate metric is **99.9% line coverage (1359/1361)** — see the sequence-point note in Gotchas. Disable by passing `false` to see the raw numbers (currently 66.5% with generated code mixed in).
-- `--coverage-min-line` / `--coverage-min-branch` set the gate threshold. CI passes `95 / 75`; per-file numbers and the overall summary still publish to the workflow log as markdown. Codecov-side gating is configured in `codecov.yml` (project: auto, patch: 80%).
+- `--coverage-exclude-generated-param true`, `--coverage-exclude-test-code-param true`, and `--coverage-exclude-external-param true` strip generated files, test fixtures, and SourceLink `/_/` dependency frames before gating. Pass `--coverage-pattern "**/coverage.cobertura.xml"` so ReportGenerator's merged `Artifacts/coverage/Cobertura.xml` is not double-counted alongside the per-project MTP Cobertura files.
+- `--coverage-min-line` / `--coverage-min-branch` set the gate threshold (DotCov.Fallout requires at least one threshold; CI passes `95 / 75`). Per-file numbers and the overall summary publish to the workflow log and `$GITHUB_STEP_SUMMARY` as markdown. Codecov-side gating is configured in `codecov.yml` (project: auto, patch: 80%).
 
-## NUKE Cohesion (build code quality bar)
+## Fallout Cohesion (build code quality bar)
 
-Keep build logic in pure C# fluent NUKE. Reject Bash / PS1 / Make / raw CLI in `Pipeline/`. The reusable patterns:
+Keep build logic in pure C# fluent Fallout. Reject Bash / PS1 / Make / raw CLI in `Pipeline/`. The reusable patterns:
 
-1. **OCP via interfaces.** `interface ICompile : INukeBuild { Target Compile => _ => _.Executes(...); }`. Compose with `.TryDependsOn<ICompile>()` so components stay decoupled.
+1. **OCP via interfaces.** `interface ICompile : IFalloutBuild { Target Compile => _ => _.Executes(...); }`. Compose with `.TryDependsOn<ICompile>()` so components stay decoupled.
 2. **SRP per target.** One concern per target (Compile vs Pack vs Deploy). Group changes by reason.
 3. **Typed inputs.** `[Parameter]` for inputs, `[Secret]` for keys, `[Solution(GenerateProjects=true)]` for project access. No magic strings.
 4. **Loose dependencies.** `.TryDependsOn<T>()` lets a component opt in; `.DependsOn<T>()` is for the "knowing" side.
@@ -95,18 +96,16 @@ Anti-patterns that fail the self-check:
 
 - [ ] Any inline shell in `Pipeline/`.
 - [ ] Concrete class targets instead of interfaces — breaks OCP.
-- [ ] Hardcoded project names instead of `Solution.GetProject("...")` — and remember `Solution.GetProject` does NOT recurse into `<Folder>` wrappers in NUKE 10's slnx parsing.
+- [ ] Hardcoded project names instead of `Solution.GetProject("...")`.
 
 ## Gotchas hit in this session — don't repeat
 
-- **NUKE 10 + slnx + `<Folder>` wrappers**: `Solution.GetProject(name)` returns null. Keep Paperless.slnx flat (which it already is).
-- **pnpm 10 `--` separator**: `pnpm run X -- --flag` passes `-- --flag` literally to the script. Drop the `--`; pass flags by editing `package.json` scripts or by setting framework-native defaults.
+- **Fallout version line**: Fallout's `11.0.x` packages on nuget.org are older unlisted builds; `10.5.0` is the active listed stable release for `Fallout.Common`, `Fallout.Components`, and `Fallout.GlobalTool` (checked 2026-12-08).
+- **Fallout on `.NET 11.0.100`**: `Pipeline/Build.csproj` sets `<UseAppHost>false</UseAppHost>` so the Fallout host runs cleanly via `Build.dll`, and keeps `NuGet.Frameworks` in runtime assets (required by `Fallout.Tooling`'s `NuGetPackageResolver` for `GitVersion` and `ReportGenerator`).
 - **`secrets.CODECOV_TOKEN` empty for tokenless upload**: passing `token: ${{ secrets.CODECOV_TOKEN }}` when no secret exists expands to an empty string the Codecov CLI rejects as `Got unexpected extra arguments (***)`. Omit the line entirely for public repos.
 - **BackgroundService race in tests**: `BackgroundService.StartAsync` returns before `ExecuteAsync` runs. Don't wait on a log predicate that's already true for an empty snapshot (`_ => true`). Signal via `TaskCompletionSource` from a mock's `DisposeAsync` or `AckAsync`, then await that.
 - **Hangfire NU1107**: Hangfire + Hangfire.AspNetCore must move together. Renovate split them once and broke restore on `main` for days.
 - **Gemini placeholder key**: `.env.test` ships `GEMINI__APIKEY=test-gemini-key-placeholder`. The integration test must mock `ITextSummarizer` (`FakeTextSummarizer` in `PaperlessServices.Tests/Integration/`), not hit the real API.
-- **The "missing 2 lines" of coverage are sequence-point artifacts, not testable code**. Gate metric is 1359/1361 = 99.9%. The two unhit lines are the closing braces at `GenAiResultListener.cs:34` and `ReportProcessor.cs:114` — Roslyn emits sequence points on fall-through-after-catch paths that the methods cannot take. No test can reach those sequence points without breaking the design intent. Leave them; do not chase 100% by restructuring around the coverage tool.
-- **NUKE 10 + `.NET 11.0.100` apphost**: `Pipeline/Build.csproj` sets `<UseAppHost>false</UseAppHost>` so `NukeBuild.GetBuildAssemblyFile()` resolves `Build.dll` instead of asserting on the native apphost path.
 - **`.NET 11.0.100` Debug `StaticWebAssets` in `PaperlessREST.Tests`**: `PaperlessREST.Tests.csproj` sets `<StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>` to avoid a Debug `BlazorWeb.HotReload` JSModule build error when referencing a Web SDK project.
 - **C# 15 union `ErrorOr<T>` + `CA1508` / `EOE037`**: use `if (result.Value is Failure failure) return failure;` and `result.SuccessValue` rather than `result is Failure` (triggers false-positive `CA1508`) or raw `.Value` (flagged by `EOE037`).
 - **Custom SDK in Dockerfiles**: PaperlessREST.csproj uses `<Project Sdk="ANcpLua.NET.Sdk.Web">` (version pinned in `global.json` msbuild-sdks). For docker builds, `global.json` + `nuget.config` + `Directory.Packages.props` + `Version.props` must be COPYed into the build context BEFORE `dotnet restore`, otherwise the SDK resolver errors with "Could not resolve SDK". All three .NET Dockerfiles do this; if you copy a Dockerfile for a new project, preserve those COPY lines.

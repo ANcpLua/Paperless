@@ -1,13 +1,13 @@
 using Build.Components;
-using DotCov.Nuke;
-using Nuke.Common;
-using Nuke.Common.IO;
+using DotCov.Fallout;
+using Fallout.Common;
+using Fallout.Common.IO;
 using Serilog;
 
 namespace Build;
 
 /// <summary>
-///     NUKE Build composition root.
+///     Fallout Build composition root.
 ///     All targets are inherited from interface-based build components.
 /// </summary>
 /// <remarks>
@@ -17,16 +17,14 @@ namespace Build;
 ///     - ICompile: Build with GitVersion
 ///     - ITest: xUnit v3 / MTP testing
 ///     - ICoverage: Code coverage with ReportGenerator
-///     - ICoverageReport (DotCov.Nuke): Cobertura aggregation, gating, and Markdown summary
+///     - ICoverageReport (DotCov.Fallout): Cobertura aggregation, gating, and Markdown summary
 ///     - IChangelog: Git-based changelog generation
 ///     - IDockerBuild: Application image builds
 ///     - IDockerCompose: Docker Compose orchestration
 ///
-/// CI is hand-authored at .github/workflows/ci.yml. The [GitHubActions]
-/// attribute previously here was AutoGenerate=false (declarative only),
-/// which made it misleading documentation that drifted from reality.
+/// CI is hand-authored at .github/workflows/ci.yml.
 /// </remarks>
-internal sealed class Build : NukeBuild,
+internal sealed class Build : FalloutBuild,
 	// Core build pipeline
 	IRestore,
 	ICompile,
@@ -39,7 +37,7 @@ internal sealed class Build : NukeBuild,
 	IDockerBuild,
 	IDockerCompose
 {
-	// DotCov.Nuke scans this directory for **/coverage.cobertura.xml.
+	// DotCov.Fallout scans this directory for Cobertura XML reports.
 	// Point it at the same per-project subdirs ICoverage writes to.
 	AbsolutePath ICoverageReport.CoverageSearchDirectory => ((IHasSolution)this).CoverageDirectory;
 
@@ -81,8 +79,8 @@ internal sealed class Build : NukeBuild,
 	/// </summary>
 	/// <remarks>
 	///     Threshold overrides flow through as usual, e.g.
-	///     <c>./build.sh Verify --coverage-min-line 95 --coverage-min-branch 75 --coverage-exclude-generated-param true</c>.
-	///     Without args, DotCov.Nuke's defaults apply.
+	///     <c>dotnet fallout Verify --coverage-min-line 95 --coverage-min-branch 75 --coverage-exclude-generated-param true --coverage-pattern "**/coverage.cobertura.xml"</c>.
+	///     DotCov.Fallout requires at least one of <c>--coverage-min-line</c> or <c>--coverage-min-branch</c>.
 	/// </remarks>
 	Target Verify => d => d
 		.Description("All tests + Cobertura + DotCov gate in one run")

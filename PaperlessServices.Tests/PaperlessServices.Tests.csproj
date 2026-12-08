@@ -1,7 +1,7 @@
 ﻿<Project Sdk="ANcpLua.NET.Sdk.Test">
 
 	<PropertyGroup>
-		<!-- ANcpLua.NET.Sdk.Test sets these at target-eval (BeforeBuild), but NUKE / dotnet test
+		<!-- ANcpLua.NET.Sdk.Test sets these at target-eval (BeforeBuild), but Fallout / dotnet test
 		     queries the static property graph at restore time and needs OutputType=Exe up front. -->
 		<UseMicrosoftTestingPlatform>true</UseMicrosoftTestingPlatform>
 		<OutputType>Exe</OutputType>

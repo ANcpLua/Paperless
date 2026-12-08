@@ -1,14 +1,14 @@
-using Nuke.Common;
-using Nuke.Common.IO;
-using Nuke.Common.ProjectModel;
-using Nuke.Common.Tools.ReportGenerator;
+using Fallout.Common;
+using Fallout.Common.IO;
+using Fallout.Common.Tools.ReportGenerator;
+using Fallout.Solutions;
 using Serilog;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using static Nuke.Common.Tools.ReportGenerator.ReportGeneratorTasks;
+using static Fallout.Common.Tools.ReportGenerator.ReportGeneratorTasks;
 
 namespace Build.Components;
 

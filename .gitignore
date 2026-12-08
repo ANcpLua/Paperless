@@ -110,8 +110,8 @@ Artifacts/
 coveragereport/
 coverage-rest.xml
 
-# NUKE temp
-.nuke/temp/
+# Fallout temp
+.fallout/temp/
 
 # BenchmarkDotNet
 BenchmarkDotNet.Artifacts/

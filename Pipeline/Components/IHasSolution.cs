@@ -1,6 +1,6 @@
-using Nuke.Common;
-using Nuke.Common.IO;
-using Nuke.Common.ProjectModel;
+using Fallout.Common;
+using Fallout.Common.IO;
+using Fallout.Solutions;
 using System;
 using System.Linq;
 
@@ -10,7 +10,7 @@ namespace Build.Components;
 ///     Base component providing shared Solution and path properties.
 ///     All other components should inherit from this to access common infrastructure.
 /// </summary>
-internal interface IHasSolution : INukeBuild
+internal interface IHasSolution : IFalloutBuild
 {
 	[Solution(GenerateProjects = true)]
 	Solution Solution => TryGetValue(() => Solution)!;
@@ -32,6 +32,6 @@ internal interface IHasSolution : INukeBuild
 
 	/// <summary>Safe accessor for Solution.Path with fallback.</summary>
 	AbsolutePath GetSolutionPath() =>
-		Solution.Path ?? RootDirectory.GlobFiles("*.sln").FirstOrDefault()
-		?? throw new InvalidOperationException("Unable to locate solution (.sln) file");
+		Solution.Path ?? RootDirectory.GlobFiles("*.slnx").FirstOrDefault()
+		?? throw new InvalidOperationException("Unable to locate solution (.slnx) file");
 }

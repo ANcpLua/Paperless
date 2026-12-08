@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------------------
 # CI for Paperless (https://github.com/ANcpLua/Paperless)
-# Backend: NUKE + MTP v2 + xUnit v3, coverage via MTP CodeCoverage extension.
+# Backend: Fallout + MTP v2 + xUnit v3, coverage via MTP CodeCoverage extension.
 # Frontends: PaperlessUI.Blazor (built via .NET), PaperlessUI.Angular + .React
 #            (built + unit-tested with 100% coverage via Bun), plus shared
 #            Playwright E2E contract tests across Angular, React, and Blazor.
@@ -57,9 +57,12 @@ jobs:
                 uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
                 with:
                     path: |
-                        .nuke/temp
+                        .fallout/temp
                         ~/.nuget/packages
-                    key: ${{ runner.os }}-nuget-${{ hashFiles('**/global.json', '**/*.csproj', '**/Directory.Packages.props') }}
+                    key: ${{ runner.os }}-nuget-${{ hashFiles('**/global.json', '.config/dotnet-tools.json', '**/*.csproj', '**/Directory.Packages.props') }}
+
+            -   name: Restore local tools
+                run: dotnet tool restore
 
             -   name: Install OCR dependencies
                 run: |
@@ -67,21 +70,21 @@ jobs:
                     sudo apt-get install -y ghostscript tesseract-ocr tesseract-ocr-eng
 
             -   name: Unit tests
-                run: ./build.sh UnitTests
+                run: dotnet fallout UnitTests
 
             -   name: Integration tests
-                run: ./build.sh IntegrationTests
+                run: dotnet fallout IntegrationTests
 
             -   name: Coverage (Cobertura via MTP)
-                run: ./build.sh Coverage
+                run: dotnet fallout Coverage
 
             # This is the only coverage check that can fail a push to main. Codecov's
             # project/patch statuses are configured non-informational in codecov.yml, but
             # main has no required status checks, and commits land here by direct push —
-            # so nothing enforces them. Thresholds sit below the current 97.0% line /
-            # 91.1% branch to catch regressions, not to ratchet; raise them deliberately.
+            # so nothing enforces them. Thresholds sit below the current 99.9% line /
+            # 96.3% branch to catch regressions, not to ratchet; raise them deliberately.
             -   name: Coverage gate + markdown summary
-                run: ./build.sh ReportCoverage --coverage-min-line 95 --coverage-min-branch 75 --coverage-format markdown --coverage-exclude-generated-param true
+                run: dotnet fallout ReportCoverage --coverage-min-line 95 --coverage-min-branch 75 --coverage-format markdown --coverage-exclude-generated-param true --coverage-exclude-test-code-param true --coverage-exclude-external-param true --coverage-pattern "**/coverage.cobertura.xml"
 
             -   name: Upload coverage artifacts
                 if: always()
@@ -110,7 +113,7 @@ jobs:
                     if-no-files-found: warn
 
             # PaperlessUI.Blazor is in Paperless.slnx, so it's compiled as part
-            # of the NUKE build above — no separate step needed. Its Dockerfile +
+            # of the Fallout build above — no separate step needed. Its Dockerfile +
             # paperless-blazor compose service serve it behind nginx at /.
 
     frontend-angular:

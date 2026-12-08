@@ -58,7 +58,7 @@ component_management:
         - PaperlessServices/**
 
 ignore:
-  - "Pipeline/**"                       # NUKE build code
+  - "Pipeline/**"                       # Fallout build code
   - "**/Program.cs"                     # host entry points
   - "**/Migrations/**"                  # EF Core auto-generated
   - "**/*.Designer.cs"                  # designer-generated

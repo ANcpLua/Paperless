@@ -56,10 +56,11 @@
         "Verbose",
         "Normal",
         "Minimal",
-        "Quiet"
+        "Quiet",
+        "Information"
       ]
     },
-    "NukeBuild": {
+    "FalloutBuild": {
       "properties": {
         "Continue": {
           "type": "boolean",
@@ -75,7 +76,7 @@
         },
         "NoLogo": {
           "type": "boolean",
-          "description": "Disables displaying the NUKE logo"
+          "description": "Disables displaying the Fallout logo"
         },
         "Partition": {
           "type": "string",
@@ -113,6 +114,13 @@
         "Verbosity": {
           "description": "Logging verbosity during build execution. Default is 'Normal'",
           "$ref": "#/definitions/Verbosity"
+        },
+        "BuildProjectFile": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "Path to the build project (.csproj) relative to the repository root. Defaults to 'build/_build.csproj' when unset. Read by the Fallout global tool's in-tool runner."
         }
       }
     }
@@ -122,27 +130,59 @@
       "properties": {
         "Configuration": {
           "type": "string",
-          "description": "Build configuration (Debug/Release)",
           "enum": [
             "Debug",
             "Release"
-          ]
+          ],
+          "description": "Build configuration (Debug/Release)"
+        },
+        "CoverageBadgeDirectory": {
+          "type": "string",
+          "description": "Directory, relative to the root, to write coverage-badge.svg and coverage-badge.json to; empty = no badge"
+        },
+        "CoverageExcludeExternalParam": {
+          "type": "string",
+          "description": "Exclude code built elsewhere: SourceLink paths (/_/...) of dependencies the coverage tool instrumented (true/false)"
         },
         "CoverageExcludeGeneratedParam": {
           "type": "string",
-          "description": "Exclude generated files, migrations, state machines"
+          "description": "Exclude generated files, migrations, GlobalUsings.cs, Program.cs (true/false)"
+        },
+        "CoverageExcludeTestCodeParam": {
+          "type": "string",
+          "description": "Exclude test projects and fixtures: *.Tests/, TestSupport/, TestFixtures/ (true/false)"
         },
         "CoverageFormat": {
           "type": "string",
-          "description": "Output format: table, json, markdown"
+          "description": "Output format: table, json, markdown (md)"
+        },
+        "CoverageJsonPath": {
+          "type": "string",
+          "description": "File, relative to the root, to also write the JSON report with its gate to, for every outcome; empty = none"
+        },
+        "CoverageMaxCharsParam": {
+          "type": "string",
+          "description": "Per-file XML character cap; 0 = no cap"
         },
         "CoverageMinBranch": {
           "type": "string",
-          "description": "Minimum branch coverage percentage"
+          "description": "Minimum branch coverage percentage, 0 to 100; set MinLine, MinBranch, or both"
         },
         "CoverageMinLine": {
           "type": "string",
-          "description": "Minimum line coverage percentage"
+          "description": "Minimum line coverage percentage, 0 to 100; set MinLine, MinBranch, or both"
+        },
+        "CoveragePattern": {
+          "type": "string",
+          "description": "Report file name pattern: 'filename' or '**/filename' (gcovr and coverage.py emit coverage.xml)"
+        },
+        "CoverageProbeSourcesParam": {
+          "type": "string",
+          "description": "Resolve a relative filename under several <source> roots against the root that holds it on this machine's disk (true/false)"
+        },
+        "CoverageSourceRoot": {
+          "type": "string",
+          "description": "Resolve a relative filename under several <source> roots against this declared root"
         },
         "IDockerBuildImageTag": {
           "type": "string",
@@ -178,8 +218,8 @@
             "integer",
             "null"
           ],
-          "description": "Number of log lines to tail",
-          "format": "int32"
+          "format": "int32",
+          "description": "Number of log lines to tail"
         },
         "IDockerComposeRemoveVolumes": {
           "type": [
@@ -217,7 +257,7 @@
       }
     },
     {
-      "$ref": "#/definitions/NukeBuild"
+      "$ref": "#/definitions/FalloutBuild"
     }
   ]
 }

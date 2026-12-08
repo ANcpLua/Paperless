@@ -3,7 +3,7 @@
 # Paperless
 
 **Document management with OCR, AI summarization, and full-text search.**
-.NET 11 backend · Angular reference UI + 1:1 React & Blazor copies · NUKE + xUnit v3 + Testcontainers + shared Playwright E2E.
+.NET 11 backend · Angular reference UI + 1:1 React & Blazor copies · Fallout + xUnit v3 + Testcontainers + shared Playwright E2E.
 
 <a href="https://github.com/ANcpLua/Paperless/actions/workflows/ci.yml">
   <img src="https://github.com/ANcpLua/Paperless/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI">
@@ -33,7 +33,7 @@ Paperless.slnx                          # MSBuild slnx (modern format)
 ├── PaperlessUI.Angular/                # Angular 21 + Bun — reference frontend (1:1 with Paperless-Angular)
 │   └── PaperlessUI.Angular.esproj
 ├── e2e/                                # Shared Playwright E2E contract suite + Bun mock API (Angular, React, Blazor)
-├── Pipeline/                           # NUKE build (`./build.sh <Target>`)
+├── Pipeline/                           # Fallout build (`dotnet fallout <Target>`)
 ├── docker/                             # nginx config (single file: docker/nginx.conf)
 ├── PaperlessREST/sample-data/          # XML batch fixtures (input/archive/error), mounted by compose
 └── compose.yaml                        # Local stack (postgres, minio, rabbitmq, elastic)
@@ -48,14 +48,15 @@ Contributor & agent conventions live in [`CLAUDE.md`](CLAUDE.md).
 ```bash
 cp .env.example .env                    # local defaults; add your Gemini key for AI summaries
 docker compose up -d                    # infrastructure, REST API, OCR/GenAI worker, Blazor UI at http://localhost
-./build.sh Compile                      # NUKE: builds the slnx end-to-end
-./build.sh UnitTests                    # MTP v2 + xUnit v3
-./build.sh IntegrationTests             # Testcontainers
-./build.sh Coverage                     # Cobertura via MTP CodeCoverage
-./build.sh ReportCoverage --coverage-min-line 95 --coverage-min-branch 75 --coverage-format markdown --coverage-exclude-generated-param true
+dotnet tool restore                     # restores local Fallout tool (.config/dotnet-tools.json)
+dotnet fallout Compile                  # Fallout: builds the slnx end-to-end
+dotnet fallout UnitTests                # MTP v2 + xUnit v3
+dotnet fallout IntegrationTests         # Testcontainers
+dotnet fallout Coverage                 # Cobertura via MTP CodeCoverage
+dotnet fallout ReportCoverage --coverage-min-line 95 --coverage-min-branch 75 --coverage-format markdown --coverage-exclude-generated-param true --coverage-exclude-test-code-param true --coverage-exclude-external-param true --coverage-pattern "**/coverage.cobertura.xml"
 ```
 
-`./build.sh` is the sole build entry point (Linux/macOS). The Windows NUKE bootstrappers (`build.cmd`/`build.ps1`) have been retired; regenerate them via NUKE setup if Windows support is ever needed.
+Builds run through the local `fallout` tool manifest (`.config/dotnet-tools.json` + `.fallout/parameters.json`) on Linux, macOS, and Windows.
 
 ### Run individual UIs
 
@@ -66,7 +67,7 @@ cd PaperlessUI.Angular && bun install --frozen-lockfile && bun run start
 # React (1:1 mirror of Angular)
 cd PaperlessUI.React   && bun install --frozen-lockfile && bun run dev
 
-# Blazor (1:1 mirror of Angular, deployed behind nginx /; also compiled by ./build.sh Compile)
+# Blazor (1:1 mirror of Angular, deployed behind nginx /; also compiled by dotnet fallout Compile)
 dotnet run --project PaperlessUI.Blazor
 
 # Shared Playwright E2E contract suite across Angular, React, and Blazor (no Docker required)

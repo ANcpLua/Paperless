@@ -5,7 +5,7 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <!-- Apply central versions to transitive deps too, so the GHSA pins below propagate
-         into Pipeline (which still runs on Microsoft.NET.Sdk for NUKE compatibility). -->
+         into Pipeline (which stays on Microsoft.NET.Sdk for Fallout). -->
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 

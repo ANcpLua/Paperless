@@ -1,5 +1,5 @@
-using Nuke.Common;
-using Nuke.Common.Tooling;
+using Fallout.Common;
+using Fallout.Common.Tooling;
 using Serilog;
 using System;
 
@@ -7,7 +7,7 @@ namespace Build.Components;
 
 /// <summary>
 ///     Docker Compose orchestration component.
-///     Uses docker compose CLI via ProcessTasks since NUKE doesn't have native DockerCompose tasks.
+///     Uses docker compose CLI via ProcessTasks since Fallout doesn't have native DockerCompose tasks.
 /// </summary>
 [ParameterPrefix(nameof(IDockerCompose))]
 internal interface IDockerCompose : IHasSolution

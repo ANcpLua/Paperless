@@ -7,9 +7,7 @@
 		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>disable</ImplicitUsings>
 		<NoWarn>CS0649;CS0169;CA1050;CA1822;CA2211;IDE1006</NoWarn>
-		<NukeRootDirectory>..</NukeRootDirectory>
-		<NukeScriptDirectory>..</NukeScriptDirectory>
-		<NukeTelemetryVersion>1</NukeTelemetryVersion>
+		<FalloutRootDirectory>..</FalloutRootDirectory>
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 
@@ -24,10 +22,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Nuke.Common" Version="10.1.0"/>
-		<PackageReference Include="Nuke.Components" Version="10.1.0"/>
-		<PackageReference Include="Nuke.Tooling.Generator" Version="10.1.0" />
-		<PackageReference Include="DotCov.Nuke" Version="0.3.1" />
+		<!-- Fallout's 11.0.x packages are older unlisted builds; 10.5.0 is the active stable line. -->
+		<PackageReference Include="Fallout.Common" Version="10.5.0" />
+		<PackageReference Include="Fallout.Components" Version="10.5.0" />
+		<PackageReference Include="DotCov.Fallout" Version="4.7.1" />
 		<!-- Pipeline opts out of CPM, so these security pins must match the root pins.
 		     Bump both files together. -->
 		<PackageReference Include="NuGet.Packaging" Version="7.9.0" />
