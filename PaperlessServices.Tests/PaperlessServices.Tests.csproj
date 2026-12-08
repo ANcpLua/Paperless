@@ -8,24 +8,15 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- AwesomeAssertions + AwesomeAssertions.Analyzers are injected by ANcpLua.NET.Sdk.Test. -->
-		<PackageReference Include="CreatePdf.NET"/>
-		<PackageReference Include="DotNetEnv"/>
+		<!-- AwesomeAssertions + AwesomeAssertions.Analyzers are injected by ANcpLua.NET.Sdk.Test.
+		     Shared Testcontainers, Minio, CreatePdf.NET, DotNetEnv, and Diagnostics.Testing flow from Paperless.TestSupport;
+		     SWEN3.Paperless.RabbitMq flows from PaperlessServices. -->
 		<PackageReference Include="MartinCostello.Logging.XUnit.v3"/>
-		<PackageReference Include="Microsoft.Extensions.Diagnostics.Testing"/>
 		<PackageReference Include="Microsoft.Extensions.TimeProvider.Testing"/>
-		<PackageReference Include="Minio"/>
-		<PackageReference Include="Moq"/>
-		<PackageReference Include="SWEN3.Paperless.RabbitMq"/>
-		<PackageReference Include="Testcontainers.Elasticsearch"/>
-		<PackageReference Include="Testcontainers.Minio"/>
-		<PackageReference Include="Testcontainers.PostgreSql"/>
-		<PackageReference Include="Testcontainers.RabbitMq"/>
-		<!-- xUnit v3 with MTP v2 support (no VSTest packages needed) -->
-		<PackageReference Include="xunit.v3.mtp-v2"/>
-		<!-- MTP extensions for reporting and coverage -->
-		<PackageReference Include="Microsoft.Testing.Extensions.TrxReport"/>
 		<PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage"/>
+		<PackageReference Include="Microsoft.Testing.Extensions.TrxReport"/>
+		<PackageReference Include="Moq"/>
+		<PackageReference Include="xunit.v3.mtp-v2"/>
 	</ItemGroup>
 
 	<ItemGroup>

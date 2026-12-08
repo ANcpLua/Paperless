@@ -140,10 +140,11 @@ Inline versions drift; treat `Version.props` + `Directory.Packages.props` as the
 | | version (see `Version.props` for exact, verified 2026-12-08) |
 |---|---|
 | .NET SDK | 11.0.100 (`global.json`, rollForward latestFeature) + `ANcpLua.NET.Sdk` 4.0.2 |
-| EF Core | 11.0.0 (`Version.props:MicrosoftEntityFrameworkCoreVersion`) |
+| EF Core / .NET 11 runtime line | 11.0.1 (`Version.props:DotNetRuntimeVersion`) |
 | ErrorOrX | 7.1.0 (C# 15 union `ErrorOr<T>`) |
 | Hangfire | 1.8.25 (Hangfire + Hangfire.AspNetCore share `$(HangfireVersion)` MSBuild var; Hangfire.PostgreSql 1.21.1) |
 | Scalar.AspNetCore | 3.4.4 |
+| Fallout / DotCov.Fallout | 10.5.0 / 4.7.1 (`.config/dotnet-tools.json` + `Version.props`) |
 | xUnit | v3 4.0.4 + MTP v2 (`Version.props:XunitV3MtpV2Version`) |
 | SWEN3.Paperless.RabbitMq | 2.3.1 |
 | React | 19.x + Vite 8 + TypeScript 6 (Bun 1.4.5) |

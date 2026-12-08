@@ -19,7 +19,7 @@ ENV DOCKER_BUILD=true
 WORKDIR /src
 
 # Root-level MSBuild + NuGet configuration must be present BEFORE restore so:
-#   - global.json's msbuild-sdks section resolves ANcpLua.NET.Sdk 3.4.32
+#   - global.json's msbuild-sdks section resolves ANcpLua.NET.Sdk
 #   - nuget.config clears default sources and adds nuget.org explicitly
 #   - Directory.Packages.props (CPM) + Version.props supply central versions
 COPY ["global.json", "nuget.config", "Directory.Packages.props", "Version.props", "./"]

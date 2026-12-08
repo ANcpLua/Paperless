@@ -9,6 +9,9 @@
 		<NoWarn>CS0649;CS0169;CA1050;CA1822;CA2211;IDE1006</NoWarn>
 		<FalloutRootDirectory>..</FalloutRootDirectory>
 		<IsPackable>false</IsPackable>
+		<!-- Fallout.Tooling's NuGetPackageResolver loads NuGet.Frameworks at runtime (for GitVersion
+		     and ReportGenerator) without registering MSBuildLocator first, so keep it copy-local. -->
+		<DisableMSBuildAssemblyCopyCheck>true</DisableMSBuildAssemblyCopyCheck>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
@@ -22,21 +25,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- Fallout's 11.0.x packages are older unlisted builds; 10.5.0 is the active stable line. -->
-		<PackageReference Include="Fallout.Common" Version="10.5.0" />
-		<PackageReference Include="Fallout.Components" Version="10.5.0" />
-		<PackageReference Include="DotCov.Fallout" Version="4.7.1" />
-		<!-- Pipeline opts out of CPM, so these security pins must match the root pins.
-		     Bump both files together. -->
-		<PackageReference Include="NuGet.Packaging" Version="7.9.0" />
-		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
-		<PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
+		<PackageReference Include="Fallout.Common" />
+		<PackageReference Include="Fallout.Components" />
+		<PackageReference Include="DotCov.Fallout" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageDownload Include="GitVersion.Tool" Version="[6.5.1]"/>
-		<PackageDownload Include="ReportGenerator" Version="[5.5.0]"/>
-		<!-- dotnet-coverage removed - using MTP native coverage via Microsoft.Testing.Extensions.CodeCoverage -->
+		<PackageDownload Include="GitVersion.Tool" Version="[$(GitVersionToolVersion)]" />
+		<PackageDownload Include="ReportGenerator" Version="[$(ReportGeneratorVersion)]" />
 	</ItemGroup>
 
 </Project>

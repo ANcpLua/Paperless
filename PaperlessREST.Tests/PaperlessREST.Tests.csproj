@@ -19,32 +19,19 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- AwesomeAssertions + AwesomeAssertions.Analyzers are injected by ANcpLua.NET.Sdk.Test (IsTestProject=true). -->
-		<PackageReference Include="Testably.Abstractions"/>
-		<PackageReference Include="Testably.Abstractions.FileSystem.Interface"/>
-		<PackageReference Include="Testably.Abstractions.Testing"/>
-		<PackageReference Include="CreatePdf.NET"/>
-		<PackageReference Include="DotNetEnv"/>
+		<!-- AwesomeAssertions + AwesomeAssertions.Analyzers are injected by ANcpLua.NET.Sdk.Test (IsTestProject=true).
+		     Shared Testcontainers, Minio, CreatePdf.NET, DotNetEnv, and Diagnostics.Testing flow from Paperless.TestSupport;
+		     Testably.Abstractions and SWEN3.Paperless.RabbitMq flow from PaperlessREST. -->
 		<PackageReference Include="Hangfire.MemoryStorage"/>
-		<PackageReference Include="Newtonsoft.Json"/> <!-- Override transitive 11.0.1 (GHSA-5crp-9r3c-p9vr) -->
 		<PackageReference Include="MartinCostello.Logging.XUnit.v3"/>
 		<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing"/>
 		<PackageReference Include="Microsoft.EntityFrameworkCore.InMemory"/>
-		<PackageReference Include="Microsoft.Extensions.Diagnostics.Testing"/>
 		<PackageReference Include="Microsoft.Extensions.TimeProvider.Testing"/>
-		<!-- Microsoft.Extensions.Hosting is transitively included by Web SDK -->
-		<PackageReference Include="Minio"/>
-		<PackageReference Include="Moq"/>
-		<PackageReference Include="SWEN3.Paperless.RabbitMq"/>
-		<PackageReference Include="Testcontainers.Elasticsearch"/>
-		<PackageReference Include="Testcontainers.Minio"/>
-		<PackageReference Include="Testcontainers.PostgreSql"/>
-		<PackageReference Include="Testcontainers.RabbitMq"/>
-		<!-- xUnit v3 with MTP v2 support (no VSTest packages needed) -->
-		<PackageReference Include="xunit.v3.mtp-v2"/>
-		<!-- MTP extensions for reporting and coverage -->
-		<PackageReference Include="Microsoft.Testing.Extensions.TrxReport"/>
 		<PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage"/>
+		<PackageReference Include="Microsoft.Testing.Extensions.TrxReport"/>
+		<PackageReference Include="Moq"/>
+		<PackageReference Include="Testably.Abstractions.Testing"/>
+		<PackageReference Include="xunit.v3.mtp-v2"/>
 	</ItemGroup>
 
 	<ItemGroup>

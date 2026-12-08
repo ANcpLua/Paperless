@@ -1,6 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
 <Project>
-	<!-- This file prevents unintended imports of unrelated MSBuild files -->
-	<!-- Uncomment to include parent Directory.Build.props file -->
-	<!--<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />-->
+  <!-- Audit direct and transitive dependencies; root Directory.Packages.props owns security overrides
+       and imports Version.props automatically for Pipeline as well. -->
+  <PropertyGroup>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' or '$(CI)' == 'true'">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900</WarningsNotAsErrors>
+  </PropertyGroup>
 </Project>

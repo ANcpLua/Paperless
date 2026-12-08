@@ -1,70 +1,45 @@
 <Project>
-
   <Import Project="Version.props" />
 
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <!-- Apply central versions to transitive deps too, so the GHSA pins below propagate
-         into Pipeline (which stays on Microsoft.NET.Sdk for Fallout). -->
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
-  <ItemGroup>
-    <!-- API versioning -->
+  <ItemGroup Label="Platform">
+    <!-- EF Core 11 + PostgreSQL -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="$(DotNetRuntimeVersion)" />
+    <!-- Transitive pin: Hangfire.PostgreSql pulls older EF Core Relational — unify via CPM. -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Npgsql" Version="$(NpgsqlVersion)" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(NpgsqlVersion)" />
+
+    <!-- ASP.NET Core 11 + OpenAPI + API versioning + health checks -->
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.OpenApi" Version="$(MicrosoftOpenApiVersion)" />
+    <PackageVersion Include="Asp.Versioning.Http" Version="$(AspVersioningHttpVersion)" />
     <PackageVersion Include="Asp.Versioning.Http.Client" Version="$(AspVersioningHttpClientVersion)" />
     <PackageVersion Include="Asp.Versioning.Mvc.ApiExplorer" Version="$(AspVersioningMvcApiExplorerVersion)" />
-
-    <!-- Health checks -->
     <PackageVersion Include="AspNetCore.HealthChecks.Elasticsearch" Version="$(AspNetCoreHealthChecksVersion)" />
     <PackageVersion Include="AspNetCore.HealthChecks.NpgSql" Version="$(AspNetCoreHealthChecksVersion)" />
 
-    <!-- EF Core 11 -->
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(MicrosoftEntityFrameworkCoreVersion)" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Abstractions" Version="$(MicrosoftEntityFrameworkCoreVersion)" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Analyzers" Version="$(MicrosoftEntityFrameworkCoreVersion)" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(MicrosoftEntityFrameworkCoreVersion)" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="$(MicrosoftEntityFrameworkCoreVersion)" />
-    <!-- Transitive pin: Hangfire.PostgreSql 1.21.1 pulls older EF Core Relational — force-unify to $(MicrosoftEntityFrameworkCoreVersion) via CentralPackageTransitivePinningEnabled -->
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="$(MicrosoftEntityFrameworkCoreVersion)" />
-    <PackageVersion Include="Npgsql" Version="$(NpgsqlVersion)" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(NpgsqlEntityFrameworkCoreVersion)" />
+    <!-- Microsoft.Extensions 11 -->
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Telemetry.Abstractions" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="$(DotNetRuntimeVersion)" />
 
-    <!-- ASP.NET Core 11 -->
-    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(MicrosoftAspNetCoreVersion)" />
-    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(MicrosoftAspNetCoreMvcTestingVersion)" />
+    <!-- Runtime cryptography pins (GHSA overrides for NuGet/MSBuild transitive graph). -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="System.Security.Cryptography.Xml" Version="$(DotNetRuntimeVersion)" />
+  </ItemGroup>
 
-    <!-- Microsoft.Extensions.* runtime line (11.0.x cadence) -->
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(MicrosoftExtensionsVersion)" />
-    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="$(MicrosoftExtensionsHttpResilienceVersion)" />
-    <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="$(MicrosoftExtensionsVersion)" />
-    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="$(MicrosoftExtensionsTestingVersion)" />
-    <PackageVersion Include="Microsoft.Extensions.Telemetry.Abstractions" Version="$(MicrosoftExtensionsTestingVersion)" />
-    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="$(MicrosoftExtensionsTestingVersion)" />
-
-    <!-- Test stack (AwesomeAssertions + AwesomeAssertions.Analyzers come from ANcpLua.NET.Sdk.Test). -->
-    <PackageVersion Include="MartinCostello.Logging.XUnit.v3" Version="$(MartinCostelloLoggingXUnitV3Version)" />
-    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="$(MicrosoftTestingExtensionsCodeCoverageVersion)" />
-    <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="$(MicrosoftTestingExtensionsTrxReportVersion)" />
-    <PackageVersion Include="Moq" Version="$(MoqVersion)" />
-    <!-- Runner-free xUnit core (IAsyncLifetime, ICollectionFixture, [CollectionDefinition], Assert) for
-         the Paperless.TestSupport library. Shares the .mtp-v2 version so no second xunit lineage is
-         pulled; the .mtp-v2 *runner* targets require OutputType=Exe and reject a class library, so the
-         support lib references extensibility.core directly (the package the runner error recommends). -->
-    <PackageVersion Include="xunit.v3.extensibility.core" Version="$(XunitV3MtpV2Version)" />
-    <PackageVersion Include="xunit.v3.mtp-v2" Version="$(XunitV3MtpV2Version)" />
-
-    <!-- Testably (in-memory filesystem) -->
-    <PackageVersion Include="Testably.Abstractions" Version="$(TestablyAbstractionsVersion)" />
-    <PackageVersion Include="Testably.Abstractions.FileSystem.Interface" Version="$(TestablyAbstractionsVersion)" />
-    <PackageVersion Include="Testably.Abstractions.Testing" Version="$(TestablyAbstractionsTestingVersion)" />
-
-    <!-- Testcontainers -->
-    <PackageVersion Include="Testcontainers.Elasticsearch" Version="$(TestcontainersVersion)" />
-    <PackageVersion Include="Testcontainers.Minio" Version="$(TestcontainersVersion)" />
-    <PackageVersion Include="Testcontainers.PostgreSql" Version="$(TestcontainersVersion)" />
-    <PackageVersion Include="Testcontainers.RabbitMq" Version="$(TestcontainersVersion)" />
-
-    <!-- Domain libraries -->
+  <ItemGroup Label="Domain libraries">
     <PackageVersion Include="CreatePdf.NET" Version="$(CreatePdfNETVersion)" />
     <PackageVersion Include="DotNetEnv" Version="$(DotNetEnvVersion)" />
     <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="$(ElasticClientsElasticsearchVersion)" />
@@ -78,14 +53,87 @@
     <PackageVersion Include="Mapster.DependencyInjection" Version="$(MapsterDependencyInjectionVersion)" />
     <PackageVersion Include="MapsterExtensions.Generator" Version="$(MapsterExtensionsGeneratorVersion)" />
     <PackageVersion Include="Minio" Version="$(MinioVersion)" />
-    <PackageVersion Include="Newtonsoft.Json" Version="$(NewtonsoftJsonVersion)" />
     <PackageVersion Include="Scalar.AspNetCore" Version="$(ScalarAspNetCoreVersion)" />
     <PackageVersion Include="SWEN3.Paperless.RabbitMq" Version="$(SwenPaperlessRabbitMqVersion)" />
-
-    <!-- Security pins for vulnerable transitive packages pulled by the framework and build tool.
-         CentralPackageTransitivePinningEnabled makes these the resolved versions. -->
-    <PackageVersion Include="NuGet.Packaging" Version="7.9.0" />
-    <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.0" />
   </ItemGroup>
 
+  <ItemGroup Label="Test stack">
+    <!-- AwesomeAssertions + AwesomeAssertions.Analyzers come from ANcpLua.NET.Sdk.Test. -->
+    <PackageVersion Include="MartinCostello.Logging.XUnit.v3" Version="$(MartinCostelloLoggingXUnitV3Version)" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="$(MicrosoftTestingExtensionsCodeCoverageVersion)" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="$(MicrosoftTestingExtensionsTrxReportVersion)" />
+    <PackageVersion Include="Moq" Version="$(MoqVersion)" />
+    <!-- Runner-free xUnit core for Paperless.TestSupport; shares the .mtp-v2 version so only one xunit lineage loads. -->
+    <PackageVersion Include="xunit.v3.extensibility.core" Version="$(XunitV3MtpV2Version)" />
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="$(XunitV3MtpV2Version)" />
+    <PackageVersion Include="Testably.Abstractions" Version="$(TestablyAbstractionsVersion)" />
+    <PackageVersion Include="Testably.Abstractions.Testing" Version="$(TestablyAbstractionsTestingVersion)" />
+    <PackageVersion Include="Testcontainers.Elasticsearch" Version="$(TestcontainersVersion)" />
+    <PackageVersion Include="Testcontainers.Minio" Version="$(TestcontainersMinioVersion)" />
+    <PackageVersion Include="Testcontainers.PostgreSql" Version="$(TestcontainersVersion)" />
+    <PackageVersion Include="Testcontainers.RabbitMq" Version="$(TestcontainersVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Build tooling">
+    <PackageVersion Include="Fallout.Common" Version="$(FalloutVersion)" />
+    <PackageVersion Include="Fallout.Components" Version="$(FalloutVersion)" />
+    <PackageVersion Include="DotCov.Fallout" Version="$(DotCovFalloutVersion)" />
+    <PackageVersion Include="NuGet.Frameworks" Version="$(NuGetVersion)" />
+    <PackageVersion Include="NuGet.Packaging" Version="$(NuGetVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Verified transitive compatibility">
+    <!-- Roots only: companion packages advance through their verified owning dependencies. -->
+    <PackageVersion Include="Castle.Core" Version="$(CastleCoreVersion)" />
+    <PackageVersion Include="CommunityToolkit.HighPerformance" Version="$(CommunityToolkitHighPerformanceVersion)" />
+    <PackageVersion Include="Dapper" Version="$(DapperVersion)" />
+    <PackageVersion Include="Dapper.AOT" Version="$(DapperAotVersion)" />
+    <PackageVersion Include="Microsoft.Bcl.AsyncInterfaces" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Build.Locator" Version="$(MicrosoftBuildLocatorVersion)" />
+    <PackageVersion Include="Microsoft.DiaSymReader" Version="$(MicrosoftDiaSymReaderVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyModel" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.ObjectPool" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Newtonsoft.Json" Version="$(NewtonsoftJsonVersion)" />
+    <PackageVersion Include="Polly.Core" Version="$(PollyVersion)" />
+    <PackageVersion Include="Polly.Extensions" Version="$(PollyVersion)" />
+    <PackageVersion Include="Polly.RateLimiting" Version="$(PollyVersion)" />
+    <PackageVersion Include="RabbitMQ.Client" Version="$(RabbitMqClientVersion)" />
+    <PackageVersion Include="SSH.NET" Version="$(SshNetVersion)" />
+    <PackageVersion Include="Superpower" Version="$(SuperpowerVersion)" />
+    <PackageVersion Include="System.CodeDom" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="System.Configuration.ConfigurationManager" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="System.Diagnostics.EventLog" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="System.Formats.Nrbf" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="System.IO.Hashing" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="System.Reflection.MetadataLoadContext" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="System.Resources.Extensions" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="System.Threading.RateLimiting" Version="$(DotNetRuntimeVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Fallout transitive dependencies">
+    <PackageVersion Include="Azure.Core" Version="$(AzureCoreVersion)" />
+    <PackageVersion Include="Azure.Identity" Version="$(AzureIdentityVersion)" />
+    <PackageVersion Include="Azure.Security.KeyVault.Certificates" Version="$(AzureKeyVaultCertificatesVersion)" />
+    <PackageVersion Include="Azure.Security.KeyVault.Keys" Version="$(AzureKeyVaultKeysVersion)" />
+    <PackageVersion Include="Azure.Security.KeyVault.Secrets" Version="$(AzureKeyVaultSecretsVersion)" />
+    <PackageVersion Include="Microsoft.Identity.Client" Version="$(MicrosoftIdentityClientVersion)" />
+    <PackageVersion Include="Microsoft.Identity.Client.Extensions.Msal" Version="$(MicrosoftIdentityClientExtensionsMsalVersion)" />
+    <PackageVersion Include="Microsoft.IdentityModel.Abstractions" Version="$(MicrosoftIdentityModelAbstractionsVersion)" />
+    <PackageVersion Include="System.ClientModel" Version="$(SystemClientModelVersion)" />
+    <PackageVersion Include="System.Memory.Data" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Serilog" Version="$(SerilogVersion)" />
+    <PackageVersion Include="Serilog.Formatting.Compact" Version="$(SerilogFormattingCompactVersion)" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="$(SerilogSinksConsoleVersion)" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="$(SerilogSinksFileVersion)" />
+    <PackageVersion Include="SharpCompress" Version="$(SharpCompressVersion)" />
+    <PackageVersion Include="YamlDotNet" Version="$(YamlDotNetVersion)" />
+  </ItemGroup>
 </Project>

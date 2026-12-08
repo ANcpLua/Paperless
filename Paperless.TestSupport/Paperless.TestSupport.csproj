@@ -27,7 +27,7 @@
 		     xunit.v3.extensibility.core — the runner-free core. The .mtp-v2 *runner* targets reject a
 		     class library (they require OutputType=Exe; this is a support lib, not a test runner), and
 		     bare xunit.v3 has no CPM PackageVersion (NU1604) and would pull a second xunit core lineage.
-		     extensibility.core shares the .mtp-v2 version (3.2.2), so there is exactly one xunit lineage. -->
+		     extensibility.core shares $(XunitV3MtpV2Version), so there is exactly one xunit lineage. -->
 		<PackageReference Include="xunit.v3.extensibility.core"/>
 	</ItemGroup>
 
