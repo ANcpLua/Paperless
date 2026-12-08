@@ -3,7 +3,7 @@
 # Paperless
 
 **Document management with OCR, AI summarization, and full-text search.**
-.NET 10 backend · Blazor demo UI (behind nginx) + React/Angular frontends · NUKE + xUnit v3 + Testcontainers.
+.NET 11 backend · Angular reference UI + 1:1 React & Blazor copies · NUKE + xUnit v3 + Testcontainers + shared Playwright E2E.
 
 <a href="https://github.com/ANcpLua/Paperless/actions/workflows/ci.yml">
   <img src="https://github.com/ANcpLua/Paperless/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI">
@@ -32,6 +32,7 @@ Paperless.slnx                          # MSBuild slnx (modern format)
 │   └── PaperlessUI.React.esproj
 ├── PaperlessUI.Angular/                # Angular 21 + Bun — reference frontend (1:1 with Paperless-Angular)
 │   └── PaperlessUI.Angular.esproj
+├── e2e/                                # Shared Playwright E2E contract suite + Bun mock API (Angular, React, Blazor)
 ├── Pipeline/                           # NUKE build (`./build.sh <Target>`)
 ├── docker/                             # nginx config (single file: docker/nginx.conf)
 ├── PaperlessREST/sample-data/          # XML batch fixtures (input/archive/error), mounted by compose
@@ -51,7 +52,7 @@ docker compose up -d                    # infrastructure, REST API, OCR/GenAI wo
 ./build.sh UnitTests                    # MTP v2 + xUnit v3
 ./build.sh IntegrationTests             # Testcontainers
 ./build.sh Coverage                     # Cobertura via MTP CodeCoverage
-./build.sh ReportCoverage --coverage-min-line 0 --coverage-min-branch 0 --coverage-format markdown --coverage-exclude-generated-param true
+./build.sh ReportCoverage --coverage-min-line 95 --coverage-min-branch 75 --coverage-format markdown --coverage-exclude-generated-param true
 ```
 
 `./build.sh` is the sole build entry point (Linux/macOS). The Windows NUKE bootstrappers (`build.cmd`/`build.ps1`) have been retired; regenerate them via NUKE setup if Windows support is ever needed.
@@ -67,6 +68,9 @@ cd PaperlessUI.React   && bun install --frozen-lockfile && bun run dev
 
 # Blazor (1:1 mirror of Angular, deployed behind nginx /; also compiled by ./build.sh Compile)
 dotnet run --project PaperlessUI.Blazor
+
+# Shared Playwright E2E contract suite across Angular, React, and Blazor (no Docker required)
+cd e2e && bun install --frozen-lockfile && bun run test
 ```
 
 ## Architecture
@@ -75,9 +79,9 @@ dotnet run --project PaperlessUI.Blazor
 %%{init: {'theme':'dark'}}%%
 flowchart LR
     subgraph Clients
-      Blazor[PaperlessUI.Blazor<br/>demo UI — nginx /]
-      React[PaperlessUI.React<br/>canonical]
-      Angular[PaperlessUI.Angular<br/>parallel impl]
+      Blazor[PaperlessUI.Blazor<br/>1:1 copy — nginx /]
+      React[PaperlessUI.React<br/>1:1 copy]
+      Angular[PaperlessUI.Angular<br/>reference UI]
       wwwroot[PaperlessREST/wwwroot<br/>original SPA — UseStaticFiles]
     end
     Blazor & React & Angular & wwwroot -->|HTTPS / SSE| REST[PaperlessREST<br/>ASP.NET Core]
@@ -94,8 +98,8 @@ flowchart LR
 
 ## CI + Coverage
 
-`Build & Test` (gate): backend unit + integration + coverage gate + Codecov upload (also compiles `PaperlessUI.Blazor`, which is in the slnx).
-Two parallel Bun jobs build and run 100%-coverage unit tests for `PaperlessUI.Angular` and `PaperlessUI.React` (plus ESLint on React).
+`Build & Test` (gate): backend unit + integration + 95/75 coverage gate + Codecov upload (also compiles `PaperlessUI.Blazor`, which is in the slnx).
+Two parallel Bun jobs build and run 100%-coverage unit tests for `PaperlessUI.Angular` and `PaperlessUI.React` (plus ESLint on React), and `E2E Contract` runs the shared Playwright suite (`e2e/`) across all three UIs against a local mock API.
 
 Coverage uploads to https://codecov.io/gh/ANcpLua/Paperless via tokenless OIDC.
 `codecov.yml` ignores host entry points, EF migrations, and the build pipeline so the score reflects production surface only.
@@ -107,7 +111,7 @@ The course rubric in [`docs/99_Reference/Rating-Matrix/`](docs/99_Reference/Rati
 | Category | Where it lives |
 |---|---|
 | **Use Cases / REST API** | `PaperlessREST/Features/DocumentManagement/Presentation/Endpoints/DocumentEndpoints.cs` |
-| **Web Frontend** | `PaperlessUI.Blazor/` (Interactive Server) — the production demo UI nginx serves at `/` + `PaperlessUI.React/` (canonical) + `PaperlessUI.Angular/` (parallel impl). The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`. |
+| **Web Frontend** | `PaperlessUI.Angular/` (reference frontend, 1:1 with `ANcpLua/Paperless-Angular`) + 1:1 copies in `PaperlessUI.React/` and `PaperlessUI.Blazor/` (Interactive Server, deployed behind nginx at `/`), verified by the shared `e2e/` Playwright contract suite. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`. |
 | **Queues** | `SWEN3.Paperless.RabbitMq` package consumed by REST + Services |
 | **Logging** | `Microsoft.Extensions.Logging` everywhere; `FakeLogger` in tests |
 | **Validation** | Mapster + DataAnnotations + FluentValidation at the boundary |
@@ -119,7 +123,7 @@ The course rubric in [`docs/99_Reference/Rating-Matrix/`](docs/99_Reference/Rati
 | **Loose Coupling** | every cross-layer call is interface-mediated |
 | **Mapper** | Mapster (`MapsterExtensions.Generator`) |
 | **DI** | `IServiceCollection` extension methods per feature |
-| **DAL** | EF Core 10 + repository pattern (`IDocumentRepository`) |
+| **DAL** | EF Core 11 + repository pattern (`IDocumentRepository`) |
 | **BL** | `DocumentService`, `OcrProcessor`, GenAI worker |
 | **GitFlow / Issues / CI / Docs** | this README + `.github/workflows/ci.yml` + branch-protected `main` |
 
@@ -127,7 +131,7 @@ The course rubric in [`docs/99_Reference/Rating-Matrix/`](docs/99_Reference/Rati
 
 | Backend | Frontends | Infra |
 |---|---|---|
-| .NET 10, ASP.NET Core, EF Core 10.0.x, Mapster, ErrorOr, Hangfire 1.8.23, Polly | Blazor Web App / Interactive Server (deployed demo UI), React 19.2 + Vite 8 + TypeScript 6 (canonical), Angular 21 + pnpm 10 (parallel) | PostgreSQL 17, RabbitMQ 4.3, MinIO (date-pinned), Elasticsearch 9.1, nginx |
-| xUnit v3.2.x, MTP v2, Testcontainers, AwesomeAssertions, Moq | – | OrbStack / Docker Compose |
+| .NET 11 (C# 15), ASP.NET Core 11, EF Core 11, Mapster, ErrorOrX 7.1, Hangfire 1.8.25, Scalar 3.4.4, Polly | Angular 21 + Bun 1.4.5 (reference), React 19 + Vite 8 + TypeScript 6 + Bun (1:1 copy), Blazor Web App / Interactive Server (1:1 copy, deployed behind nginx), shared Playwright E2E (`e2e/`) | PostgreSQL 17, RabbitMQ 4.3, MinIO (date-pinned), Elasticsearch 9.1, nginx |
+| xUnit v3 4.0.4, MTP v2, Testcontainers, AwesomeAssertions, Moq | – | OrbStack / Docker Compose |
 
 (Exact pin values live in `Version.props` and `Directory.Packages.props` — the table is commentary.)

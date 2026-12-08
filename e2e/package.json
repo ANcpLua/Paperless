@@ -1,0 +1,19 @@
+{
+  "name": "paperless-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "bunx --bun tsc --noEmit",
+    "test": "bunx --bun playwright test",
+    "test:angular": "bunx --bun playwright test --project=angular",
+    "test:react": "bunx --bun playwright test --project=react",
+    "test:blazor": "bunx --bun playwright test --project=blazor",
+    "mock-api": "bun run mock-api.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "@types/bun": "^1.4.5",
+    "@types/node": "24.12.4",
+    "typescript": "5.9.3"
+  }
+}

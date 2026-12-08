@@ -2,7 +2,8 @@
 # CI for Paperless (https://github.com/ANcpLua/Paperless)
 # Backend: NUKE + MTP v2 + xUnit v3, coverage via MTP CodeCoverage extension.
 # Frontends: PaperlessUI.Blazor (built via .NET), PaperlessUI.Angular + .React
-#            (built + unit-tested with 100% coverage via Bun).
+#            (built + unit-tested with 100% coverage via Bun), plus shared
+#            Playwright E2E contract tests across Angular, React, and Blazor.
 # ------------------------------------------------------------------------------
 
 name: ci
@@ -47,7 +48,7 @@ jobs:
                 with:
                     fetch-depth: 0
 
-            -   name: Setup .NET 10
+            -   name: Setup .NET 11
                 uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
                 with:
                     global-json-file: global.json
@@ -142,3 +143,49 @@ jobs:
             -   run: bun run lint
             -   run: bun run build
             -   run: bun run test:coverage
+
+    frontend-e2e:
+        name: E2E Contract (Angular, React, Blazor)
+        runs-on: ubuntu-latest
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+
+            -   name: Setup .NET 11
+                uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+                with:
+                    global-json-file: global.json
+
+            -   name: Cache NuGet packages
+                uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+                with:
+                    path: ~/.nuget/packages
+                    key: ${{ runner.os }}-nuget-${{ hashFiles('**/global.json', '**/*.csproj', '**/Directory.Packages.props') }}
+
+            -   name: Setup Bun
+                uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+                with:
+                    bun-version: 1.4.5
+
+            -   name: Install frontend & E2E dependencies
+                run: |
+                    bun install --frozen-lockfile --cwd PaperlessUI.Angular
+                    bun install --frozen-lockfile --cwd PaperlessUI.React
+                    bun install --frozen-lockfile --cwd e2e
+
+            -   name: Build PaperlessUI.Blazor
+                run: dotnet build PaperlessUI.Blazor/PaperlessUI.Blazor.csproj
+
+            -   name: Run shared Playwright E2E contract suite
+                working-directory: e2e
+                run: |
+                    bun run typecheck
+                    bun run test
+
+            -   name: Upload Playwright traces on failure
+                if: failure()
+                uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+                with:
+                    name: playwright-e2e-traces
+                    path: e2e/test-results/
+                    if-no-files-found: ignore

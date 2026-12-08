@@ -2,10 +2,10 @@
 
 ## Status (as of 2026-12-08)
 
-- **Backend stays on `.NET 10`** (`10.0.301` + `ANcpLua.NET.Sdk 3.4.42`) until `ErrorOrX` and `ANcpLua.NET.Sdk` finish their `.NET 11` / C# 15 work; do not upgrade the backend to `.NET 11` until asked.
-- **Frontends follow `PaperlessUI.Angular` (1:1 mirror of `ANcpLua/Paperless-Angular`)**: `PaperlessUI.React` and `PaperlessUI.Blazor` are 1:1 copies of the Angular UI (same Bootstrap 5.3 layout, upload zone, search, document cards, dual OCR/GenAI SSE streams, theme toggle, toasts, and `data-testid` surface) so UI work is not reinvented three times.
+- **Backend and Blazor run on `.NET 11`** (`11.0.100`, C# 15) with `ANcpLua.NET.Sdk 4.0.2` and `ErrorOrX 7.1.0` (C# 15 `union` `ErrorOr<T>`).
+- **Frontends follow `PaperlessUI.Angular` (1:1 mirror of `ANcpLua/Paperless-Angular`)**: `PaperlessUI.React` and `PaperlessUI.Blazor` are 1:1 copies of the Angular UI (same Bootstrap 5.3 layout, upload zone, search, document cards, dual OCR/GenAI SSE streams, theme toggle, toasts, and `data-testid` surface) so UI work is not reinvented three times. The shared Playwright contract suite in `e2e/` verifies all three UIs against the same programmable mock API.
 
-Document management with OCR, AI summarization, and full-text search. .NET 10 backend. Frontend story: **PaperlessUI.Angular** is the reference frontend (Angular 21, 1:1 with `ANcpLua/Paperless-Angular`). **PaperlessUI.Blazor** (Interactive Server, deployed behind nginx at `/` in `compose.yaml`) and **PaperlessUI.React** (Vite 8 + React 19 + TS) mirror it 1:1 against the same `/api/*` backend. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`.
+Document management with OCR, AI summarization, and full-text search. .NET 11 backend. Frontend story: **PaperlessUI.Angular** is the reference frontend (Angular 21, 1:1 with `ANcpLua/Paperless-Angular`). **PaperlessUI.Blazor** (Interactive Server, deployed behind nginx at `/` in `compose.yaml`) and **PaperlessUI.React** (Vite 8 + React 19 + TS) mirror it 1:1 against the same `/api/*` backend. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`.
 
 This file is the on-disk source of truth for working in this repo. Read it before touching anything.
 
@@ -25,12 +25,13 @@ Paperless.slnx                       # modern slnx; flat — NUKE 10 doesn't tra
 ├── PaperlessUI.Blazor/              # Blazor Web App (Interactive Server) — 1:1 mirror of Angular, deployed behind nginx /
 ├── PaperlessUI.React/               # Vite 8 + React 19 + TS + Bun — 1:1 mirror of Angular (PaperlessUI.React.esproj)
 ├── PaperlessUI.Angular/             # Angular 21 + Bun — reference frontend (PaperlessUI.Angular.esproj)
+├── e2e/                             # Shared Playwright E2E contract suite + Bun mock API (runs Angular, React, Blazor)
 ├── Pipeline/                        # NUKE build (Build.csproj)
 ├── docker/, compose.yaml
 └── docs/99_Reference/Rating-Matrix/ # course grading rubric (PDF + xlsx)
 ```
 
-React + Angular share the backend so the same use-cases can be compared across stacks. Blazor is the deployed demo UI (a vanilla port of the wwwroot SPA): it's in `Paperless.slnx`, compiled by the backend CI job, and its Dockerfile + `paperless-blazor` compose service sit behind nginx at `/`.
+`PaperlessUI.Angular` is the reference frontend (1:1 with `ANcpLua/Paperless-Angular`); `PaperlessUI.React` and `PaperlessUI.Blazor` are 1:1 copies of it. Blazor is the deployed demo UI: it's in `Paperless.slnx`, compiled by the backend CI job, and its Dockerfile + `paperless-blazor` compose service sit behind nginx at `/`.
 
 ## Build & test
 
@@ -41,11 +42,10 @@ NUKE-based, single entry point. Targets compose via `Pipeline/Components/*.cs` (
 ./build.sh UnitTests                        # MTP v2 + xUnit v3, no containers
 ./build.sh IntegrationTests                 # spins Testcontainers (Postgres, MinIO, RabbitMQ, ES)
 ./build.sh Coverage                         # Cobertura via the MTP CodeCoverage extension
-./build.sh ReportCoverage --coverage-min-line 0 --coverage-min-branch 0 --coverage-format markdown --coverage-exclude-generated-param true
+./build.sh ReportCoverage --coverage-min-line 95 --coverage-min-branch 75 --coverage-format markdown --coverage-exclude-generated-param true
 ```
 
-The `ReportCoverage` gate is report-only (thresholds 0/0). CI publishes the markdown
-summary and Codecov diff; regressions surface in PR review, not as a hard build fail.
+CI enforces `--coverage-min-line 95 --coverage-min-branch 75` in `.github/workflows/ci.yml` and also publishes the markdown summary and Codecov diff.
 
 The React/Angular UIs are `esproj` and build/test via Bun, never via NUKE. Blazor is a `.csproj` in the slnx, so `./build.sh Compile` builds it like any backend project:
 
@@ -53,17 +53,19 @@ The React/Angular UIs are `esproj` and build/test via Bun, never via NUKE. Blazo
 cd PaperlessUI.Angular && bun install --frozen-lockfile && bun run start    # reference UI
 cd PaperlessUI.React   && bun install --frozen-lockfile && bun run dev      # 1:1 React copy
 dotnet run --project PaperlessUI.Blazor                                     # 1:1 Blazor copy (deployed behind nginx /)
+cd e2e                 && bun install --frozen-lockfile && bun run test     # shared Playwright E2E across all 3 UIs
 ```
 
 ## CI
 
-`.github/workflows/ci.yml` runs three parallel jobs on every push/PR:
+`.github/workflows/ci.yml` runs four parallel jobs on every push/PR:
 
 | job | gate | runs |
 |---|---|---|
-| `Build & Test (backend)` | **required** | NUKE UnitTests → IntegrationTests → Coverage → markdown summary → Codecov upload |
+| `Build & Test (backend)` | **required** | NUKE UnitTests → IntegrationTests → Coverage → 95/75 coverage gate → Codecov upload |
 | `Build & Test (PaperlessUI.Angular)` | frontend | `bun install --frozen-lockfile && bun run build && bun run test:coverage` (100% per-file Vitest gate) |
 | `Build & Test (PaperlessUI.React)` | frontend | `bun install --frozen-lockfile && bun run lint && bun run build && bun run test:coverage` (100% per-file Vitest gate) |
+| `E2E Contract (Angular, React, Blazor)` | frontend E2E | Shared `e2e/` Playwright suite (`bun run typecheck && bun run test`, 9 tests × 3 UIs = 27 tests against `e2e/mock-api.ts`) |
 
 `PaperlessUI.Blazor` is a `.csproj` in the slnx, so the backend job compiles it as part of the NUKE build — there is no separate Blazor CI job; its Dockerfile + `paperless-blazor` compose service serve it behind nginx at `/`.
 
@@ -76,7 +78,7 @@ Coverage uploads to https://codecov.io/gh/ANcpLua/Paperless via tokenless OIDC. 
 Coverage uses `DotCov.Nuke` (NuGet, owner `ANcpLua/dotcov`) as a NUKE component package — `Pipeline/Build.csproj:29` references it, `Pipeline/Build.cs:43` mixes the `ICoverageReport` interface into the build class. There is no `dotnet tool` CLI; the gate runs via `./build.sh ReportCoverage`. Two parameters matter on this repo:
 
 - `--coverage-exclude-generated-param true` (the NUKE [Parameter] kebab-cased form of `--exclude-generated`) strips generators, migrations, designer files, async state-machine sequence points, `Program.cs`. With this flag, the gate metric is **99.9% line coverage (1359/1361)** — see the sequence-point note in Gotchas. Disable by passing `false` to see the raw numbers (currently 66.5% with generated code mixed in).
-- `--coverage-min-line` / `--coverage-min-branch` set the gate threshold. CI passes `0 / 0` (report-only mode); per-file numbers and the overall summary still publish to the workflow log as markdown. Codecov-side gating is configured in `codecov.yml` (project: auto, patch: 80%).
+- `--coverage-min-line` / `--coverage-min-branch` set the gate threshold. CI passes `95 / 75`; per-file numbers and the overall summary still publish to the workflow log as markdown. Codecov-side gating is configured in `codecov.yml` (project: auto, patch: 80%).
 
 ## NUKE Cohesion (build code quality bar)
 
@@ -104,7 +106,10 @@ Anti-patterns that fail the self-check:
 - **Hangfire NU1107**: Hangfire + Hangfire.AspNetCore must move together. Renovate split them once and broke restore on `main` for days.
 - **Gemini placeholder key**: `.env.test` ships `GEMINI__APIKEY=test-gemini-key-placeholder`. The integration test must mock `ITextSummarizer` (`FakeTextSummarizer` in `PaperlessServices.Tests/Integration/`), not hit the real API.
 - **The "missing 2 lines" of coverage are sequence-point artifacts, not testable code**. Gate metric is 1359/1361 = 99.9%. The two unhit lines are the closing braces at `GenAiResultListener.cs:34` and `ReportProcessor.cs:114` — Roslyn emits sequence points on fall-through-after-catch paths that the methods cannot take. No test can reach those sequence points without breaking the design intent. Leave them; do not chase 100% by restructuring around the coverage tool.
-- **Custom SDK in Dockerfiles**: PaperlessREST.csproj uses `<Project Sdk="ANcpLua.NET.Sdk.Web">` (version pinned in `global.json` msbuild-sdks). For docker builds, `global.json` + `nuget.config` + `Directory.Packages.props` + `Version.props` must be COPYed into the build context BEFORE `dotnet restore`, otherwise the SDK resolver errors with "Could not resolve SDK". Both Dockerfiles do this; if you copy a Dockerfile for a new project, preserve those COPY lines.
+- **NUKE 10 + `.NET 11.0.100` apphost**: `Pipeline/Build.csproj` sets `<UseAppHost>false</UseAppHost>` so `NukeBuild.GetBuildAssemblyFile()` resolves `Build.dll` instead of asserting on the native apphost path.
+- **`.NET 11.0.100` Debug `StaticWebAssets` in `PaperlessREST.Tests`**: `PaperlessREST.Tests.csproj` sets `<StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>` to avoid a Debug `BlazorWeb.HotReload` JSModule build error when referencing a Web SDK project.
+- **C# 15 union `ErrorOr<T>` + `CA1508` / `EOE037`**: use `if (result.Value is Failure failure) return failure;` and `result.SuccessValue` rather than `result is Failure` (triggers false-positive `CA1508`) or raw `.Value` (flagged by `EOE037`).
+- **Custom SDK in Dockerfiles**: PaperlessREST.csproj uses `<Project Sdk="ANcpLua.NET.Sdk.Web">` (version pinned in `global.json` msbuild-sdks). For docker builds, `global.json` + `nuget.config` + `Directory.Packages.props` + `Version.props` must be COPYed into the build context BEFORE `dotnet restore`, otherwise the SDK resolver errors with "Could not resolve SDK". All three .NET Dockerfiles do this; if you copy a Dockerfile for a new project, preserve those COPY lines.
 
 ## Rating-Matrix mapping (course grading)
 
@@ -113,7 +118,7 @@ Anti-patterns that fail the self-check:
 | Category | Where |
 |---|---|
 | Use Cases / REST API | `PaperlessREST/Features/DocumentManagement/Presentation/Endpoints/` |
-| Web Frontend | **Blazor** (`PaperlessUI.Blazor/`) — the production demo UI nginx serves at `/` (Interactive-Server port of the wwwroot SPA). React (`PaperlessUI.React/`, canonical) + Angular (`PaperlessUI.Angular/`, parallel impl) share the backend for stack comparison. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`. |
+| Web Frontend | **Angular** (`PaperlessUI.Angular/`, reference frontend, 1:1 with `ANcpLua/Paperless-Angular`), **React** (`PaperlessUI.React/`, 1:1 copy), and **Blazor** (`PaperlessUI.Blazor/`, 1:1 copy served by nginx at `/`), verified by the shared `e2e/` Playwright suite. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`. |
 | Queues | `SWEN3.Paperless.RabbitMq` consumed by REST + Services |
 | Logging | `Microsoft.Extensions.Logging`; `FakeLogger` in tests |
 | Validation | Mapster + DataAnnotations + FluentValidation at the boundary |
@@ -125,7 +130,7 @@ Anti-patterns that fail the self-check:
 | Loose Coupling | every cross-layer call is interface-mediated |
 | Mapper | Mapster (`MapsterExtensions.Generator`) |
 | DI | `IServiceCollection` extension methods per feature |
-| DAL | EF Core 10 + repository pattern (`IDocumentRepository`) |
+| DAL | EF Core 11 + repository pattern (`IDocumentRepository`) |
 | BL | `DocumentService`, `OcrProcessor`, GenAI worker |
 | Trunk-based / CI / Docs | `.github/workflows/ci.yml`, branch-protected `main`, this file |
 
@@ -133,15 +138,18 @@ Anti-patterns that fail the self-check:
 
 Inline versions drift; treat `Version.props` + `Directory.Packages.props` as the source of truth and the table below as commentary on what matters.
 
-| | version (see `Version.props` for exact) |
+| | version (see `Version.props` for exact, verified 2026-12-08) |
 |---|---|
-| .NET SDK | 10.0.300 (`global.json`, rollForward latestFeature) |
-| EF Core | 10.0.x (currently 10.0.8 — `Version.props:MicrosoftEntityFrameworkCoreVersion`) |
-| Hangfire | 1.8.23 (Hangfire + Hangfire.AspNetCore share `$(HangfireVersion)` MSBuild var; Hangfire.PostgreSql 1.21.1) |
-| xUnit | v3.2.x + MTP v2 (`Version.props:XunitV3MtpV2Version`) |
+| .NET SDK | 11.0.100 (`global.json`, rollForward latestFeature) + `ANcpLua.NET.Sdk` 4.0.2 |
+| EF Core | 11.0.0 (`Version.props:MicrosoftEntityFrameworkCoreVersion`) |
+| ErrorOrX | 7.1.0 (C# 15 union `ErrorOr<T>`) |
+| Hangfire | 1.8.25 (Hangfire + Hangfire.AspNetCore share `$(HangfireVersion)` MSBuild var; Hangfire.PostgreSql 1.21.1) |
+| Scalar.AspNetCore | 3.4.4 |
+| xUnit | v3 4.0.4 + MTP v2 (`Version.props:XunitV3MtpV2Version`) |
 | SWEN3.Paperless.RabbitMq | 2.3.1 |
 | React | 19.x + Vite 8 + TypeScript 6 (Bun 1.4.5) |
 | Angular | 21 (Bun 1.4.5) |
+| E2E | Playwright 1.61.1 (`e2e/`, shared across Angular, React, Blazor) |
 | Postgres / RabbitMQ / MinIO / Elasticsearch | 17-alpine / 4.3.0-management / RELEASE-date-pinned / 9.1.3 |
 
 ## House rules
