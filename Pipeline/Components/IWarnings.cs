@@ -1,5 +1,7 @@
 using Fallout.Common;
 using Fallout.Common.Tooling;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Build.Components;
 
@@ -23,10 +25,20 @@ internal interface IWarnings : ICompile
 		.Before<ICompile>(x => x.Compile)
 		.Executes(() =>
 		{
+			// Fallout's CLI starts this build with DOTNET_ROLL_FORWARD=Major, and every process below it inherits the
+			// variable. On a GitHub runner, which has the .NET 8, 9, 10 and 11 runtimes, jb inspectcode then stops at its
+			// start with exit 134, "Could not load file or assembly 'System.Runtime, Version=10.0.0.0'" (ci.yml run
+			// 48670920030, and jb alone with the variable set, 2026-12-11); this Mac has no runtime below 10 and passed.
+			// Without the variable each process rolls forward as its own runtimeconfig.json says.
+			Dictionary<string, string> environment = EnvironmentInfo.Variables
+				.Where(static variable => variable.Key != "DOTNET_ROLL_FORWARD")
+				.ToDictionary(static variable => variable.Key, static variable => variable.Value);
+
 			IProcess process = ProcessTasks.StartProcess(
 				ToolPathResolver.GetPathExecutable("dotnet"),
 				$"tool run ref -- warnings \"{GetSolutionPath()}\" --gate --configuration {Configuration}",
 				RootDirectory,
+				environment,
 				logOutput: true);
 
 			process.AssertZeroExitCode();
