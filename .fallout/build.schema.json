@@ -46,7 +46,8 @@
         "Restore",
         "Test",
         "UnitTests",
-        "Verify"
+        "Verify",
+        "Warnings"
       ]
     },
     "Verbosity": {

@@ -78,6 +78,8 @@
     <PackageVersion Include="Fallout.Common" Version="$(FalloutVersion)" />
     <PackageVersion Include="Fallout.Components" Version="$(FalloutVersion)" />
     <PackageVersion Include="DotCov.Fallout" Version="$(DotCovFalloutVersion)" />
+    <!-- The shared rule set for Pipeline/Build.csproj; the six projects on the MSBuild SDK have it from the SDK. -->
+    <PackageVersion Include="ANcpLua.NET.Sdk" Version="$(ANcpLuaNETSdkVersion)" />
     <PackageVersion Include="NuGet.Frameworks" Version="$(NuGetVersion)" />
     <PackageVersion Include="NuGet.Packaging" Version="$(NuGetVersion)" />
   </ItemGroup>

@@ -1,8 +1,8 @@
 # Paperless — repo guide for Claude
 
-## Status (as of 2026-12-08)
+## Status (as of 2026-12-11)
 
-- **Backend and Blazor run on `.NET 11`** (`11.0.100`, C# 15) with `ANcpLua.NET.Sdk 4.0.2` and `ErrorOrX 7.1.0` (C# 15 `union` `ErrorOr<T>`).
+- **Backend and Blazor run on `.NET 11`** (`11.0.100`, C# 15) with `ANcpLua.NET.Sdk 5.1.13` and `ErrorOrX 7.1.0` (C# 15 `union` `ErrorOr<T>`).
 - **Frontends follow `PaperlessUI.Angular` (1:1 mirror of `ANcpLua/Paperless-Angular`)**: `PaperlessUI.React` and `PaperlessUI.Blazor` are 1:1 copies of the Angular UI (same Bootstrap 5.3 layout, upload zone, search, document cards, dual OCR/GenAI SSE streams, theme toggle, toasts, and `data-testid` surface) so UI work is not reinvented three times. The shared Playwright contract suite in `e2e/` verifies all three UIs against the same programmable mock API.
 
 Document management with OCR, AI summarization, and full-text search. .NET 11 backend. Frontend story: **PaperlessUI.Angular** is the reference frontend (Angular 21, 1:1 with `ANcpLua/Paperless-Angular`). **PaperlessUI.Blazor** (Interactive Server, deployed behind nginx at `/` in `compose.yaml`) and **PaperlessUI.React** (Vite 8 + React 19 + TS) mirror it 1:1 against the same `/api/*` backend. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`.
@@ -35,11 +35,12 @@ Paperless.slnx                       # modern slnx; flat layout
 
 ## Build & test
 
-Fallout-based, single entry point via the local tool manifest (`.config/dotnet-tools.json`, `fallout.globaltool 10.5.0`) and `.fallout/parameters.json`. Targets compose via `Pipeline/Components/*.cs` (`ICompile`, `ITest`, `ICoverage`, `ICoverageReport`).
+Fallout-based, single entry point via the local tool manifest (`.config/dotnet-tools.json`: `fallout.globaltool 10.5.0`, and `reftrace` and `jetbrains.resharper.globaltools` for the warnings gate) and `.fallout/parameters.json`. Targets compose via `Pipeline/Components/*.cs` (`ICompile`, `IWarnings`, `ITest`, `ICoverage`, `ICoverageReport`, `IPipeline`).
 
 ```bash
 dotnet tool restore                         # once per checkout
 dotnet fallout Compile                      # full slnx build
+dotnet fallout Warnings                     # warnings gate: build + Rider's inspections (ref warnings --gate)
 dotnet fallout UnitTests                    # MTP v2 + xUnit v3, no containers
 dotnet fallout IntegrationTests             # spins Testcontainers (Postgres, MinIO, RabbitMQ, ES)
 dotnet fallout Coverage                     # Cobertura via the MTP CodeCoverage extension
@@ -47,6 +48,8 @@ dotnet fallout ReportCoverage --coverage-min-line 95 --coverage-min-branch 75 --
 ```
 
 CI enforces `--coverage-min-line 95 --coverage-min-branch 75` in `.github/workflows/ci.yml` and also publishes the markdown summary and Codecov diff.
+
+The gate before a push is these commands, as CI runs them: `Warnings`, `UnitTests`, `IntegrationTests`, `Coverage` and `ReportCoverage`; `dotnet fallout Verify` with the `ReportCoverage` arguments runs the warnings gate, every test under coverage and the coverage gate in one go. A machine without a container runtime can run `Warnings` and `UnitTests` (35 s and 102 s from empty `bin` and `obj` as CI runs them, on this Mac on 2026-12-11) and leaves the Testcontainers suites to CI. Locally Fallout builds Debug and CI builds Release, where warnings are errors; `GITHUB_ACTIONS=true CI=true dotnet fallout <target>` builds on a laptop what CI builds.
 
 The React/Angular UIs are `esproj` and build/test via Bun, never via Fallout. Blazor is a `.csproj` in the slnx, so `dotnet fallout Compile` builds it like any backend project:
 
@@ -59,11 +62,12 @@ cd e2e                 && bun install --frozen-lockfile && bun run test     # sh
 
 ## CI
 
-`.github/workflows/ci.yml` runs four parallel jobs on every push/PR:
+`.github/workflows/ci.yml` runs five parallel jobs on every push/PR:
 
 | job | gate | runs |
 |---|---|---|
 | `Build & Test (backend)` | **required** | `dotnet tool restore` → Fallout `UnitTests` → `IntegrationTests` → `Coverage` → 95/75 `ReportCoverage` gate → Codecov upload |
+| `Warnings (build + Rider)` | warnings | `dotnet tool restore` → Fallout `Warnings`: `ref warnings Paperless.slnx --gate` in Release |
 | `Build & Test (PaperlessUI.Angular)` | frontend | `bun install --frozen-lockfile && bun run build && bun run test:coverage` (100% per-file Vitest gate) |
 | `Build & Test (PaperlessUI.React)` | frontend | `bun install --frozen-lockfile && bun run lint && bun run build && bun run test:coverage` (100% per-file Vitest gate) |
 | `E2E Contract (Angular, React, Blazor)` | frontend E2E | Shared `e2e/` Playwright suite (`bun run typecheck && bun run test`, 9 tests × 3 UIs = 27 tests against `e2e/mock-api.ts`) |
@@ -73,6 +77,18 @@ cd e2e                 && bun install --frozen-lockfile && bun run test     # sh
 The workflow declares `concurrency:` (cancel-in-progress on PRs only) and least-privilege `permissions:` (read defaults; codecov/check annotations escalate as needed).
 
 Coverage uploads to https://codecov.io/gh/ANcpLua/Paperless via tokenless OIDC. `codecov.yml` ignores host entry points, EF migrations, the pipeline, and test projects so the score reflects production surface only.
+
+## Warnings
+
+What the compiler, the .NET analyzers and Rider report as a warning comes from the shared rule set of ANcpLua.NET.Sdk (`docs/specs/shared-rule-set.md` in `ANcpLua/ANcpLua.NET.Sdk`; `global.json` pins 5.1.13 since 2026-12-11). The six projects on the SDK have it from the SDK. `Pipeline/Build.csproj` is on `Microsoft.NET.Sdk` and references the same package for the set alone; `Version.props` reads its version from `global.json`, so a raise there moves all seven projects.
+
+- `dotnet fallout Warnings` runs `ref warnings Paperless.slnx --gate` in the build's configuration: it builds the solution, runs Rider's inspections on it and fails on each warning or error of either. It is a job of its own in `ci.yml`, and the `CI` and `Verify` targets run it before the suites. `.config/dotnet-tools.json` pins both tools: `ref` (RefTrace) and `jb`, which `ref` runs for Rider's part. On this Mac the target took 31 s of a 35 s run from empty `bin` and `obj` on 2026-12-11.
+- Without `--gate`, `dotnet tool run ref -- warnings Paperless.slnx` lists each finding with its engine and a link to the rule, and `--files <file>...` limits the list to the files you changed.
+- Fix a finding by a text edit where it is reported, then run again: the set holds rules whose fix is such an edit, and the second run shows whether the fix brought a new finding.
+- A rule that is wrong for this repository is switched in `.editorconfig`, with the reason in a comment above the key (the set's spec, "How a repository deviates"). On 2026-12-11 the file holds no such key: its two `[*.cs]` keys are layout values (one group of usings, statements on the line of their `if`), which report nothing.
+- `PaperlessREST.csproj` keeps one `NoWarn`, `AV0029;AV0030`, with its reason beside it: the two Asp.Versioning rules ask for Asp.Versioning.OpenApi and a document per API version, and two of their four lines lie in code that the ErrorOrX and OpenAPI generators emit (measured 2026-12-11). A `NoWarn` hides a line from the build and from Rider alike. `ref warnings` names the hidden IDs in its header and does not count them, so a new `NoWarn` takes a finding out of the gate. The header also names CA1014, CS1573 and CS1591, which ANcpLua.NET.Sdk adds to every project on it, and SYSLIB0050 and SYSLIB0051, which `Fallout.Common` 10.5.0 adds to `Pipeline/Build.csproj`; with those two removed the project built in Release without a warning (2026-12-11).
+- Fallout finds a target as an instance property, so the analyzers call a target in the build class unused (IDE0051) and ask for `static` (CA1822), which removes it from Fallout's list. Targets live in the component interfaces under `Pipeline/Components/`, where neither rule reports them.
+- The set decides C# inspections only. Rider's HTML and Razor inspections run with their defaults: `Html.PathError` reported the link to `/hangfire` in `Home.razor` as a missing file until the path became a named constant.
 
 ## Coverage tooling — dotcov
 
@@ -91,6 +107,7 @@ Keep build logic in pure C# fluent Fallout. Reject Bash / PS1 / Make / raw CLI i
 4. **Loose dependencies.** `.TryDependsOn<T>()` lets a component opt in; `.DependsOn<T>()` is for the "knowing" side.
 5. **Fluent builders.** `DotNetBuild(_ => _.SetConfiguration(c).SetVerbosity(v))` — never `SetArgument(...)`.
 6. **Failure handling.** `.AssuredAfterFailure()` for cleanup, `.ProceedAfterFailure()` to continue on soft failure.
+7. **Order is stated, not implied.** Fallout 10.5.0 orders two targets that no `DependsOn`, `Before` or `After` relates by where they are declared, not by how a third target names them: until 2026-12-10 `Verify` ran `ReportCoverage` before `Coverage`. A target that needs another one's output says `After`, or the producer says `Before`. `dotnet fallout <target> --skip` prints the plan and runs only that target's own body, so use it on targets whose body only logs (`CI`, `Verify`, `Dev`).
 
 Anti-patterns that fail the self-check:
 
@@ -139,12 +156,13 @@ Inline versions drift; treat `Version.props` + `Directory.Packages.props` as the
 
 | | version (see `Version.props` for exact, verified 2026-12-08) |
 |---|---|
-| .NET SDK | 11.0.100 (`global.json`, rollForward latestFeature) + `ANcpLua.NET.Sdk` 4.0.2 |
+| .NET SDK | 11.0.100 (`global.json`, rollForward latestFeature) + `ANcpLua.NET.Sdk` 5.1.13 (`global.json` `msbuild-sdks`; `Version.props` reads it from there for `Pipeline/Build.csproj`) |
 | EF Core / .NET 11 runtime line | 11.0.1 (`Version.props:DotNetRuntimeVersion`) |
 | ErrorOrX | 7.1.0 (C# 15 union `ErrorOr<T>`) |
 | Hangfire | 1.8.25 (Hangfire + Hangfire.AspNetCore share `$(HangfireVersion)` MSBuild var; Hangfire.PostgreSql 1.21.1) |
 | Scalar.AspNetCore | 3.4.4 |
 | Fallout / DotCov.Fallout | 10.5.0 / 4.7.1 (`.config/dotnet-tools.json` + `Version.props`) |
+| RefTrace / jb (JetBrains.ReSharper.GlobalTools) | 0.18.0 / 2026.3.1 (`.config/dotnet-tools.json`, both without roll-forward) |
 | xUnit | v3 4.0.4 + MTP v2 (`Version.props:XunitV3MtpV2Version`) |
 | SWEN3.Paperless.RabbitMq | 2.3.1 |
 | React | 19.x + Vite 8 + TypeScript 6 (Bun 1.4.5) |

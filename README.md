@@ -48,8 +48,9 @@ Contributor & agent conventions live in [`CLAUDE.md`](CLAUDE.md).
 ```bash
 cp .env.example .env                    # local defaults; add your Gemini key for AI summaries
 docker compose up -d                    # infrastructure, REST API, OCR/GenAI worker, Blazor UI at http://localhost
-dotnet tool restore                     # restores local Fallout tool (.config/dotnet-tools.json)
+dotnet tool restore                     # restores the local tools: Fallout, RefTrace, jb (.config/dotnet-tools.json)
 dotnet fallout Compile                  # Fallout: builds the slnx end-to-end
+dotnet fallout Warnings                 # warnings gate: build + Rider's inspections (ref warnings --gate)
 dotnet fallout UnitTests                # MTP v2 + xUnit v3
 dotnet fallout IntegrationTests         # Testcontainers
 dotnet fallout Coverage                 # Cobertura via MTP CodeCoverage

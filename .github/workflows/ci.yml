@@ -1,6 +1,7 @@
 # ------------------------------------------------------------------------------
 # CI for Paperless (https://github.com/ANcpLua/Paperless)
 # Backend: Fallout + MTP v2 + xUnit v3, coverage via MTP CodeCoverage extension.
+# Warnings: ref warnings --gate over the build and Rider's inspections.
 # Frontends: PaperlessUI.Blazor (built via .NET), PaperlessUI.Angular + .React
 #            (built + unit-tested with 100% coverage via Bun), plus shared
 #            Playwright E2E contract tests across Angular, React, and Blazor.
@@ -115,6 +116,36 @@ jobs:
             # PaperlessUI.Blazor is in Paperless.slnx, so it's compiled as part
             # of the Fallout build above — no separate step needed. Its Dockerfile +
             # paperless-blazor compose service serve it behind nginx at /.
+
+    # The warnings gate. `dotnet fallout Warnings` runs `ref warnings --gate` (RefTrace): it builds Paperless.slnx
+    # and runs Rider's inspections on it under the shared rule set of ANcpLua.NET.Sdk, and fails on any warning or
+    # error of either engine. A job of its own, so a finding and a failing test show up in the same run.
+    warnings:
+        name: Warnings (build + Rider)
+        runs-on: ubuntu-latest
+
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+
+            -   name: Setup .NET 11
+                uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+                with:
+                    global-json-file: global.json
+
+            -   name: Cache NuGet packages
+                uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+                with:
+                    path: |
+                        .fallout/temp
+                        ~/.nuget/packages
+                    key: ${{ runner.os }}-nuget-warnings-${{ hashFiles('**/global.json', '.config/dotnet-tools.json', '**/*.csproj', '**/Directory.Packages.props') }}
+
+            -   name: Restore local tools
+                run: dotnet tool restore
+
+            -   name: Warnings gate
+                run: dotnet fallout Warnings
 
     frontend-angular:
         name: Build & Test (PaperlessUI.Angular)

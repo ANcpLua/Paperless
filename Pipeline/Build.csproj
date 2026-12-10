@@ -6,7 +6,6 @@
 		<Nullable>enable</Nullable>
 		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>disable</ImplicitUsings>
-		<NoWarn>CS0649;CS0169;CA1050;CA1822;CA2211;IDE1006</NoWarn>
 		<FalloutRootDirectory>..</FalloutRootDirectory>
 		<IsPackable>false</IsPackable>
 		<!-- Fallout.Tooling's NuGetPackageResolver loads NuGet.Frameworks at runtime (for GitVersion
@@ -28,6 +27,10 @@
 		<PackageReference Include="Fallout.Common" />
 		<PackageReference Include="Fallout.Components" />
 		<PackageReference Include="DotCov.Fallout" />
+		<!-- The shared rule set and nothing else of the SDK: as a package, ANcpLua.NET.Sdk imports its
+		     Config/Rules.props, so the compiler, the analyzers and Rider judge the build's own code by the
+		     rules of the six projects that use it as their MSBuild SDK. -->
+		<PackageReference Include="ANcpLua.NET.Sdk" PrivateAssets="all" />
 	</ItemGroup>
 
 	<ItemGroup>

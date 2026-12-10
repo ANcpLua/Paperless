@@ -12,7 +12,7 @@ namespace Build.Components;
 ///     instance data, which the analyzers report as unused (IDE0051) and as candidates for <c>static</c>
 ///     (CA1822); a static one is no target any more. As members of a component they are neither.
 /// </remarks>
-internal interface IPipeline : ICoverage
+internal interface IPipeline : ICoverage, IWarnings
 {
 	/// <summary>Print build info at start.</summary>
 	Target Print => d => d
@@ -32,10 +32,11 @@ internal interface IPipeline : ICoverage
 			Log.Information("═══════════════════════════════════════════════════════════════");
 		});
 
-	/// <summary>Full CI pipeline: Clean → Compile → Test → Coverage.</summary>
+	/// <summary>Full CI pipeline: Clean → Warnings → Compile → Test → Coverage.</summary>
 	Target CI => d => d
 		.Description("Full CI pipeline")
 		.DependsOn<ICompile>(x => x.Clean)
+		.DependsOn<IWarnings>(x => x.Warnings)
 		.DependsOn<ICoverage>(x => x.Coverage)
 		.Executes(() =>
 		{
@@ -43,7 +44,7 @@ internal interface IPipeline : ICoverage
 		});
 
 	/// <summary>
-	///     One-shot local verify: Clean → Compile → all tests with Cobertura → DotCov gate.
+	///     One-shot local verify: Clean → Warnings → Compile → all tests with Cobertura → DotCov gate.
 	///     Mirrors what CI runs end-to-end; ideal for the coverage push iterator loop.
 	/// </summary>
 	/// <remarks>
@@ -52,8 +53,9 @@ internal interface IPipeline : ICoverage
 	///     DotCov.Fallout requires at least one of <c>--coverage-min-line</c> or <c>--coverage-min-branch</c>.
 	/// </remarks>
 	Target Verify => d => d
-		.Description("All tests + Cobertura + DotCov gate in one run")
+		.Description("Warnings gate + all tests + Cobertura + DotCov gate in one run")
 		.DependsOn<ICompile>(x => x.Clean)
+		.DependsOn<IWarnings>(x => x.Warnings)
 		.DependsOn<ICoverage>(x => x.Coverage)
 		.DependsOn<ICoverageReport>(x => x.ReportCoverage)
 		.Executes(() =>

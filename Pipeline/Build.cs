@@ -14,6 +14,7 @@ namespace Build;
 ///     - IHasSolution: Shared Solution, paths
 ///     - IRestore: NuGet package restore
 ///     - ICompile: Build with GitVersion
+///     - IWarnings: ref warnings gate over the build and Rider's inspections
 ///     - ITest: xUnit v3 / MTP testing
 ///     - ICoverage: Code coverage with ReportGenerator
 ///     - ICoverageReport (DotCov.Fallout): Cobertura aggregation, gating, and Markdown summary
@@ -28,6 +29,7 @@ internal sealed class Build : FalloutBuild,
 	// Core build pipeline
 	IRestore,
 	ICompile,
+	IWarnings,
 	IChangelog,
 	// Testing
 	ITest,

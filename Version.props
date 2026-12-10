@@ -89,6 +89,10 @@
     <GitVersionToolVersion>6.8.2</GitVersionToolVersion>
     <!-- renovate: datasource=nuget depName=ReportGenerator -->
     <ReportGeneratorVersion>5.6.3</ReportGeneratorVersion>
+    <!-- The shared rule set for Pipeline/Build.csproj, the one project on Microsoft.NET.Sdk: the package of the
+         MSBuild SDK that the other six projects build on, read from global.json in the version pinned for them
+         there. A raise of the SDK in global.json raises this with it, so one set judges the whole solution. -->
+    <ANcpLuaNETSdkVersion Condition="Exists('$(MSBuildThisFileDirectory)global.json')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)global.json')), '(?&lt;="ANcpLua\.NET\.Sdk"\s*:\s*")[^"]+'))</ANcpLuaNETSdkVersion>
   </PropertyGroup>
 
   <PropertyGroup Label="Verified transitive compatibility">
