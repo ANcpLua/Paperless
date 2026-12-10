@@ -1,6 +1,7 @@
 using Fallout.Common.IO;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 
 namespace Build;
@@ -112,19 +113,19 @@ public sealed class MtpArgumentsBuilder
 	public MtpArgumentsBuilder StopOnFail() => AddFlag("--stop-on-fail");
 
 	public MtpArgumentsBuilder MaxThreads(int count)
-		=> AddOption("--max-threads", count.ToString());
+		=> AddOption("--max-threads", count.ToString(CultureInfo.InvariantCulture));
 
 	public MtpArgumentsBuilder Timeout(TimeSpan duration)
 		=> AddOption("--timeout", $"{(int)duration.TotalSeconds}s");
 
 	public MtpArgumentsBuilder IgnoreExitCode(int code)
-		=> AddOption("--ignore-exit-code", code.ToString());
+		=> AddOption("--ignore-exit-code", code.ToString(CultureInfo.InvariantCulture));
 
 	public MtpArgumentsBuilder MinimumExpectedTests(int count)
-		=> AddOption("--minimum-expected-tests", count.ToString());
+		=> AddOption("--minimum-expected-tests", count.ToString(CultureInfo.InvariantCulture));
 
 	public MtpArgumentsBuilder Seed(int seed)
-		=> AddOption("--seed", seed.ToString());
+		=> AddOption("--seed", seed.ToString(CultureInfo.InvariantCulture));
 
 	// ── Diagnostics ──────────────────────────────────────────────────────────
 

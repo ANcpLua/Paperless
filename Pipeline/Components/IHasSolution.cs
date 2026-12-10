@@ -13,7 +13,7 @@ namespace Build.Components;
 internal interface IHasSolution : IFalloutBuild
 {
 	[Solution(GenerateProjects = true)]
-	Solution Solution => TryGetValue(() => Solution)!;
+	Solution Solution => TryGetValue(() => Solution);
 
 	/// <summary>Artifacts output directory.</summary>
 	AbsolutePath ArtifactsDirectory => RootDirectory / "Artifacts";

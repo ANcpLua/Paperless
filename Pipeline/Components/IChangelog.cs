@@ -3,6 +3,7 @@ using Fallout.Common.IO;
 using Fallout.Common.Tooling;
 using Serilog;
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -30,7 +31,7 @@ internal interface IChangelog : ICompile
 			// Header
 			sb.AppendLine("# Changelog")
 				.AppendLine()
-				.AppendLine($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
+				.AppendLine(CultureInfo.InvariantCulture, $"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
 				.AppendLine();
 
 			// Current state
@@ -40,13 +41,13 @@ internal interface IChangelog : ICompile
 
 			sb.AppendLine("## Current State")
 				.AppendLine()
-				.AppendLine($"- **Branch:** `{branch}`")
-				.AppendLine($"- **Commit:** `{commit}` ({commitFull})");
+				.AppendLine(CultureInfo.InvariantCulture, $"- **Branch:** `{branch}`")
+				.AppendLine(CultureInfo.InvariantCulture, $"- **Commit:** `{commit}` ({commitFull})");
 
 			if (GitVersion is { } gv)
 			{
-				sb.AppendLine($"- **Version:** `{gv.FullSemVer}`")
-					.AppendLine($"- **Informational Version:** `{gv.InformationalVersion}`");
+				sb.AppendLine(CultureInfo.InvariantCulture, $"- **Version:** `{gv.FullSemVer}`")
+					.AppendLine(CultureInfo.InvariantCulture, $"- **Informational Version:** `{gv.InformationalVersion}`");
 			}
 
 			sb.AppendLine();
@@ -79,7 +80,7 @@ internal interface IChangelog : ICompile
 							"C" => "Copied",
 							_ => parts[0]
 						};
-						sb.AppendLine($"| {status} | `{parts[1]}` |");
+						sb.AppendLine(CultureInfo.InvariantCulture, $"| {status} | `{parts[1]}` |");
 					}
 				}
 			}
@@ -105,7 +106,7 @@ internal interface IChangelog : ICompile
 			if (tags is { Length: > 0 } && !tags.Contains("(no tags)"))
 			{
 				foreach (string tag in tags.Split('\n', StringSplitOptions.RemoveEmptyEntries))
-					sb.AppendLine($"- `{tag}`");
+					sb.AppendLine(CultureInfo.InvariantCulture, $"- `{tag}`");
 			}
 			else
 			{

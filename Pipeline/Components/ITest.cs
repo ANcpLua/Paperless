@@ -100,7 +100,7 @@ internal interface ITest : ICompile
 		List<string> args =
 		[
 			"test",
-			"--project", project.Path!,
+			"--project", project.Path,
 			"--configuration", Configuration,
 			"--no-build",
 			"--no-restore",

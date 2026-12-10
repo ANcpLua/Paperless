@@ -1,3 +1,4 @@
+using DotCov.Fallout;
 using Fallout.Common;
 using Fallout.Common.IO;
 using Fallout.Common.Tools.ReportGenerator;
@@ -23,9 +24,13 @@ internal interface ICoverage : ITest
 		PropertyNamingPolicy = JsonNamingPolicy.CamelCase
 	};
 
+	// The report reads what this target writes, so it runs after it. Without TryBefore, Fallout 10.5.0 ordered the
+	// two by where they are declared and not by how Verify names them: `dotnet fallout Verify` ran ReportCoverage
+	// first, on the files of an earlier run or on none (its plan, read on 2026-12-10).
 	Target Coverage => d => d
 		.Description("Run tests with code coverage")
 		.DependsOn<ICompile>(x => x.Compile)
+		.TryBefore<ICoverageReport>(x => x.ReportCoverage)
 		.Produces(CoverageDirectory / "**")
 		.Executes(() =>
 		{
