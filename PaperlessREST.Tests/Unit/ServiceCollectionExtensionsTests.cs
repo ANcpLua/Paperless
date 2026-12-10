@@ -151,7 +151,7 @@ public sealed class ServiceCollectionExtensionsTests
 				BatchOptions.JobId,
 				It.IsAny<Job>(),
 				"0 0 * * *",
-				It.Is<RecurringJobOptions>(o => o.TimeZone!.Id == "UTC")),
+				It.Is<RecurringJobOptions>(o => o.TimeZone.Id == "UTC")),
 			Times.Once);
 		var rec = logs.GetSnapshot().Should().ContainSingle(r => r.Level == LogLevel.Information).Subject;
 		rec.Message.Should().Contain(BatchOptions.JobId)
@@ -422,7 +422,7 @@ public sealed class ServiceCollectionExtensionsTests
 				Exception = new InvalidOperationException("sensitive implementation detail")
 			};
 
-			opts.CustomizeProblemDetails!(ctx);
+			opts.CustomizeProblemDetails(ctx);
 
 			ctx.ProblemDetails.Extensions.Should().ContainKey("trace_id")
 				.WhoseValue.Should().Be("trace-from-context-42");
@@ -452,7 +452,7 @@ public sealed class ServiceCollectionExtensionsTests
 
 		using Activity activity = new("unit-test-span");
 		activity.Start();
-		var expectedTrace = activity.Id!;
+		var expectedTrace = activity.Id;
 
 		DefaultHttpContext http = new();
 		http.Request.Method = "DELETE";
@@ -464,7 +464,7 @@ public sealed class ServiceCollectionExtensionsTests
 			ProblemDetails = new ProblemDetails()
 		};
 
-		opts.CustomizeProblemDetails!(ctx);
+		opts.CustomizeProblemDetails(ctx);
 
 		ctx.ProblemDetails.Extensions["trace_id"].Should().Be(expectedTrace);
 		ctx.ProblemDetails.Extensions["instance"].Should().Be("DELETE /api/v1/documents/abc");
@@ -530,8 +530,8 @@ public sealed class ServiceCollectionExtensionsTests
 		var enumInfo = JsonTypeInfo.CreateJsonTypeInfo(typeof(DayOfWeek), jsonOpts);
 		var dtoInfo = JsonTypeInfo.CreateJsonTypeInfo(typeof(DocumentDto), jsonOpts);
 
-		var enumId = opts.CreateSchemaReferenceId!(enumInfo);
-		var dtoId = opts.CreateSchemaReferenceId!(dtoInfo);
+		var enumId = opts.CreateSchemaReferenceId(enumInfo);
+		var dtoId = opts.CreateSchemaReferenceId(dtoInfo);
 
 		enumId.Should().BeNull();
 		dtoId.Should().Be(OpenApiOptions.CreateDefaultSchemaReferenceId(dtoInfo));

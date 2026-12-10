@@ -72,7 +72,7 @@ public sealed class DocumentRepositoryIntegrationTests : IClassFixture<DatabaseF
 			TestContext.Current.CancellationToken);
 
 		entity.Should().NotBeNull();
-		entity!.FileName.Should().Be(document.FileName);
+		entity.FileName.Should().Be(document.FileName);
 		entity.Status.Should().Be(DocumentStatus.Pending);
 	}
 
@@ -119,7 +119,7 @@ public sealed class DocumentRepositoryIntegrationTests : IClassFixture<DatabaseF
 
 		// Assert
 		found.Should().NotBeNull();
-		found!.Id.Should().Be(original.Id);
+		found.Id.Should().Be(original.Id);
 		found.Status.Should().Be(DocumentStatus.Completed);
 		found.Content.Should().Be(OcrContent);
 	}
@@ -276,7 +276,7 @@ public sealed class DocumentRepositoryIntegrationTests : IClassFixture<DatabaseF
 
 		var found = await Repository.GetByIdAsync(document.Id, TestContext.Current.CancellationToken);
 		found.Should().NotBeNull();
-		found!.Summary.Should().Be(AiSummary);
+		found.Summary.Should().Be(AiSummary);
 		found.SummaryGeneratedAt.Should().BeCloseTo(generatedAt, TimeSpan.FromSeconds(1));
 		// Original fields unchanged
 		found.Status.Should().Be(DocumentStatus.Completed);
@@ -363,13 +363,11 @@ public sealed class DocumentRepositoryIntegrationTests : IClassFixture<DatabaseF
 	{
 		// Arrange
 		var testPrefix = $"{TestFilePrefix}-cursor-{Guid.NewGuid():N}";
-		List<Document> addedDocs = [];
 
 		for (var i = 0; i < 5; i++)
 		{
 			var doc = new DocumentBuilder().WithFileName($"{testPrefix}-{i}.pdf").Build();
-			var added = await Repository.AddAsync(doc, TestContext.Current.CancellationToken);
-			addedDocs.Add(added);
+			await Repository.AddAsync(doc, TestContext.Current.CancellationToken);
 			await Task.Delay(5, TestContext.Current.CancellationToken);
 		}
 

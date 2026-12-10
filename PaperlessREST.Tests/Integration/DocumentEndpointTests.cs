@@ -146,7 +146,7 @@ public sealed class DocumentEndpointTests : IAsyncLifetime
 			TestContext.Current.CancellationToken);
 
 		result.Should().NotBeNull();
-		result!.Id.Should().NotBeEmpty();
+		result.Id.Should().NotBeEmpty();
 		result.FileName.Should().Be(uniqueFileName);
 		result.Status.Should().Be(DocumentStatus.Pending.ToString());
 		_createdDocIds.Add(result.Id);

@@ -46,7 +46,7 @@ public sealed class GlobalExceptionHandlerMiddlewareTests
 			TestContext.Current.CancellationToken);
 
 		problem.Should().NotBeNull();
-		problem!.Status.Should().Be(Status400BadRequest);
+		problem.Status.Should().Be(Status400BadRequest);
 		problem.Type.Should().Be(ValidationErrorType);
 		problem.Errors.Should().BeEquivalentTo(new Dictionary<string, string[]>
 		{
@@ -72,7 +72,7 @@ public sealed class GlobalExceptionHandlerMiddlewareTests
 			TestContext.Current.CancellationToken);
 
 		problem.Should().NotBeNull();
-		problem!.Errors.Should().ContainSingle()
+		problem.Errors.Should().ContainSingle()
 			.Which.Should().BeEquivalentTo(new KeyValuePair<string, string[]>(string.Empty, [FieldError]));
 	}
 
@@ -101,7 +101,7 @@ public sealed class GlobalExceptionHandlerMiddlewareTests
 		ProblemDetails? problem = JsonSerializer.Deserialize<ProblemDetails>(body, JsonSerializerOptions.Web);
 
 		problem.Should().NotBeNull();
-		problem!.Status.Should().Be(Status500InternalServerError);
+		problem.Status.Should().Be(Status500InternalServerError);
 		problem.Type.Should().Be(InternalErrorType);
 		problem.Detail.Should().Be(GenericInternalErrorDetail);
 		problem.Extensions.Should().NotContainKey("debug");
@@ -201,7 +201,7 @@ public sealed class GlobalExceptionHandlerMiddlewareTests
 		ProblemDetails? problem = JsonSerializer.Deserialize<ProblemDetails>(body, JsonSerializerOptions.Web);
 
 		problem.Should().NotBeNull();
-		problem!.Status.Should().Be(Status400BadRequest);
+		problem.Status.Should().Be(Status400BadRequest);
 		problem.Type.Should().Be(BadRequestType);
 		problem.Detail.Should().Be(SafeBadRequestDetail);
 	}
@@ -226,7 +226,7 @@ public sealed class GlobalExceptionHandlerMiddlewareTests
 			TestContext.Current.CancellationToken);
 
 		problem.Should().NotBeNull();
-		problem!.Extensions.Should().ContainKey("trace_id");
+		problem.Extensions.Should().ContainKey("trace_id");
 		problem.Extensions["trace_id"].Should().NotBeNull();
 	}
 
@@ -246,7 +246,7 @@ public sealed class GlobalExceptionHandlerMiddlewareTests
 			TestContext.Current.CancellationToken);
 
 		problem.Should().NotBeNull();
-		problem!.Extensions.Should().ContainKey("timestamp");
+		problem.Extensions.Should().ContainKey("timestamp");
 		problem.Extensions["timestamp"].Should().NotBeNull();
 	}
 

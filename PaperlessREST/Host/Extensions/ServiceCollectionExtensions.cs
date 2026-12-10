@@ -334,7 +334,7 @@ public static class ServiceCollectionExtensions
 		// API Layer
 		// ═══════════════════════════════════════════════════════════════
 
-		private IServiceCollection AddApiLayer()
+		private void AddApiLayer()
 		{
 			services.AddOpenApi(static o =>
 			{
@@ -366,8 +366,6 @@ public static class ServiceCollectionExtensions
 				opts.GroupNameFormat = "'v'VVV";
 				opts.SubstituteApiVersionInUrl = true;
 			});
-
-			return services;
 		}
 	}
 }

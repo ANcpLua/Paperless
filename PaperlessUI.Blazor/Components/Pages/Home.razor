@@ -69,7 +69,7 @@
             <i class="bi bi-info-circle me-2"></i>
             <div>
                 <strong>Batch Processing:</strong> Monitor and manage batch jobs via the
-                <a class="alert-link" href="/hangfire">Hangfire Dashboard</a>
+                <a class="alert-link" href="@HangfireDashboard">Hangfire Dashboard</a>
             </div>
         </div>
     </div>
@@ -111,6 +111,9 @@
 <Notifications Items="_toasts" OnDismiss="DismissToast" />
 
 @code {
+    // PaperlessREST serves the dashboard, and nginx routes this path to it (docker/nginx.conf); no file of this project.
+    private const string HangfireDashboard = "/hangfire";
+
     private static readonly TimeSpan s_toastDuration = TimeSpan.FromSeconds(2);
 
     private readonly CancellationTokenSource _disposeCts = new();

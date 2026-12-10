@@ -109,7 +109,7 @@ public sealed class Document
 			FileName = fileName,
 			Status = DocumentStatus.Pending,
 			CreatedAt = now,
-			StoragePath = string.Format(StoragePathFormat, now.UtcDateTime, id)
+			StoragePath = string.Format(CultureInfo.InvariantCulture, StoragePathFormat, now.UtcDateTime, id)
 		};
 	}
 

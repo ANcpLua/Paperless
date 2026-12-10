@@ -143,7 +143,7 @@ public sealed class DocumentBuilder
 		new() { Id = _id, FileName = _fileName, Status = _status.ToString(), CreatedAt = _createdAt };
 
 	private string GetStoragePath() =>
-		_storagePath ?? string.Format(DefaultStoragePathFormat, _createdAt.UtcDateTime, _id);
+		_storagePath ?? string.Format(CultureInfo.InvariantCulture, DefaultStoragePathFormat, _createdAt.UtcDateTime, _id);
 }
 
 public sealed class UploadDocumentRequestBuilder

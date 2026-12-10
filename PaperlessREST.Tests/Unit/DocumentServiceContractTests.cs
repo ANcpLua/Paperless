@@ -86,7 +86,7 @@ public sealed class DocumentServiceContractTests : DocumentServiceTestBase
 		lengthGivenToStorage.Should().Be(FileSize);
 		tokenGivenToStorage.Should().Be(ct);
 		streamGivenToStorage.Should().NotBeNull();
-		streamGivenToStorage!.CanRead.Should().BeFalse("DocumentService owns the opened upload stream");
+		streamGivenToStorage.CanRead.Should().BeFalse("DocumentService owns the opened upload stream");
 
 		routingKeyGivenToPublisher.Should().NotBeNullOrWhiteSpace();
 		commandGivenToPublisher.Should().BeEquivalentTo(
@@ -239,7 +239,7 @@ public sealed class DocumentServiceContractTests : DocumentServiceTestBase
 		result.SuccessValue.Should().Be(Result.Updated);
 
 		documentGivenToRepository.Should().NotBeNull();
-		documentGivenToRepository!.Status.Should().Be(expectedStatus);
+		documentGivenToRepository.Status.Should().Be(expectedStatus);
 		documentGivenToRepository.Content.Should().Be(expectedContent);
 		documentGivenToRepository.ProcessedAt.Should().Be(s_ocrProcessedAt);
 	}
@@ -329,7 +329,7 @@ public sealed class DocumentServiceContractTests : DocumentServiceTestBase
 		using AssertionScope _ = new();
 		result.IsError.Should().BeFalse();
 		result.SuccessValue.Should().Be(Result.Updated);
-		ShouldHaveLog(LogLevel.Information, "GenAI summary", Summary.Length.ToString());
+		ShouldHaveLog(LogLevel.Information, "GenAI summary", Summary.Length.ToString(CultureInfo.InvariantCulture));
 	}
 
 	[Fact]

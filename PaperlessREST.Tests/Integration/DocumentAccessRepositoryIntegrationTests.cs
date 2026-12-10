@@ -218,7 +218,7 @@ public sealed class DocumentAccessRepositoryIntegrationTests : IClassFixture<Dat
 			// Assert
 			var record = await GetDailyAccessAsync(docId, date);
 			record.Should().NotBeNull();
-			record!.AccessCount.Should().Be(AccessCount);
+			record.AccessCount.Should().Be(AccessCount);
 			record.DocumentId.Should().Be(docId);
 			record.LogDate.Should().Be(date);
 		}
@@ -255,7 +255,7 @@ public sealed class DocumentAccessRepositoryIntegrationTests : IClassFixture<Dat
 			// Assert - count should be incremented
 			var record = await GetDailyAccessAsync(docId, date);
 			record.Should().NotBeNull();
-			record!.AccessCount.Should().Be(ExpectedTotal);
+			record.AccessCount.Should().Be(ExpectedTotal);
 		}
 		finally
 		{
@@ -286,10 +286,10 @@ public sealed class DocumentAccessRepositoryIntegrationTests : IClassFixture<Dat
 			var record2 = await GetDailyAccessAsync(docId2, date);
 
 			record1.Should().NotBeNull();
-			record1!.AccessCount.Should().Be(Count1);
+			record1.AccessCount.Should().Be(Count1);
 
 			record2.Should().NotBeNull();
-			record2!.AccessCount.Should().Be(Count2);
+			record2.AccessCount.Should().Be(Count2);
 		}
 		finally
 		{
@@ -326,10 +326,10 @@ public sealed class DocumentAccessRepositoryIntegrationTests : IClassFixture<Dat
 			var yesterdayRecord = await GetDailyAccessAsync(docId, yesterday);
 
 			todayRecord.Should().NotBeNull();
-			todayRecord!.AccessCount.Should().Be(TodayCount);
+			todayRecord.AccessCount.Should().Be(TodayCount);
 
 			yesterdayRecord.Should().NotBeNull();
-			yesterdayRecord!.AccessCount.Should().Be(YesterdayCount);
+			yesterdayRecord.AccessCount.Should().Be(YesterdayCount);
 		}
 		finally
 		{

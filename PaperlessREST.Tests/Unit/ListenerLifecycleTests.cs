@@ -133,7 +133,7 @@ public sealed class ListenerLifecycleTests
 		// via ExecuteTask, not StartAsync (which only awaits the first yield-point).
 		await sut.StartAsync(cts.Token);
 
-		var awaitExecute = () => sut.ExecuteTask!;
+		var awaitExecute = () => sut.ExecuteTask;
 		(await awaitExecute.Should().ThrowAsync<OperationInterruptedException>())
 			.Which.Message.Should().Contain("connection lost");
 
@@ -170,7 +170,7 @@ public sealed class ListenerLifecycleTests
 		await sut.StartAsync(cts.Token);
 
 		// The exception surfaces on the captured ExecuteTask, not on StartAsync.
-		var awaitExecute = () => sut.ExecuteTask!;
+		var awaitExecute = () => sut.ExecuteTask;
 		(await awaitExecute.Should().ThrowAsync<InvalidOperationException>())
 			.Which.Message.Should().Be("rabbit died");
 
@@ -366,7 +366,7 @@ public sealed class ListenerLifecycleTests
 
 		await sut.StartAsync(cts.Token);
 
-		var awaitExecute = () => sut.ExecuteTask!;
+		var awaitExecute = () => sut.ExecuteTask;
 		(await awaitExecute.Should().ThrowAsync<InvalidOperationException>())
 			.Which.Message.Should().Be("ocr stream died");
 
@@ -392,7 +392,7 @@ public sealed class ListenerLifecycleTests
 
 		await sut.StartAsync(cts.Token);
 
-		var awaitExecute = () => sut.ExecuteTask!;
+		var awaitExecute = () => sut.ExecuteTask;
 		(await awaitExecute.Should().ThrowAsync<InvalidOperationException>())
 			.Which.Message.Should().Be("factory exploded");
 
@@ -427,10 +427,8 @@ public sealed class ListenerLifecycleTests
 	private static async IAsyncEnumerable<T> ThrowingStream<T>(Exception exception)
 	{
 		await Task.Yield();
-		throw exception;
-#pragma warning disable CS0162 // Unreachable — required so the compiler treats this as an iterator.
-		yield break;
-#pragma warning restore CS0162
+		// The yield makes this an iterator; awaiting the faulted task throws the exception before it yields.
+		yield return await Task.FromException<T>(exception);
 	}
 
 	private static async IAsyncEnumerable<T> GatedStream<T>(

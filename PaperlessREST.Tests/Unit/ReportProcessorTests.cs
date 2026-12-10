@@ -562,11 +562,11 @@ public sealed class ReportProcessorTests : IDisposable
 	{
 		StringBuilder sb = new();
 		sb.AppendLine("""<?xml version="1.0" encoding="UTF-8"?>""");
-		sb.AppendLine($"""<accessReport date="{date}">""");
+		sb.AppendLine(CultureInfo.InvariantCulture, $"""<accessReport date="{date}">""");
 
 		foreach ((var id, var count) in documents)
 		{
-			sb.AppendLine($"""    <document id="{id}" accessCount="{count}"/>""");
+			sb.AppendLine(CultureInfo.InvariantCulture, $"""    <document id="{id}" accessCount="{count}"/>""");
 		}
 
 		sb.AppendLine("</accessReport>");

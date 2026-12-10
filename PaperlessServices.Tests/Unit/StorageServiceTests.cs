@@ -58,7 +58,7 @@ public sealed class StorageServiceTests : IDisposable
 	{
 		// Arrange
 		_minioClient.Setup(m => m.GetObjectAsync(It.IsAny<GetObjectArgs>(), It.IsAny<CancellationToken>()))
-			.Returns(Task.FromResult(default(ObjectStat)!));
+			.Returns(Task.FromResult(default(ObjectStat)));
 
 		StorageService sut = CreateSut();
 
@@ -74,7 +74,7 @@ public sealed class StorageServiceTests : IDisposable
 	{
 		// Arrange
 		_minioClient.Setup(m => m.GetObjectAsync(It.IsAny<GetObjectArgs>(), It.IsAny<CancellationToken>()))
-			.Returns(Task.FromResult(default(ObjectStat)!));
+			.Returns(Task.FromResult(default(ObjectStat)));
 
 		StorageService sut = CreateSut();
 
@@ -91,7 +91,7 @@ public sealed class StorageServiceTests : IDisposable
 		GetObjectArgs? capturedArgs = null;
 		_minioClient.Setup(m => m.GetObjectAsync(It.IsAny<GetObjectArgs>(), It.IsAny<CancellationToken>()))
 			.Callback<GetObjectArgs, CancellationToken>((args, _) => capturedArgs = args)
-			.Returns(Task.FromResult(default(ObjectStat)!));
+			.Returns(Task.FromResult(default(ObjectStat)));
 
 		StorageService sut = CreateSut();
 
@@ -111,7 +111,7 @@ public sealed class StorageServiceTests : IDisposable
 	{
 		// Arrange
 		_minioClient.Setup(m => m.GetObjectAsync(It.IsAny<GetObjectArgs>(), It.IsAny<CancellationToken>()))
-			.Returns(Task.FromResult(default(ObjectStat)!));
+			.Returns(Task.FromResult(default(ObjectStat)));
 
 		StorageService sut = CreateSut();
 
@@ -130,7 +130,7 @@ public sealed class StorageServiceTests : IDisposable
 	{
 		// Arrange
 		_minioClient.Setup(m => m.GetObjectAsync(It.IsAny<GetObjectArgs>(), It.IsAny<CancellationToken>()))
-			.Returns(Task.FromResult(default(ObjectStat)!));
+			.Returns(Task.FromResult(default(ObjectStat)));
 
 		StorageService sut = CreateSut();
 
@@ -186,7 +186,7 @@ public sealed class StorageServiceTests : IDisposable
 	{
 		// Arrange
 		_minioClient.Setup(m => m.GetObjectAsync(It.IsAny<GetObjectArgs>(), It.IsAny<CancellationToken>()))
-			.Returns(Task.FromResult(default(ObjectStat)!));
+			.Returns(Task.FromResult(default(ObjectStat)));
 
 		StorageService sut = CreateSut();
 

@@ -168,7 +168,7 @@ public sealed class GlobalExceptionHandlerTests : IDisposable
 
 		// Assert
 		captured.Should().NotBeNull();
-		captured!.ProblemDetails.Should().BeOfType<HttpValidationProblemDetails>();
+		captured.ProblemDetails.Should().BeOfType<HttpValidationProblemDetails>();
 
 		var validation = (HttpValidationProblemDetails)captured.ProblemDetails;
 		validation.Errors.Should().ContainSingle()
@@ -221,7 +221,7 @@ public sealed class GlobalExceptionHandlerTests : IDisposable
 
 		// Assert
 		captured.Should().NotBeNull();
-		captured!.ProblemDetails.Should().NotBeOfType<HttpValidationProblemDetails>();
+		captured.ProblemDetails.Should().NotBeOfType<HttpValidationProblemDetails>();
 		captured.ProblemDetails.Status.Should().Be(Status500InternalServerError);
 		captured.ProblemDetails.Type.Should().Be($"urn:paperless:error:{CodeInternalError}");
 		captured.ProblemDetails.Detail.Should().BeNull();

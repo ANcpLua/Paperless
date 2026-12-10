@@ -490,7 +490,7 @@ public sealed class BatchOrchestratorIntegrationTests : IClassFixture<DatabaseFi
 		public void ThrowIfCancellationRequested() { }
 	}
 
-	private record BatchPaths(string Input, string Archive, string Error);
+	private sealed record BatchPaths(string Input, string Archive, string Error);
 
 	#endregion
 }
