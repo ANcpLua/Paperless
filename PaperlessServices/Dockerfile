@@ -19,10 +19,11 @@ ENV DOCKER_BUILD=true
 WORKDIR /src
 
 # Root-level MSBuild + NuGet configuration must be present BEFORE restore so:
-#   - global.json's msbuild-sdks section resolves ANcpLua.NET.Sdk
+#   - Directory.Build.props names ANcpLua.NET.Sdk and global.json's msbuild-sdks section pins it
 #   - nuget.config clears default sources and adds nuget.org explicitly
 #   - Directory.Packages.props (CPM) + Version.props supply central versions
-COPY ["global.json", "nuget.config", "Directory.Packages.props", "Version.props", "./"]
+#   - BannedSymbols.txt feeds the banned-API analyzer
+COPY ["global.json", "nuget.config", "Directory.Build.props", "Directory.Packages.props", "Version.props", "BannedSymbols.txt", "./"]
 
 # Copy project files for restore
 COPY ["PaperlessServices/PaperlessServices.csproj", "PaperlessServices/"]

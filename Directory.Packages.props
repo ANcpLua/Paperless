@@ -58,7 +58,8 @@
   </ItemGroup>
 
   <ItemGroup Label="Test stack">
-    <!-- AwesomeAssertions + AwesomeAssertions.Analyzers come from ANcpLua.NET.Sdk.Test. -->
+    <PackageVersion Include="AwesomeAssertions" Version="$(AwesomeAssertionsVersion)" />
+    <PackageVersion Include="AwesomeAssertions.Analyzers" Version="$(AwesomeAssertionsAnalyzersVersion)" />
     <PackageVersion Include="MartinCostello.Logging.XUnit.v3" Version="$(MartinCostelloLoggingXUnitV3Version)" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="$(MicrosoftTestingExtensionsCodeCoverageVersion)" />
     <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="$(MicrosoftTestingExtensionsTrxReportVersion)" />
@@ -78,10 +79,15 @@
     <PackageVersion Include="Fallout.Common" Version="$(FalloutVersion)" />
     <PackageVersion Include="Fallout.Components" Version="$(FalloutVersion)" />
     <PackageVersion Include="DotCov.Fallout" Version="$(DotCovFalloutVersion)" />
-    <!-- The shared rule set for Pipeline/Build.csproj; the six projects on the MSBuild SDK have it from the SDK. -->
-    <PackageVersion Include="ANcpLua.NET.Sdk" Version="$(ANcpLuaNETSdkVersion)" />
     <PackageVersion Include="NuGet.Frameworks" Version="$(NuGetVersion)" />
     <PackageVersion Include="NuGet.Packaging" Version="$(NuGetVersion)" />
+  </ItemGroup>
+
+  <!-- Analyzers for every C# project. The condition keeps them out of the two .esproj frontends, whose restore
+       fails with NU1012 on a C# package. BannedSymbols.txt at the root lists the banned APIs (Directory.Build.props). -->
+  <ItemGroup Label="Analyzers" Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <GlobalPackageReference Include="ANcpLua.Analyzers" Version="$(ANcpLuaAnalyzersVersion)" />
+    <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="$(BannedApiAnalyzersVersion)" />
   </ItemGroup>
 
   <ItemGroup Label="Verified transitive compatibility">

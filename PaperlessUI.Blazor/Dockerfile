@@ -15,9 +15,9 @@ ARG BUILD_CONFIGURATION=Release
 ENV DOCKER_BUILD=true
 WORKDIR /src
 
-# Root MSBuild + NuGet config must be present BEFORE restore so the custom
-# ANcpLua.NET.Sdk.Web resolver and CPM versions resolve.
-COPY ["global.json", "nuget.config", "Directory.Packages.props", "Version.props", "./"]
+# Root MSBuild + NuGet config must be present BEFORE restore so ANcpLua.NET.Sdk (named in
+# Directory.Build.props, pinned in global.json) and the CPM versions resolve.
+COPY ["global.json", "nuget.config", "Directory.Build.props", "Directory.Packages.props", "Version.props", "BannedSymbols.txt", "./"]
 
 COPY ["PaperlessUI.Blazor/PaperlessUI.Blazor.csproj", "PaperlessUI.Blazor/"]
 RUN dotnet restore "PaperlessUI.Blazor/PaperlessUI.Blazor.csproj"

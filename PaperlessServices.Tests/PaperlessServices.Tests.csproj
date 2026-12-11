@@ -1,16 +1,19 @@
-﻿<Project Sdk="ANcpLua.NET.Sdk.Test">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<!-- ANcpLua.NET.Sdk.Test sets these at target-eval (BeforeBuild), but Fallout / dotnet test
-		     queries the static property graph at restore time and needs OutputType=Exe up front. -->
-		<UseMicrosoftTestingPlatform>true</UseMicrosoftTestingPlatform>
+		<TargetFramework>net11.0</TargetFramework>
+		<!-- The Microsoft Testing Platform runs the test project as its own executable. -->
 		<OutputType>Exe</OutputType>
+		<IsTestProject>true</IsTestProject>
+		<IsPackable>false</IsPackable>
+		<UseMicrosoftTestingPlatform>true</UseMicrosoftTestingPlatform>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- AwesomeAssertions + AwesomeAssertions.Analyzers are injected by ANcpLua.NET.Sdk.Test.
-		     Shared Testcontainers, Minio, CreatePdf.NET, DotNetEnv, and Diagnostics.Testing flow from Paperless.TestSupport;
+		<!-- Shared Testcontainers, Minio, CreatePdf.NET, DotNetEnv, and Diagnostics.Testing flow from Paperless.TestSupport;
 		     SWEN3.Paperless.RabbitMq flows from PaperlessServices. -->
+		<PackageReference Include="AwesomeAssertions"/>
+		<PackageReference Include="AwesomeAssertions.Analyzers" PrivateAssets="all"/>
 		<PackageReference Include="MartinCostello.Logging.XUnit.v3"/>
 		<PackageReference Include="Microsoft.Extensions.TimeProvider.Testing"/>
 		<PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage"/>
@@ -29,6 +32,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Using Include="AwesomeAssertions"/>
 		<Using Include="Xunit"/>
 	</ItemGroup>
 

@@ -1,5 +1,6 @@
-<Project Sdk="ANcpLua.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
 		<OutputType>Exe</OutputType>
 		<UserSecretsId>paperless-services</UserSecretsId>
 		<IsPackable>false</IsPackable>
@@ -9,8 +10,8 @@
 		<InternalsVisibleTo Include="PaperlessServices.Tests"/>
 	</ItemGroup>
 
-	<!-- Microsoft.NET.Sdk.Worker injected these as implicit usings; ANcpLua.NET.Sdk inherits
-	     Microsoft.NET.Sdk, so worker-host namespaces need to be opted in here. -->
+	<!-- Microsoft.NET.Sdk.Worker would add these as implicit usings; this project is on Microsoft.NET.Sdk,
+	     so the worker-host namespaces are opted in here. -->
 	<ItemGroup>
 		<Using Include="Microsoft.Extensions.Configuration"/>
 		<Using Include="Microsoft.Extensions.DependencyInjection"/>

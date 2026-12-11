@@ -1,15 +1,11 @@
-<Project Sdk="ANcpLua.NET.Sdk.Web">
-	<!--
-	IMPORTANT: Web SDK is required for WebApplicationFactory + MTP self-hosted tests.
-	IsTestProject=true opts this Web-SDK project into ANcpLua.NET.Sdk's Tests.targets
-	(MTP detection, AwesomeAssertions implicit, GitHub Actions test logger).
-	-->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+	<!-- The Web SDK serves WebApplicationFactory; it builds an executable (OutputType Exe), which the
+	     Microsoft Testing Platform runs as the test host. -->
 
 	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
 		<IsTestProject>true</IsTestProject>
-		<!-- ANcpLua.NET.Sdk's Tests.targets sets these at BeforeBuild; declare here too so the
-		     property graph is correct at restore/eval time (Web SDK ships OutputType=Exe but is
-		     conservative about MTP detection). -->
+		<IsPackable>false</IsPackable>
 		<UseMicrosoftTestingPlatform>true</UseMicrosoftTestingPlatform>
 		<RootNamespace>PaperlessREST.Tests</RootNamespace>
 		<NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
@@ -19,9 +15,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- AwesomeAssertions + AwesomeAssertions.Analyzers are injected by ANcpLua.NET.Sdk.Test (IsTestProject=true).
-		     Shared Testcontainers, Minio, CreatePdf.NET, DotNetEnv, and Diagnostics.Testing flow from Paperless.TestSupport;
+		<!-- Shared Testcontainers, Minio, CreatePdf.NET, DotNetEnv, and Diagnostics.Testing flow from Paperless.TestSupport;
 		     Testably.Abstractions and SWEN3.Paperless.RabbitMq flow from PaperlessREST. -->
+		<PackageReference Include="AwesomeAssertions"/>
+		<PackageReference Include="AwesomeAssertions.Analyzers" PrivateAssets="all"/>
 		<PackageReference Include="Hangfire.MemoryStorage"/>
 		<PackageReference Include="MartinCostello.Logging.XUnit.v3"/>
 		<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing"/>
@@ -45,6 +42,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Using Include="AwesomeAssertions"/>
 		<Using Include="Xunit"/>
 	</ItemGroup>
 

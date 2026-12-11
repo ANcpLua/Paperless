@@ -1,6 +1,7 @@
-<Project Sdk="ANcpLua.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
 	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
 		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
 		<IsPackable>false</IsPackable>
 		<!-- Asp.Versioning 10.2.x AV0029/AV0030 push Asp.Versioning.OpenApi and also fire on

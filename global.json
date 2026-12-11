@@ -4,9 +4,7 @@
 		"rollForward": "latestFeature"
 	},
 	"msbuild-sdks": {
-		"ANcpLua.NET.Sdk": "5.1.19",
-		"ANcpLua.NET.Sdk.Web": "5.1.19",
-		"ANcpLua.NET.Sdk.Test": "5.1.19"
+		"ANcpLua.NET.Sdk": "6.0.0"
 	},
 	"test": {
 		"runner": "Microsoft.Testing.Platform"

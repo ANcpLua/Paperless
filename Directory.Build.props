@@ -1,0 +1,30 @@
+<Project>
+
+	<!-- ANcpLua.NET.Sdk 6, pinned in global.json under msbuild-sdks: build and restore defaults, the language
+	     conventions (LangVersion, Nullable, ImplicitUsings, documentation files, warnings as errors in CI and Release),
+	     each only where a project sets none, and the shared rule set (docs/specs/shared-rule-set.md in
+	     ANcpLua/ANcpLua.NET.Sdk): what the compiler, the .NET analyzers and Rider report as a warning. It reaches every
+	     C# project of Paperless.slnx, Pipeline/Build.csproj included, and none of its settings reaches the two .esproj
+	     frontends. `dotnet fallout Warnings` fails on every warning or error under the set. -->
+	<Sdk Name="ANcpLua.NET.Sdk" />
+
+	<!-- The global usings ANcpLua.NET.Sdk 5 added to every project with implicit usings: the code relies on all three
+	     (ExcludeFromCodeCoverage, CultureInfo, StringBuilder). Pipeline/Build.csproj turns implicit usings off, so they
+	     do not reach it. -->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<Using Include="System.Diagnostics.CodeAnalysis" />
+		<Using Include="System.Globalization" />
+		<Using Include="System.Text" />
+	</ItemGroup>
+
+	<!-- Files the analyzers read, which ANcpLua.NET.Sdk 5 added and 6 does not: BannedSymbols.txt for RS0030, and the
+	     three MSBuild files in which AL1600 to AL1602 of ANcpLua.Analyzers check that every package version resolves
+	     through a variable of Version.props. -->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Visible="false" />
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)Directory.Build.props" Visible="false" />
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)Directory.Packages.props" Visible="false" />
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)Version.props" Visible="false" />
+	</ItemGroup>
+
+</Project>

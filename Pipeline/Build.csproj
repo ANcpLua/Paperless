@@ -3,7 +3,6 @@
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
 		<UseAppHost>false</UseAppHost>
-		<Nullable>enable</Nullable>
 		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>disable</ImplicitUsings>
 		<FalloutRootDirectory>..</FalloutRootDirectory>
@@ -27,10 +26,11 @@
 		<PackageReference Include="Fallout.Common" />
 		<PackageReference Include="Fallout.Components" />
 		<PackageReference Include="DotCov.Fallout" />
-		<!-- The shared rule set and nothing else of the SDK: as a package, ANcpLua.NET.Sdk imports its
-		     Config/Rules.props, so the compiler, the analyzers and Rider judge the build's own code by the
-		     rules of the six projects that use it as their MSBuild SDK. -->
-		<PackageReference Include="ANcpLua.NET.Sdk" PrivateAssets="all" />
+		<!-- The build's own code is judged by the shared rule set of ANcpLua.NET.Sdk (root Directory.Build.props), as
+		     the product's is, but not by the two analyzer packages Directory.Packages.props adds to every other project:
+		     ANcpLua.NET.Sdk 5 gave this project the rule set alone, and the banned APIs (TimeProvider over
+		     DateTime.UtcNow) are rules for the product, not for a build script. -->
+		<GlobalPackageReference Remove="ANcpLua.Analyzers;Microsoft.CodeAnalysis.BannedApiAnalyzers" />
 	</ItemGroup>
 
 	<ItemGroup>

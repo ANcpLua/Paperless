@@ -1,8 +1,8 @@
 <Project>
 
-  <!-- Every PackageVersion in Directory.Packages.props and PackageDownload in Pipeline/Build.csproj
-       resolves through a property declared here. No version literal lives outside this file, so a
-       bump is a one-line edit in one place and shared lines cannot drift apart. -->
+  <!-- Every PackageVersion and GlobalPackageReference in Directory.Packages.props and PackageDownload in
+       Pipeline/Build.csproj resolves through a property declared here. No version literal lives outside this
+       file, so a bump is a one-line edit in one place and shared lines cannot drift apart. -->
 
   <PropertyGroup Label="Platform">
     <!-- Unified .NET 11 runtime, EF Core, ASP.NET Core, and Microsoft.Extensions servicing line. -->
@@ -53,19 +53,21 @@
   </PropertyGroup>
 
   <PropertyGroup Label="Test stack">
+    <!-- renovate: datasource=nuget depName=AwesomeAssertions -->
+    <AwesomeAssertionsVersion>9.6.0</AwesomeAssertionsVersion>
+    <!-- renovate: datasource=nuget depName=AwesomeAssertions.Analyzers -->
+    <AwesomeAssertionsAnalyzersVersion>9.0.8</AwesomeAssertionsAnalyzersVersion>
     <!-- renovate: datasource=nuget depName=MartinCostello.Logging.XUnit.v3 -->
     <MartinCostelloLoggingXUnitV3Version>0.7.1</MartinCostelloLoggingXUnitV3Version>
     <!-- renovate: datasource=nuget depName=Moq -->
     <MoqVersion>4.21.0</MoqVersion>
     <!-- renovate: datasource=nuget depName=xunit.v3.mtp-v2 -->
     <XunitV3MtpV2Version>4.0.4</XunitV3MtpV2Version>
-    <!-- Align ANcpLua.NET.Sdk's MTPExtensionsVersion (used by _InjectGitHubActionsLogger on CI)
-         with xunit.v3.mtp-v2 4.0.4's Microsoft.Testing.Platform 2.5.3 requirement. -->
+    <!-- On the Microsoft.Testing.Platform line of xunit.v3.mtp-v2 4.0.4, which requires 2.5.3. -->
     <!-- renovate: datasource=nuget depName=Microsoft.Testing.Extensions.TrxReport -->
-    <MTPExtensionsVersion>2.5.3</MTPExtensionsVersion>
+    <MicrosoftTestingExtensionsTrxReportVersion>2.5.3</MicrosoftTestingExtensionsTrxReportVersion>
     <!-- renovate: datasource=nuget depName=Microsoft.Testing.Extensions.CodeCoverage -->
     <MicrosoftTestingExtensionsCodeCoverageVersion>18.12.0</MicrosoftTestingExtensionsCodeCoverageVersion>
-    <MicrosoftTestingExtensionsTrxReportVersion>$(MTPExtensionsVersion)</MicrosoftTestingExtensionsTrxReportVersion>
     <!-- renovate: datasource=nuget depName=Testably.Abstractions -->
     <TestablyAbstractionsVersion>11.1.0</TestablyAbstractionsVersion>
     <!-- renovate: datasource=nuget depName=Testably.Abstractions.Testing -->
@@ -89,10 +91,15 @@
     <GitVersionToolVersion>6.8.2</GitVersionToolVersion>
     <!-- renovate: datasource=nuget depName=ReportGenerator -->
     <ReportGeneratorVersion>5.6.3</ReportGeneratorVersion>
-    <!-- The shared rule set for Pipeline/Build.csproj, the one project on Microsoft.NET.Sdk: the package of the
-         MSBuild SDK that the other six projects build on, read from global.json in the version pinned for them
-         there. A raise of the SDK in global.json raises this with it, so one set judges the whole solution. -->
-    <ANcpLuaNETSdkVersion Condition="Exists('$(MSBuildThisFileDirectory)global.json')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)global.json')), '(?&lt;="ANcpLua\.NET\.Sdk"\s*:\s*")[^"]+'))</ANcpLuaNETSdkVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzers">
+    <!-- Both reached the product and test projects through ANcpLua.NET.Sdk 5; since 6 the repository declares
+         them. ANcpLua.Analyzers 3.3.0 is the first without AL1700, which reported 46 static lambdas here on 3.2.0. -->
+    <!-- renovate: datasource=nuget depName=ANcpLua.Analyzers -->
+    <ANcpLuaAnalyzersVersion>3.3.0</ANcpLuaAnalyzersVersion>
+    <!-- renovate: datasource=nuget depName=Microsoft.CodeAnalysis.BannedApiAnalyzers -->
+    <BannedApiAnalyzersVersion>5.6.0</BannedApiAnalyzersVersion>
   </PropertyGroup>
 
   <PropertyGroup Label="Verified transitive compatibility">

@@ -2,7 +2,7 @@
 
 ## Status (as of 2026-12-11)
 
-- **Backend and Blazor run on `.NET 11`** (`11.0.100`, C# 15) with `ANcpLua.NET.Sdk 5.1.19` and `ErrorOrX 7.1.0` (C# 15 `union` `ErrorOr<T>`).
+- **Backend and Blazor run on `.NET 11`** (`11.0.100`, C# 15) with `ANcpLua.NET.Sdk 6.0.0` (an additional MSBuild SDK named in the root `Directory.Build.props`) and `ErrorOrX 7.1.0` (C# 15 `union` `ErrorOr<T>`).
 - **Frontends follow `PaperlessUI.Angular` (1:1 mirror of `ANcpLua/Paperless-Angular`)**: `PaperlessUI.React` and `PaperlessUI.Blazor` are 1:1 copies of the Angular UI (same Bootstrap 5.3 layout, upload zone, search, document cards, dual OCR/GenAI SSE streams, theme toggle, toasts, and `data-testid` surface) so UI work is not reinvented three times. The shared Playwright contract suite in `e2e/` verifies all three UIs against the same programmable mock API.
 
 Document management with OCR, AI summarization, and full-text search. .NET 11 backend. Frontend story: **PaperlessUI.Angular** is the reference frontend (Angular 21, 1:1 with `ANcpLua/Paperless-Angular`). **PaperlessUI.Blazor** (Interactive Server, deployed behind nginx at `/` in `compose.yaml`) and **PaperlessUI.React** (Vite 8 + React 19 + TS) mirror it 1:1 against the same `/api/*` backend. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`.
@@ -80,7 +80,7 @@ Coverage uploads to https://codecov.io/gh/ANcpLua/Paperless via tokenless OIDC. 
 
 ## Warnings
 
-What the compiler, the .NET analyzers and Rider report as a warning comes from the shared rule set of ANcpLua.NET.Sdk (`docs/specs/shared-rule-set.md` in `ANcpLua/ANcpLua.NET.Sdk`; `global.json` pins 5.1.19 since 2026-12-11). The six projects on the SDK have it from the SDK. `Pipeline/Build.csproj` is on `Microsoft.NET.Sdk` and references the same package for the set alone; `Version.props` reads its version from `global.json`, so a raise there moves all seven projects.
+What the compiler, the .NET analyzers and Rider report as a warning comes from the shared rule set of ANcpLua.NET.Sdk (`docs/specs/shared-rule-set.md` in `ANcpLua/ANcpLua.NET.Sdk`). Since 6.0 (2026-12-11) it is an additional MSBuild SDK: every project stays on `Microsoft.NET.Sdk` or `Microsoft.NET.Sdk.Web`, the root `Directory.Build.props` names it once with `<Sdk Name="ANcpLua.NET.Sdk" />`, and `global.json` pins its version under `msbuild-sdks`. It reaches all seven C# projects, `Pipeline/Build.csproj` included, which has no `Directory.Build.props` of its own since then. The analyzer packages the SDK added to the six product and test projects until 5.x are declared in `Directory.Packages.props` as `GlobalPackageReference` items: ANcpLua.Analyzers, whose rules keep the states its package gives them, and Microsoft.CodeAnalysis.BannedApiAnalyzers with the root `BannedSymbols.txt`. `Pipeline/Build.csproj` removes both, as it had the rule set alone before; with them, on ANcpLua.Analyzers 3.2.0, its build reported 18 AL1700, 2 AL1701 and 2 RS0030 for `DateTime.UtcNow` (2026-12-11). The two test projects reference AwesomeAssertions and its analyzers themselves.
 
 - `dotnet fallout Warnings` runs `ref warnings Paperless.slnx --gate` in the build's configuration: it builds the solution, runs Rider's inspections on it and fails on each warning or error of either. It is a job of its own in `ci.yml`, and the `CI` and `Verify` targets run it before the suites. `.config/dotnet-tools.json` pins both tools: `ref` (RefTrace) and `jb`, which `ref` runs for Rider's part. On this Mac the target took 31 s of a 35 s run from empty `bin` and `obj` on 2026-12-11.
 - Without `--gate`, `dotnet tool run ref -- warnings Paperless.slnx` lists each finding with its engine and a link to the rule, and `--files <file>...` limits the list to the files you changed.
@@ -126,7 +126,7 @@ Anti-patterns that fail the self-check:
 - **Gemini placeholder key**: `.env.test` ships `GEMINI__APIKEY=test-gemini-key-placeholder`. The integration test must mock `ITextSummarizer` (`FakeTextSummarizer` in `PaperlessServices.Tests/Integration/`), not hit the real API.
 - **`.NET 11.0.100` Debug `StaticWebAssets` in `PaperlessREST.Tests`**: `PaperlessREST.Tests.csproj` sets `<StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>` to avoid a Debug `BlazorWeb.HotReload` JSModule build error when referencing a Web SDK project.
 - **C# 15 union `ErrorOr<T>` + `CA1508` / `EOE037`**: use `if (result.Value is Failure failure) return failure;` and `result.SuccessValue` rather than `result is Failure` (triggers false-positive `CA1508`) or raw `.Value` (flagged by `EOE037`).
-- **Custom SDK in Dockerfiles**: PaperlessREST.csproj uses `<Project Sdk="ANcpLua.NET.Sdk.Web">` (version pinned in `global.json` msbuild-sdks). For docker builds, `global.json` + `nuget.config` + `Directory.Packages.props` + `Version.props` must be COPYed into the build context BEFORE `dotnet restore`, otherwise the SDK resolver errors with "Could not resolve SDK". All three .NET Dockerfiles do this; if you copy a Dockerfile for a new project, preserve those COPY lines.
+- **ANcpLua.NET.Sdk in Dockerfiles**: the root `Directory.Build.props` names `ANcpLua.NET.Sdk` (version pinned in `global.json` msbuild-sdks) and holds the global usings the code relies on. For docker builds, `global.json` + `nuget.config` + `Directory.Build.props` + `Directory.Packages.props` + `Version.props` + `BannedSymbols.txt` must be COPYed into the build context BEFORE `dotnet restore`: without `Directory.Build.props` a project builds without the SDK's defaults and the global usings, and without `global.json` the SDK resolver errors with "Could not resolve SDK". All three .NET Dockerfiles do this; if you copy a Dockerfile for a new project, preserve those COPY lines.
 
 ## Rating-Matrix mapping (course grading)
 
@@ -157,14 +157,15 @@ Inline versions drift; treat `Version.props` + `Directory.Packages.props` as the
 
 | | version (see `Version.props` for exact, verified 2026-12-08) |
 |---|---|
-| .NET SDK | 11.0.100 (`global.json`, rollForward latestFeature) + `ANcpLua.NET.Sdk` 5.1.19 (`global.json` `msbuild-sdks`; `Version.props` reads it from there for `Pipeline/Build.csproj`) |
+| .NET SDK | 11.0.100 (`global.json`, rollForward latestFeature) + `ANcpLua.NET.Sdk` 6.0.0 (`global.json` `msbuild-sdks`, named in `Directory.Build.props`) |
+| Analyzers | ANcpLua.Analyzers 3.3.0, Microsoft.CodeAnalysis.BannedApiAnalyzers 5.6.0 (`Version.props`, `GlobalPackageReference` in `Directory.Packages.props`) |
 | EF Core / .NET 11 runtime line | 11.0.1 (`Version.props:DotNetRuntimeVersion`) |
 | ErrorOrX | 7.1.0 (C# 15 union `ErrorOr<T>`) |
 | Hangfire | 1.8.25 (Hangfire + Hangfire.AspNetCore share `$(HangfireVersion)` MSBuild var; Hangfire.PostgreSql 1.21.1) |
 | Scalar.AspNetCore | 3.4.4 |
 | Fallout / DotCov.Fallout | 10.5.0 / 4.7.1 (`.config/dotnet-tools.json` + `Version.props`) |
-| RefTrace / jb (JetBrains.ReSharper.GlobalTools) | 0.18.0 / 2026.3.1 (`.config/dotnet-tools.json`, both without roll-forward) |
-| xUnit | v3 4.0.4 + MTP v2 (`Version.props:XunitV3MtpV2Version`) |
+| RefTrace / jb (JetBrains.ReSharper.GlobalTools) | 0.19.0 / 2026.3.1 (`.config/dotnet-tools.json`, both without roll-forward) |
+| xUnit / AwesomeAssertions | v3 4.0.4 + MTP v2 (`Version.props:XunitV3MtpV2Version`) / 9.6.0 |
 | SWEN3.Paperless.RabbitMq | 2.3.1 |
 | React | 19.x + Vite 8 + TypeScript 6 (Bun 1.4.5) |
 | Angular | 21 (Bun 1.4.5) |
