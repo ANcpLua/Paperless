@@ -2,7 +2,7 @@
 
 ## Status (as of 2026-12-11)
 
-- **Backend and Blazor run on `.NET 11`** (`11.0.100`, C# 15) with `ANcpLua.NET.Sdk 5.1.13` and `ErrorOrX 7.1.0` (C# 15 `union` `ErrorOr<T>`).
+- **Backend and Blazor run on `.NET 11`** (`11.0.100`, C# 15) with `ANcpLua.NET.Sdk 5.1.19` and `ErrorOrX 7.1.0` (C# 15 `union` `ErrorOr<T>`).
 - **Frontends follow `PaperlessUI.Angular` (1:1 mirror of `ANcpLua/Paperless-Angular`)**: `PaperlessUI.React` and `PaperlessUI.Blazor` are 1:1 copies of the Angular UI (same Bootstrap 5.3 layout, upload zone, search, document cards, dual OCR/GenAI SSE streams, theme toggle, toasts, and `data-testid` surface) so UI work is not reinvented three times. The shared Playwright contract suite in `e2e/` verifies all three UIs against the same programmable mock API.
 
 Document management with OCR, AI summarization, and full-text search. .NET 11 backend. Frontend story: **PaperlessUI.Angular** is the reference frontend (Angular 21, 1:1 with `ANcpLua/Paperless-Angular`). **PaperlessUI.Blazor** (Interactive Server, deployed behind nginx at `/` in `compose.yaml`) and **PaperlessUI.React** (Vite 8 + React 19 + TS) mirror it 1:1 against the same `/api/*` backend. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`.
@@ -80,13 +80,13 @@ Coverage uploads to https://codecov.io/gh/ANcpLua/Paperless via tokenless OIDC. 
 
 ## Warnings
 
-What the compiler, the .NET analyzers and Rider report as a warning comes from the shared rule set of ANcpLua.NET.Sdk (`docs/specs/shared-rule-set.md` in `ANcpLua/ANcpLua.NET.Sdk`; `global.json` pins 5.1.13 since 2026-12-11). The six projects on the SDK have it from the SDK. `Pipeline/Build.csproj` is on `Microsoft.NET.Sdk` and references the same package for the set alone; `Version.props` reads its version from `global.json`, so a raise there moves all seven projects.
+What the compiler, the .NET analyzers and Rider report as a warning comes from the shared rule set of ANcpLua.NET.Sdk (`docs/specs/shared-rule-set.md` in `ANcpLua/ANcpLua.NET.Sdk`; `global.json` pins 5.1.19 since 2026-12-11). The six projects on the SDK have it from the SDK. `Pipeline/Build.csproj` is on `Microsoft.NET.Sdk` and references the same package for the set alone; `Version.props` reads its version from `global.json`, so a raise there moves all seven projects.
 
 - `dotnet fallout Warnings` runs `ref warnings Paperless.slnx --gate` in the build's configuration: it builds the solution, runs Rider's inspections on it and fails on each warning or error of either. It is a job of its own in `ci.yml`, and the `CI` and `Verify` targets run it before the suites. `.config/dotnet-tools.json` pins both tools: `ref` (RefTrace) and `jb`, which `ref` runs for Rider's part. On this Mac the target took 31 s of a 35 s run from empty `bin` and `obj` on 2026-12-11.
 - Without `--gate`, `dotnet tool run ref -- warnings Paperless.slnx` lists each finding with its engine and a link to the rule, and `--files <file>...` limits the list to the files you changed.
 - Fix a finding by a text edit where it is reported, then run again: the set holds rules whose fix is such an edit, and the second run shows whether the fix brought a new finding.
 - A rule that is wrong for this repository is switched in `.editorconfig`, with the reason in a comment above the key (the set's spec, "How a repository deviates"). On 2026-12-11 the file holds no such key: its two `[*.cs]` keys are layout values (one group of usings, statements on the line of their `if`), which report nothing.
-- `PaperlessREST.csproj` keeps one `NoWarn`, `AV0029;AV0030`, with its reason beside it: the two Asp.Versioning rules ask for Asp.Versioning.OpenApi and a document per API version, and two of their four lines lie in code that the ErrorOrX and OpenAPI generators emit (measured 2026-12-11). A `NoWarn` hides a line from the build and from Rider alike. `ref warnings` names the hidden IDs in its header and does not count them, so a new `NoWarn` takes a finding out of the gate. The header also names CA1014, CS1573 and CS1591, which ANcpLua.NET.Sdk adds to every project on it, and SYSLIB0050 and SYSLIB0051, which `Fallout.Common` 10.5.0 adds to `Pipeline/Build.csproj`; with those two removed the project built in Release without a warning (2026-12-11).
+- `PaperlessREST.csproj` keeps one `NoWarn`, `AV0029;AV0030`, with its reason beside it: the two Asp.Versioning rules ask for Asp.Versioning.OpenApi and a document per API version, and two of their four lines lie in code that the ErrorOrX and OpenAPI generators emit (measured 2026-12-11). A `NoWarn` hides a line from the build and from Rider alike. `ref warnings` names the hidden IDs in its header and does not count them, so a new `NoWarn` takes a finding out of the gate. Until 5.1.13 the header also named CA1014, CS1573 and CS1591, which ANcpLua.NET.Sdk added to every project on it; 5.1.19 dropped them and the gate still passes (2026-12-11). It names SYSLIB0050 and SYSLIB0051, which `Fallout.Common` 10.5.0 adds to `Pipeline/Build.csproj`; with those two removed the project built in Release without a warning (2026-12-11).
 - Fallout finds a target as an instance property, so the analyzers call a target in the build class unused (IDE0051) and ask for `static` (CA1822), which removes it from Fallout's list. Targets live in the component interfaces under `Pipeline/Components/`, where neither rule reports them.
 - The set decides C# inspections only. Rider's HTML and Razor inspections run with their defaults: `Html.PathError` reported the link to `/hangfire` in `Home.razor` as a missing file until the path became a named constant.
 
@@ -157,7 +157,7 @@ Inline versions drift; treat `Version.props` + `Directory.Packages.props` as the
 
 | | version (see `Version.props` for exact, verified 2026-12-08) |
 |---|---|
-| .NET SDK | 11.0.100 (`global.json`, rollForward latestFeature) + `ANcpLua.NET.Sdk` 5.1.13 (`global.json` `msbuild-sdks`; `Version.props` reads it from there for `Pipeline/Build.csproj`) |
+| .NET SDK | 11.0.100 (`global.json`, rollForward latestFeature) + `ANcpLua.NET.Sdk` 5.1.19 (`global.json` `msbuild-sdks`; `Version.props` reads it from there for `Pipeline/Build.csproj`) |
 | EF Core / .NET 11 runtime line | 11.0.1 (`Version.props:DotNetRuntimeVersion`) |
 | ErrorOrX | 7.1.0 (C# 15 union `ErrorOr<T>`) |
 | Hangfire | 1.8.25 (Hangfire + Hangfire.AspNetCore share `$(HangfireVersion)` MSBuild var; Hangfire.PostgreSql 1.21.1) |
