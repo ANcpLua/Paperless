@@ -95,10 +95,8 @@
 
   <PropertyGroup Label="Analyzers">
     <!-- The banned-API analyzer reached the product and test projects through ANcpLua.NET.Sdk 5; since 6 the
-         repository declares it. ANcpLua.Ward (WD rules for mistakes coding agents make) replaced ANcpLua.Analyzers,
-         which ANcpLua.NET.Sdk 5 injected too, on 2026-12-12. -->
-    <!-- renovate: datasource=nuget depName=ANcpLua.Ward -->
-    <ANcpLuaWardVersion>0.1.0</ANcpLuaWardVersion>
+         repository declares it. ANcpLua.Ward (WD rules for mistakes coding agents make) comes with
+         ANcpLua.NET.Sdk 6.1. -->
     <!-- renovate: datasource=nuget depName=Microsoft.CodeAnalysis.BannedApiAnalyzers -->
     <BannedApiAnalyzersVersion>5.6.0</BannedApiAnalyzersVersion>
   </PropertyGroup>
