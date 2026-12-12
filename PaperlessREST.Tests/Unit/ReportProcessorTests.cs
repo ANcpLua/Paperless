@@ -216,7 +216,7 @@ public sealed class ReportProcessorTests : IDisposable
 		var sut = CreateSut();
 
 		// Act
-		await sut.ProcessAsync(filePath, TestContext.Current.CancellationToken);
+		(await sut.ProcessAsync(filePath, TestContext.Current.CancellationToken)).IsError.Should().BeFalse();
 
 		// Assert
 		_logCollector.GetSnapshot()
@@ -453,7 +453,7 @@ public sealed class ReportProcessorTests : IDisposable
 		var sut = CreateSut();
 
 		// Act
-		await sut.ProcessAsync(filePath, TestContext.Current.CancellationToken);
+		(await sut.ProcessAsync(filePath, TestContext.Current.CancellationToken)).IsError.Should().BeFalse();
 
 		// Assert
 		_repo.Verify(
@@ -492,7 +492,7 @@ public sealed class ReportProcessorTests : IDisposable
 		var sut = CreateSut();
 
 		// Act
-		await sut.ProcessAsync(filePath, TestContext.Current.CancellationToken);
+		(await sut.ProcessAsync(filePath, TestContext.Current.CancellationToken)).IsError.Should().BeFalse();
 
 		// Assert
 		_logCollector.GetSnapshot()

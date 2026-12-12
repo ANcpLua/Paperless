@@ -86,7 +86,7 @@
   <!-- Analyzers for every C# project. The condition keeps them out of the two .esproj frontends, whose restore
        fails with NU1012 on a C# package. BannedSymbols.txt at the root lists the banned APIs (Directory.Build.props). -->
   <ItemGroup Label="Analyzers" Condition="'$(MSBuildProjectExtension)' == '.csproj'">
-    <GlobalPackageReference Include="ANcpLua.Analyzers" Version="$(ANcpLuaAnalyzersVersion)" />
+    <GlobalPackageReference Include="ANcpLua.Ward" Version="$(ANcpLuaWardVersion)" />
     <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="$(BannedApiAnalyzersVersion)" />
   </ItemGroup>
 

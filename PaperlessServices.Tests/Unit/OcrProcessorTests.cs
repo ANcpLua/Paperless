@@ -75,7 +75,7 @@ public sealed class OcrProcessorTests : IDisposable
 		OcrProcessor sut = CreateSut();
 
 		// Act
-		await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken);
+		(await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken)).IsError.Should().BeFalse();
 
 		// Assert - Verification in Dispose
 	}
@@ -97,7 +97,7 @@ public sealed class OcrProcessorTests : IDisposable
 		OcrProcessor sut = CreateSut();
 
 		// Act
-		await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken);
+		(await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken)).IsError.Should().BeFalse();
 
 		// Assert - ExtractTextAsync must be called, verified in Dispose
 	}
@@ -119,7 +119,7 @@ public sealed class OcrProcessorTests : IDisposable
 		OcrProcessor sut = CreateSut();
 
 		// Act
-		await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken);
+		(await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken)).IsError.Should().BeFalse();
 
 		// Assert - IndexDocumentAsync must be called with correct parameters, verified in Dispose
 	}
@@ -174,7 +174,7 @@ public sealed class OcrProcessorTests : IDisposable
 		OcrProcessor sut = CreateSut();
 
 		// Act
-		await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken);
+		(await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken)).IsError.Should().BeFalse();
 
 		// Assert
 		_logCollector.GetSnapshot()
@@ -201,7 +201,7 @@ public sealed class OcrProcessorTests : IDisposable
 		OcrProcessor sut = CreateSut();
 
 		// Act
-		await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken);
+		(await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken)).IsError.Should().BeFalse();
 
 		// Assert - JobId should appear in logs
 		_logCollector.GetSnapshot()
@@ -245,7 +245,7 @@ public sealed class OcrProcessorTests : IDisposable
 		OcrProcessor sut = CreateSut();
 
 		// Act
-		await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken);
+		(await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken)).IsError.Should().BeTrue();
 
 		// Assert
 		_logCollector.GetSnapshot()
@@ -266,7 +266,7 @@ public sealed class OcrProcessorTests : IDisposable
 		OcrProcessor sut = CreateSut();
 
 		// Act
-		await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken);
+		(await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken)).IsError.Should().BeTrue();
 
 		// Assert - OCR should never be called when download fails
 		_pdfExtractor.Verify(p => p.ExtractTextAsync(It.IsAny<Stream>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -343,7 +343,7 @@ public sealed class OcrProcessorTests : IDisposable
 		OcrProcessor sut = CreateSut();
 
 		// Act
-		await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken);
+		(await sut.ProcessDocumentAsync(command, TestContext.Current.CancellationToken)).IsError.Should().BeTrue();
 
 		// Assert - Search index should never be called when OCR fails
 		_searchIndex.Verify(s => s.IndexDocumentAsync(

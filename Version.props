@@ -94,10 +94,11 @@
   </PropertyGroup>
 
   <PropertyGroup Label="Analyzers">
-    <!-- Both reached the product and test projects through ANcpLua.NET.Sdk 5; since 6 the repository declares
-         them. ANcpLua.Analyzers 3.3.0 is the first without AL1700, which reported 46 static lambdas here on 3.2.0. -->
-    <!-- renovate: datasource=nuget depName=ANcpLua.Analyzers -->
-    <ANcpLuaAnalyzersVersion>3.3.0</ANcpLuaAnalyzersVersion>
+    <!-- The banned-API analyzer reached the product and test projects through ANcpLua.NET.Sdk 5; since 6 the
+         repository declares it. ANcpLua.Ward (WD rules for mistakes coding agents make) replaced ANcpLua.Analyzers,
+         which ANcpLua.NET.Sdk 5 injected too, on 2026-12-12. -->
+    <!-- renovate: datasource=nuget depName=ANcpLua.Ward -->
+    <ANcpLuaWardVersion>0.1.0</ANcpLuaWardVersion>
     <!-- renovate: datasource=nuget depName=Microsoft.CodeAnalysis.BannedApiAnalyzers -->
     <BannedApiAnalyzersVersion>5.6.0</BannedApiAnalyzersVersion>
   </PropertyGroup>

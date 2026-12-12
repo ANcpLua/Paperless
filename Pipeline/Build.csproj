@@ -30,7 +30,7 @@
 		     the product's is, but not by the two analyzer packages Directory.Packages.props adds to every other project:
 		     ANcpLua.NET.Sdk 5 gave this project the rule set alone, and the banned APIs (TimeProvider over
 		     DateTime.UtcNow) are rules for the product, not for a build script. -->
-		<GlobalPackageReference Remove="ANcpLua.Analyzers;Microsoft.CodeAnalysis.BannedApiAnalyzers" />
+		<GlobalPackageReference Remove="ANcpLua.Ward;Microsoft.CodeAnalysis.BannedApiAnalyzers" />
 	</ItemGroup>
 
 	<ItemGroup>

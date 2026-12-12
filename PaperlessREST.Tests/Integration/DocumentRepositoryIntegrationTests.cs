@@ -150,7 +150,7 @@ public sealed class DocumentRepositoryIntegrationTests : IClassFixture<DatabaseF
 			.Build();
 		var saved = await Repository.AddAsync(original, TestContext.Current.CancellationToken);
 
-		saved.MarkAsCompleted(OcrContent, TimeProvider.System);
+		(saved.MarkAsCompleted(OcrContent, TimeProvider.System)).IsError.Should().BeFalse();
 
 		// Act
 		var updated = await Repository.UpdateAsync(saved, TestContext.Current.CancellationToken);
@@ -178,7 +178,7 @@ public sealed class DocumentRepositoryIntegrationTests : IClassFixture<DatabaseF
 			.Build();
 		var saved = await Repository.AddAsync(original, TestContext.Current.CancellationToken);
 
-		saved.MarkAsFailed(TimeProvider.System);
+		(saved.MarkAsFailed(TimeProvider.System)).IsError.Should().BeFalse();
 
 		// Act
 		var updated = await Repository.UpdateAsync(saved, TestContext.Current.CancellationToken);

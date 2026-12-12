@@ -17,14 +17,9 @@
 		<Using Include="System.Text" />
 	</ItemGroup>
 
-	<!-- Files the analyzers read, which ANcpLua.NET.Sdk 5 added and 6 does not: BannedSymbols.txt for RS0030, and the
-	     three MSBuild files in which AL1600 to AL1602 of ANcpLua.Analyzers check that every package version resolves
-	     through a variable of Version.props. -->
+	<!-- BannedSymbols.txt for RS0030, which ANcpLua.NET.Sdk 5 added and 6 does not. -->
 	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
 		<AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Visible="false" />
-		<AdditionalFiles Include="$(MSBuildThisFileDirectory)Directory.Build.props" Visible="false" />
-		<AdditionalFiles Include="$(MSBuildThisFileDirectory)Directory.Packages.props" Visible="false" />
-		<AdditionalFiles Include="$(MSBuildThisFileDirectory)Version.props" Visible="false" />
 	</ItemGroup>
 
 </Project>
