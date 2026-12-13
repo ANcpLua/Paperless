@@ -10,7 +10,7 @@ services:
     # binding to anything other than 127.0.0.1.
     aspire-dashboard:
         container_name: paperless-dashboard
-        image: mcr.microsoft.com/dotnet/aspire-dashboard:latest@sha256:1d584e33121714f6d41442339f847b6e2af7ae8193d3575757459566c83aaadd
+        image: mcr.microsoft.com/dotnet/aspire-dashboard:latest@sha256:e2b7cf9a4ead932de46c6fa2a289c7d6159cfcf06a51aa65f38253a8fae75407
         ports:
             - "18888:18888"   # Dashboard UI
             - "4317:18889"    # OTLP gRPC endpoint
