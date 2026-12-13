@@ -147,6 +147,25 @@ jobs:
             -   name: Warnings gate
                 run: dotnet fallout Warnings
 
+    # Builds the three images compose.yaml builds, without pushing them, so a Dockerfile whose COPY lines or
+    # restore no longer match the repository fails here and not at the next `docker compose build`. No other
+    # job and no local gate builds them: this Mac has no container runtime.
+    images:
+        name: Container images
+        runs-on: ubuntu-latest
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+
+            -   name: PaperlessREST image
+                run: docker buildx build --file PaperlessREST/Dockerfile .
+
+            -   name: PaperlessServices image
+                run: docker buildx build --file PaperlessServices/Dockerfile .
+
+            -   name: PaperlessUI.Blazor image
+                run: docker buildx build --file PaperlessUI.Blazor/Dockerfile .
+
     frontend-angular:
         name: Build & Test (PaperlessUI.Angular)
         runs-on: ubuntu-latest

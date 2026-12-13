@@ -62,7 +62,7 @@ cd e2e                 && bun install --frozen-lockfile && bun run test     # sh
 
 ## CI
 
-`.github/workflows/ci.yml` runs five parallel jobs on every push/PR:
+`.github/workflows/ci.yml` runs six parallel jobs on every push/PR:
 
 | job | gate | runs |
 |---|---|---|
@@ -71,6 +71,7 @@ cd e2e                 && bun install --frozen-lockfile && bun run test     # sh
 | `Build & Test (PaperlessUI.Angular)` | frontend | `bun install --frozen-lockfile && bun run build && bun run test:coverage` (100% per-file Vitest gate) |
 | `Build & Test (PaperlessUI.React)` | frontend | `bun install --frozen-lockfile && bun run lint && bun run build && bun run test:coverage` (100% per-file Vitest gate) |
 | `E2E Contract (Angular, React, Blazor)` | frontend E2E | Shared `e2e/` Playwright suite (`bun run typecheck && bun run test`, 9 tests × 3 UIs = 27 tests against `e2e/mock-api.ts`) |
+| `Container images` | images | `docker buildx build` of the three Dockerfiles compose.yaml builds (REST, Services, Blazor), no push; the only place they are built, since this Mac has no container runtime |
 
 `PaperlessUI.Blazor` is a `.csproj` in the slnx, so the backend job compiles it as part of the Fallout build — there is no separate Blazor CI job; its Dockerfile + `paperless-blazor` compose service serve it behind nginx at `/`.
 
