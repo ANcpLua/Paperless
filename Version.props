@@ -71,7 +71,7 @@
     <!-- renovate: datasource=nuget depName=Testably.Abstractions -->
     <TestablyAbstractionsVersion>11.1.0</TestablyAbstractionsVersion>
     <!-- renovate: datasource=nuget depName=Testably.Abstractions.Testing -->
-    <TestablyAbstractionsTestingVersion>8.1.2</TestablyAbstractionsTestingVersion>
+    <TestablyAbstractionsTestingVersion>8.1.3</TestablyAbstractionsTestingVersion>
     <!-- All Testcontainers.* packages must move together: Testcontainers 4.17.0 changed
          ContainerConfiguration..ctor, throwing MissingMethodException from Testcontainers.Minio 4.15.0
          (the latest Minio release on nuget.org). Verified 2026-12-08. -->
