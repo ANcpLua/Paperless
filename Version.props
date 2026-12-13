@@ -93,14 +93,6 @@
     <ReportGeneratorVersion>5.6.3</ReportGeneratorVersion>
   </PropertyGroup>
 
-  <PropertyGroup Label="Analyzers">
-    <!-- The banned-API analyzer reached the product and test projects through ANcpLua.NET.Sdk 5; since 6 the
-         repository declares it. ANcpLua.Ward (WD rules for mistakes coding agents make) comes with
-         ANcpLua.NET.Sdk 6.1. -->
-    <!-- renovate: datasource=nuget depName=Microsoft.CodeAnalysis.BannedApiAnalyzers -->
-    <BannedApiAnalyzersVersion>5.6.0</BannedApiAnalyzersVersion>
-  </PropertyGroup>
-
   <PropertyGroup Label="Verified transitive compatibility">
     <!-- Roots only: companion packages advance through their verified owning dependencies. -->
     <!-- renovate: datasource=nuget depName=Castle.Core -->

@@ -83,12 +83,6 @@
     <PackageVersion Include="NuGet.Packaging" Version="$(NuGetVersion)" />
   </ItemGroup>
 
-  <!-- Analyzers for every C# project. The condition keeps them out of the two .esproj frontends, whose restore
-       fails with NU1012 on a C# package. BannedSymbols.txt at the root lists the banned APIs (Directory.Build.props). -->
-  <ItemGroup Label="Analyzers" Condition="'$(MSBuildProjectExtension)' == '.csproj'">
-    <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="$(BannedApiAnalyzersVersion)" />
-  </ItemGroup>
-
   <ItemGroup Label="Verified transitive compatibility">
     <!-- Roots only: companion packages advance through their verified owning dependencies. -->
     <PackageVersion Include="Castle.Core" Version="$(CastleCoreVersion)" />

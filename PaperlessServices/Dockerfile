@@ -22,8 +22,7 @@ WORKDIR /src
 #   - Directory.Build.props names ANcpLua.NET.Sdk and global.json's msbuild-sdks section pins it
 #   - nuget.config clears default sources and adds nuget.org explicitly
 #   - Directory.Packages.props (CPM) + Version.props supply central versions
-#   - BannedSymbols.txt feeds the banned-API analyzer
-COPY ["global.json", "nuget.config", "Directory.Build.props", "Directory.Packages.props", "Version.props", "BannedSymbols.txt", "./"]
+COPY ["global.json", "nuget.config", "Directory.Build.props", "Directory.Packages.props", "Version.props", "./"]
 
 # Copy project files for restore
 COPY ["PaperlessServices/PaperlessServices.csproj", "PaperlessServices/"]

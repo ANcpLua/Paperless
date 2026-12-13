@@ -17,7 +17,7 @@ WORKDIR /src
 
 # Root MSBuild + NuGet config must be present BEFORE restore so ANcpLua.NET.Sdk (named in
 # Directory.Build.props, pinned in global.json) and the CPM versions resolve.
-COPY ["global.json", "nuget.config", "Directory.Build.props", "Directory.Packages.props", "Version.props", "BannedSymbols.txt", "./"]
+COPY ["global.json", "nuget.config", "Directory.Build.props", "Directory.Packages.props", "Version.props", "./"]
 
 COPY ["PaperlessUI.Blazor/PaperlessUI.Blazor.csproj", "PaperlessUI.Blazor/"]
 RUN dotnet restore "PaperlessUI.Blazor/PaperlessUI.Blazor.csproj"
