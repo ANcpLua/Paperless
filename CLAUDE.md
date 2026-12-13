@@ -1,8 +1,8 @@
 # Paperless — repo guide for Claude
 
-## Status (as of 2026-12-11)
+## Status (as of 2026-12-13)
 
-- **Backend and Blazor run on `.NET 11`** (`11.0.100`, C# 15) with `ANcpLua.NET.Sdk 6.0.0` (an additional MSBuild SDK named in the root `Directory.Build.props`) and `ErrorOrX 7.1.0` (C# 15 `union` `ErrorOr<T>`).
+- **Backend and Blazor run on `.NET 11`** (`11.0.101`, C# 15) with `ANcpLua.NET.Sdk 6.2.1` (an additional MSBuild SDK named in the root `Directory.Build.props`) and `ErrorOrX 7.1.0` (C# 15 `union` `ErrorOr<T>`).
 - **Frontends follow `PaperlessUI.Angular` (1:1 mirror of `ANcpLua/Paperless-Angular`)**: `PaperlessUI.React` and `PaperlessUI.Blazor` are 1:1 copies of the Angular UI (same Bootstrap 5.3 layout, upload zone, search, document cards, dual OCR/GenAI SSE streams, theme toggle, toasts, and `data-testid` surface) so UI work is not reinvented three times. The shared Playwright contract suite in `e2e/` verifies all three UIs against the same programmable mock API.
 
 Document management with OCR, AI summarization, and full-text search. .NET 11 backend. Frontend story: **PaperlessUI.Angular** is the reference frontend (Angular 21, 1:1 with `ANcpLua/Paperless-Angular`). **PaperlessUI.Blazor** (Interactive Server, deployed behind nginx at `/` in `compose.yaml`) and **PaperlessUI.React** (Vite 8 + React 19 + TS) mirror it 1:1 against the same `/api/*` backend. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`.
@@ -158,7 +158,7 @@ Inline versions drift; treat `Version.props` + `Directory.Packages.props` as the
 
 | | version (see `Version.props` for exact, verified 2026-12-08) |
 |---|---|
-| .NET SDK | 11.0.100 (`global.json`, rollForward latestFeature) + `ANcpLua.NET.Sdk` 6.2.1 (`global.json` `msbuild-sdks`, named in `Directory.Build.props`) |
+| .NET SDK | 11.0.101 (`global.json`, rollForward latestFeature; the Dockerfiles' `sdk:11.0` and `aspnet:11.0` digests carry SDK 11.0.101 and runtime 11.0.1, 2026-12-13) + `ANcpLua.NET.Sdk` 6.2.1 (`global.json` `msbuild-sdks`, named in `Directory.Build.props`) |
 | Analyzers | ANcpLua.Ward (WD rules for mistakes coding agents make; ANcpLua.NET.Sdk 6.1 installs it), Microsoft.CodeAnalysis.BannedApiAnalyzers with the SDK's banned-API list (ANcpLua.NET.Sdk 6.2 ships both) |
 | EF Core / .NET 11 runtime line | 11.0.1 (`Version.props:DotNetRuntimeVersion`) |
 | ErrorOrX | 7.1.0 (C# 15 union `ErrorOr<T>`) |
