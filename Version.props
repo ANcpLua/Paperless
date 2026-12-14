@@ -82,11 +82,11 @@
     <!-- All Testcontainers.* packages must move together: Testcontainers 4.17.0 changed
          ContainerConfiguration..ctor, throwing MissingMethodException from Testcontainers.Minio 4.15.0
          (the latest Minio release on nuget.org). Verified 2026-12-08. -->
-    <!-- renovate: datasource=nuget depName=Testcontainers.PostgreSql -->
-    <TestcontainersVersion>4.17.0</TestcontainersVersion>
-    <!-- Testcontainers.Minio releases apart from the other modules: 4.15.0 was its newest on 2026-12-14, when they were at 4.17.0. -->
+    <!-- All Testcontainers modules share one version and follow Testcontainers.Minio, the module that releases last:
+         Minio 4.15.0 against Testcontainers 4.17.0 threw MissingMethodException (ContainerConfiguration..ctor) in
+         every integration test fixture (CI, 2026-12-14). -->
     <!-- renovate: datasource=nuget depName=Testcontainers.Minio -->
-    <TestcontainersMinioVersion>4.15.0</TestcontainersMinioVersion>
+    <TestcontainersVersion>4.15.0</TestcontainersVersion>
   </PropertyGroup>
 
   <PropertyGroup Label="Build tooling">
