@@ -11,7 +11,7 @@
     "mock-api": "bun run mock-api.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.61.1",
+    "@playwright/test": "1.66.0",
     "@types/bun": "1.4.5",
     "@types/node": "24.12.4",
     "typescript": "5.9.3"
