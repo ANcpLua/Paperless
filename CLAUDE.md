@@ -79,7 +79,7 @@ The UIs carry different gates: Angular is built, unit-tested at 100% per file an
 
 | job | gate | runs |
 |---|---|---|
-| `Build & Test (backend)` | **required** | `dotnet tool restore` → Fallout `UnitTests` → `git diff --exit-code openapi/paperless.json` → `IntegrationTests` → `Coverage` → 95/75 `ReportCoverage` gate → Codecov upload |
+| `Build & Test (backend)` | **required** | `dotnet tool restore` → Fallout `Coverage` (every test project once, unit and integration, with coverage; the separate `UnitTests`/`IntegrationTests` steps ran them twice until 2026-12-14) → contract and Kiota drift checks → 95/75 `ReportCoverage` gate → Codecov upload |
 | `Warnings (build + Rider)` | warnings | `dotnet tool restore` → Fallout `Warnings`: `ref warnings Paperless.slnx --gate` in Release |
 | `Build & Test (PaperlessUI.Angular)` | frontend | `bun install --frozen-lockfile` → generated types match the contract → `bun run build && bun run test:coverage` (100% per-file Vitest gate) |
 | `Build (PaperlessUI.React)` | frontend | `bun install --frozen-lockfile` → generated types match the contract → `bun run lint && bun run build` |

@@ -72,8 +72,10 @@ jobs:
                     sudo apt-get update
                     sudo apt-get install -y ghostscript tesseract-ocr tesseract-ocr-eng
 
-            -   name: Unit tests
-                run: dotnet fallout UnitTests
+            # One pass over every test project, unit and integration, with coverage. Until 2026-12-14 the job ran
+            # UnitTests and IntegrationTests first and then Coverage ran all of them again (116 + 74 + 143 s).
+            -   name: Tests with coverage (Cobertura via MTP)
+                run: dotnet fallout Coverage
 
             # The build above wrote openapi/paperless.json; a difference means an endpoint changed without
             # the contract being committed. Run `dotnet build PaperlessREST` and commit the file.
@@ -84,12 +86,6 @@ jobs:
             -   name: Blazor's Kiota client matches the contract
                 working-directory: PaperlessUI.Blazor
                 run: dotnet kiota update -o Api && git diff --exit-code -- Api
-
-            -   name: Integration tests
-                run: dotnet fallout IntegrationTests
-
-            -   name: Coverage (Cobertura via MTP)
-                run: dotnet fallout Coverage
 
             # This is the only coverage check that can fail a push to main. Codecov's
             # project/patch statuses are configured non-informational in codecov.yml, but
