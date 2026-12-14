@@ -30,7 +30,7 @@
     "@vitest/coverage-v8": "4.1.12",
     "jsdom": "28.1.0",
     "openapi-typescript": "7.13.0",
-    "prettier": "3.10.2",
+    "prettier": "3.10.3",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }
