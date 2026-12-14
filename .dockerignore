@@ -71,7 +71,9 @@
 **/compose.yaml
 **/test.txt
 **/test_*.cs
-**/data/
+# Local data at the root only: **/data/ also dropped PaperlessUI.Angular/src/app/features/documents/data/
+# from the Angular image build (2026-12-14).
+data/
 **/schemas/
 
 # Fallout local tool metadata & temp files (not shipped to images).
