@@ -71,6 +71,8 @@ dotnet run --project PaperlessUI.Vanilla
 cd e2e                 && bun install --frozen-lockfile && bun run test     # contract tests, all four UIs
 ```
 
+`renovate.json` holds PaperlessUI.Angular below TypeScript 6.1 and vitest 5 (the peer ranges of `@angular/compiler-cli` and `@angular/build` 21.2) and below jsdom 31 (it calls an undici API Bun 1.4.5 lacks). Renovate never reports when such a reason is gone, so the Angular CI job runs `bun run check:renovate-caps` (`PaperlessUI.Angular/scripts/check-renovate-caps.ts`): it fails when a cap no longer matches Angular's peer range, as an Angular major update will make it, and when the newest jsdom runs under Bun (added 2026-12-14).
+
 The UIs carry different gates: Angular is built, unit-tested at 100% per file and deployed; React, Blazor and Vanilla have to pass the contract tests (React is also linted and built in CI). React's own unit tests and their tooling were removed on 2026-12-14 for that reason.
 
 ## CI

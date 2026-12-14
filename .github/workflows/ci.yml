@@ -187,6 +187,10 @@ jobs:
             -   run: bun install --frozen-lockfile
             -   name: Generated API types match the contract
                 run: bun run generate:types && git diff --exit-code -- src/app/core/api/generated
+            # renovate.json caps TypeScript, vitest and jsdom for this UI; fails when a cap no longer matches
+            # Angular's peer ranges or the newest jsdom runs under Bun, so a cap is raised or removed in time.
+            -   name: Renovate caps still match Angular and Bun
+                run: bun run check:renovate-caps
             -   run: bun run build
             -   run: bun run test:coverage
 

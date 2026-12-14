@@ -9,7 +9,8 @@
     "test": "bunx --bun ng test --watch=false",
     "test:coverage": "bunx --bun ng test --watch=false --coverage",
     "test:watch": "bunx --bun ng test",
-    "generate:types": "bunx --bun openapi-typescript ../openapi/paperless.json --root-types --root-types-no-schema-prefix -o src/app/core/api/generated/api-types.ts"
+    "generate:types": "bunx --bun openapi-typescript ../openapi/paperless.json --root-types --root-types-no-schema-prefix -o src/app/core/api/generated/api-types.ts",
+    "check:renovate-caps": "bun run scripts/check-renovate-caps.ts"
   },
   "private": true,
   "dependencies": {
