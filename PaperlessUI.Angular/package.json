@@ -30,7 +30,7 @@
     "@angular/build": "21.2.33",
     "@angular/cli": "21.2.33",
     "@angular/compiler-cli": "21.2.27",
-    "@playwright/test": "1.61.1",
+    "@playwright/test": "1.66.0",
     "@types/node": "26.0.0",
     "@vitest/coverage-v8": "4.1.9",
     "jsdom": "28.1.0",
