@@ -123,15 +123,15 @@
   <PropertyGroup Label="Fallout transitive dependencies">
     <!-- Keep the coherent Azure / MSAL family verified on macOS arm64 (matches nami/Version.props). -->
     <!-- renovate: datasource=nuget depName=Azure.Core -->
-    <AzureCoreVersion>1.50.0</AzureCoreVersion>
+    <AzureCoreVersion>1.65.0</AzureCoreVersion>
     <!-- renovate: datasource=nuget depName=Azure.Identity -->
-    <AzureIdentityVersion>1.17.1</AzureIdentityVersion>
+    <AzureIdentityVersion>1.21.0</AzureIdentityVersion>
     <!-- renovate: datasource=nuget depName=Azure.Security.KeyVault.Certificates -->
-    <AzureKeyVaultCertificatesVersion>4.8.0</AzureKeyVaultCertificatesVersion>
+    <AzureKeyVaultCertificatesVersion>4.10.0</AzureKeyVaultCertificatesVersion>
     <!-- renovate: datasource=nuget depName=Azure.Security.KeyVault.Keys -->
-    <AzureKeyVaultKeysVersion>4.8.0</AzureKeyVaultKeysVersion>
+    <AzureKeyVaultKeysVersion>4.11.0</AzureKeyVaultKeysVersion>
     <!-- renovate: datasource=nuget depName=Azure.Security.KeyVault.Secrets -->
-    <AzureKeyVaultSecretsVersion>4.8.0</AzureKeyVaultSecretsVersion>
+    <AzureKeyVaultSecretsVersion>4.12.0</AzureKeyVaultSecretsVersion>
     <!-- renovate: datasource=nuget depName=Microsoft.Identity.Client -->
     <MicrosoftIdentityClientVersion>4.93.0</MicrosoftIdentityClientVersion>
     <!-- renovate: datasource=nuget depName=Microsoft.Identity.Client.Extensions.Msal -->
