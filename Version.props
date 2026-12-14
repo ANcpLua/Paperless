@@ -47,7 +47,7 @@
     <!-- renovate: datasource=nuget depName=Minio -->
     <MinioVersion>7.0.0</MinioVersion>
     <!-- renovate: datasource=nuget depName=Scalar.AspNetCore -->
-    <ScalarAspNetCoreVersion>3.4.4</ScalarAspNetCoreVersion>
+    <ScalarAspNetCoreVersion>3.5.0</ScalarAspNetCoreVersion>
     <!-- renovate: datasource=nuget depName=SWEN3.Paperless.RabbitMq -->
     <SwenPaperlessRabbitMqVersion>2.3.1</SwenPaperlessRabbitMqVersion>
   </PropertyGroup>
