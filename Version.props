@@ -92,7 +92,7 @@
   <PropertyGroup Label="Build tooling">
     <!-- Fallout's 11.0.x packages are older unlisted builds, not the active release line. Checked 2026-12-08. -->
     <!-- renovate: datasource=nuget depName=Fallout.Common -->
-    <FalloutVersion>10.5.0</FalloutVersion>
+    <FalloutVersion>10.5.1</FalloutVersion>
     <!-- renovate: datasource=nuget depName=DotCov.Fallout -->
     <DotCovFalloutVersion>4.8.0</DotCovFalloutVersion>
     <!-- renovate: datasource=nuget depName=NuGet.Packaging -->
