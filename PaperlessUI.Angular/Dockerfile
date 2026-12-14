@@ -8,7 +8,7 @@ RUN bun install --frozen-lockfile
 COPY ["PaperlessUI.Angular/", "./"]
 RUN bun run build
 
-FROM nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de AS final
+FROM nginx:1.31-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 AS final
 COPY ["docker/nginx.conf", "/etc/nginx/nginx.conf"]
 COPY --from=build ["/src/dist/PaperlessUI.Angular/browser/", "/usr/share/nginx/html/"]
 EXPOSE 80
