@@ -4,7 +4,7 @@
 		"rollForward": "latestPatch"
 	},
 	"msbuild-sdks": {
-		"ANcpLua.NET.Sdk": "6.2.1"
+		"ANcpLua.NET.Sdk": "6.2.2"
 	},
 	"test": {
 		"runner": "Microsoft.Testing.Platform"
