@@ -67,6 +67,17 @@
         "jsdom"
       ],
       "allowedVersions": "<31"
+    },
+    {
+      "description": "vitest in PaperlessUI.Angular stays inside the range Angular's test builder accepts (@angular/build 21.2 peer: vitest ^4.0.8, read 2026-12-14); raise it with the next Angular major.",
+      "matchFileNames": [
+        "PaperlessUI.Angular/**"
+      ],
+      "matchPackageNames": [
+        "vitest",
+        "@vitest/*"
+      ],
+      "allowedVersions": "<5"
     }
   ]
 }
