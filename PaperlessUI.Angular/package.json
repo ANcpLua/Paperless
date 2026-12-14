@@ -32,10 +32,10 @@
     "@angular/compiler-cli": "21.2.27",
     "@playwright/test": "1.61.1",
     "@types/node": "26.0.0",
-    "@vitest/coverage-v8": "4.1.9",
+    "@vitest/coverage-v8": "4.1.12",
     "jsdom": "28.1.0",
     "prettier": "3.8.4",
     "typescript": "5.9.3",
-    "vitest": "4.1.9"
+    "vitest": "4.1.12"
   }
 }
