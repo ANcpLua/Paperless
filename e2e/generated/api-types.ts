@@ -81,26 +81,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/event-stream": unknown;
-                    };
-                };
-            };
-        };
+        get: operations["StreamOcrEvents"];
         put?: never;
         post?: never;
         delete?: never;
@@ -116,26 +97,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/event-stream": unknown;
-                    };
-                };
-            };
-        };
+        get: operations["StreamGenAIEvents"];
         put?: never;
         post?: never;
         delete?: never;
@@ -217,6 +179,14 @@ export interface components {
             /** @description Processing status */
             status: string;
         };
+        GenAIEvent: {
+            /** Format: uuid */
+            documentId: string;
+            summary: null | string;
+            /** Format: date-time */
+            generatedAt: string;
+            errorMessage?: null | string;
+        };
         HttpValidationProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -227,6 +197,14 @@ export interface components {
             errors?: {
                 [key: string]: string[];
             };
+        };
+        OcrEvent: {
+            /** Format: uuid */
+            jobId: string;
+            status: string;
+            text: null | string;
+            /** Format: date-time */
+            processedAt: string;
         };
         /** @description Paginated response wrapper for document listings. */
         PaginatedDocumentsResponse: {
@@ -268,7 +246,9 @@ export interface components {
 export type CreateDocumentResponse = components['schemas']['CreateDocumentResponse'];
 export type DocumentDto = components['schemas']['DocumentDto'];
 export type DocumentSearchResultDto = components['schemas']['DocumentSearchResultDto'];
+export type GenAiEvent = components['schemas']['GenAIEvent'];
 export type HttpValidationProblemDetails = components['schemas']['HttpValidationProblemDetails'];
+export type OcrEvent = components['schemas']['OcrEvent'];
 export type PaginatedDocumentsResponse = components['schemas']['PaginatedDocumentsResponse'];
 export type ProblemDetails = components['schemas']['ProblemDetails'];
 export type SummaryDto = components['schemas']['SummaryDto'];
@@ -614,6 +594,46 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    StreamOcrEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+        };
+    };
+    StreamGenAIEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
                 };
             };
         };

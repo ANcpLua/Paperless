@@ -178,12 +178,12 @@ Inline versions drift; treat `Version.props` + `Directory.Packages.props` as the
 | Fallout / DotCov.Fallout | 10.5.0 / 4.8.0 (`.config/dotnet-tools.json` + `Version.props`) |
 | RefTrace / jb (JetBrains.ReSharper.GlobalTools) | 0.19.0 / 2026.3.1 (`.config/dotnet-tools.json`, both without roll-forward) |
 | xUnit / AwesomeAssertions | v3 4.0.4 + MTP v2 (`Version.props:XunitV3MtpV2Version`) / 9.6.0 |
-| SWEN3.Paperless.RabbitMq | 2.3.1 |
+| SWEN3.Paperless.RabbitMq | 2.4.0 (its two event streams are typed in the contract: `StreamOcrEvents`, `StreamGenAIEvents`) |
 | React | 19.x + Vite 8 + TypeScript 6 (Bun 1.4.5) |
 | Angular | 21 (Bun 1.4.5) |
 | Contract | `Microsoft.Extensions.ApiDescription.Server` 11.0.1 (build-time OpenAPI 3.2), openapi-typescript 7.13.0 (Angular, React, e2e), Kiota 1.39.0 + Microsoft.Kiota.Bundle 2.2.0 (Blazor), Yarp.ReverseProxy 2.3.0 (Vanilla) |
 | E2E | Playwright 1.66.0 (`e2e/`, all four UIs) |
-| Postgres / RabbitMQ / MinIO / Elasticsearch | 17-alpine / 4.3.0-management / RELEASE-date-pinned / 9.1.3 |
+| Postgres / RabbitMQ / MinIO / Elasticsearch | pinned by digest in `.env.example`, `.env.test` and `Paperless.TestSupport/TestContainers.cs`; Renovate moves an image in all three in one pull request (majors wait for review). Postgres 19 since 2026-12-14: a local `postgres_data` volume from an older major does not start, `docker compose down -v` resets it |
 
 ## House rules
 

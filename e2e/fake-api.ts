@@ -13,6 +13,8 @@ import type {
   CreateDocumentResponse,
   DocumentDto,
   DocumentSearchResultDto,
+  GenAiEvent,
+  OcrEvent,
   PaginatedDocumentsResponse,
   ProblemDetails,
 } from './generated/api-types';
@@ -158,7 +160,7 @@ async function handleControl(path: string, request: Request): Promise<Response> 
       const { stream, eventType, data } = (await request.json()) as {
         stream: 'ocr' | 'genai';
         eventType: string;
-        data?: unknown;
+        data?: OcrEvent | GenAiEvent;
       };
       sendEvent(stream === 'ocr' ? ocrClients : genAiClients, eventType, data ?? {});
       return json({ ok: true });

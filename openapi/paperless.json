@@ -446,6 +446,7 @@
         "tags": [
           "PaperlessREST"
         ],
+        "operationId": "StreamOcrEvents",
         "responses": {
           "200": {
             "description": "OK",
@@ -457,7 +458,9 @@
                   ],
                   "type": "object",
                   "properties": {
-                    "data": { },
+                    "data": {
+                      "$ref": "#/components/schemas/OcrEvent"
+                    },
                     "event": {
                       "type": "string"
                     },
@@ -477,6 +480,7 @@
         "tags": [
           "PaperlessREST"
         ],
+        "operationId": "StreamGenAIEvents",
         "responses": {
           "200": {
             "description": "OK",
@@ -488,7 +492,9 @@
                   ],
                   "type": "object",
                   "properties": {
-                    "data": { },
+                    "data": {
+                      "$ref": "#/components/schemas/GenAIEvent"
+                    },
                     "event": {
                       "type": "string"
                     },
@@ -640,6 +646,36 @@
         },
         "description": "Represents a document search result with relevant fields."
       },
+      "GenAIEvent": {
+        "required": [
+          "documentId",
+          "summary",
+          "generatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "summary": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "errorMessage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "HttpValidationProblemDetails": {
         "type": "object",
         "properties": {
@@ -682,6 +718,34 @@
                 "type": "string"
               }
             }
+          }
+        }
+      },
+      "OcrEvent": {
+        "required": [
+          "jobId",
+          "status",
+          "text",
+          "processedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "processedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

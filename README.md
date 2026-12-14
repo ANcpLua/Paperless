@@ -41,7 +41,8 @@ Paperless.slnx                          # MSBuild slnx (modern format)
 
 `dotnet build` of PaperlessREST writes the API contract to [`openapi/paperless.json`](openapi/paperless.json)
 (OpenAPI 3.2, the .NET 11 default; .NET 10 writes 3.1). The four UIs show the same page and call the same
-`/api/v1/*` endpoints and event streams, each in its own way:
+`/api/v1/*` endpoints and event streams, each in its own way. The two streams are part of the contract too: each
+event's data is an `OcrEvent` or `GenAIEvent` (SWEN3.Paperless.RabbitMq 2.4.0).
 
 | UI | How it talks to the API |
 |---|---|
@@ -84,6 +85,7 @@ Contributor & agent conventions live in [`CLAUDE.md`](CLAUDE.md).
 ```bash
 cp .env.example .env                    # local defaults; add your Gemini key for AI summaries
 docker compose up -d                    # infrastructure, REST API, OCR/GenAI worker, Angular UI at http://localhost
+docker compose down -v                  # only after a Postgres major update: resets the local data volume
 dotnet tool restore                     # restores the local tools: Fallout, RefTrace, jb (.config/dotnet-tools.json)
 dotnet fallout Compile                  # Fallout: builds the slnx end-to-end
 dotnet fallout Warnings                 # warnings gate: build + Rider's inspections (ref warnings --gate)
@@ -172,7 +174,7 @@ The course rubric in [`docs/99_Reference/Rating-Matrix/`](docs/99_Reference/Rati
 
 | Backend | Frontends | Infra |
 |---|---|---|
-| .NET 11 (C# 15), ASP.NET Core 11 with build-time OpenAPI 3.2, EF Core 11, Mapster, ErrorOrX 7, Hangfire 1.8, Scalar, Polly | Angular 21 + Bun 1.4.5 (reference, deployed), React 19 + Vite 8 + TypeScript, Blazor Web App (Interactive Server), plain JavaScript on ASP.NET Core + YARP, openapi-typescript, Playwright contract tests (`e2e/`) | PostgreSQL 17, RabbitMQ 4.3, MinIO (date-pinned), Elasticsearch 9.1, nginx |
+| .NET 11 (C# 15), ASP.NET Core 11 with build-time OpenAPI 3.2, EF Core 11, Mapster, ErrorOrX 7, Hangfire 1.8, Scalar, Polly | Angular 21 + Bun 1.4.5 (reference, deployed), React 19 + Vite 8 + TypeScript, Blazor Web App (Interactive Server), plain JavaScript on ASP.NET Core + YARP, openapi-typescript, Playwright contract tests (`e2e/`) | PostgreSQL, RabbitMQ, MinIO, Elasticsearch and nginx, pinned by digest (`.env.example`, `PaperlessUI.Angular/Dockerfile`) |
 | xUnit v3 4.0.4, MTP v2, Testcontainers, AwesomeAssertions, Moq | – | OrbStack / Docker Compose |
 
 (Exact pin values live in `Version.props` and `Directory.Packages.props` — the table is commentary.)

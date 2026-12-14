@@ -56,7 +56,7 @@
     <!-- renovate: datasource=nuget depName=Yarp.ReverseProxy -->
     <YarpReverseProxyVersion>2.3.0</YarpReverseProxyVersion>
     <!-- renovate: datasource=nuget depName=SWEN3.Paperless.RabbitMq -->
-    <SwenPaperlessRabbitMqVersion>2.3.1</SwenPaperlessRabbitMqVersion>
+    <SwenPaperlessRabbitMqVersion>2.4.0</SwenPaperlessRabbitMqVersion>
   </PropertyGroup>
 
   <PropertyGroup Label="Test stack">
