@@ -27,11 +27,11 @@
     "@angular/cli": "21.2.33",
     "@angular/compiler-cli": "21.2.27",
     "@types/node": "26.6.12",
-    "@vitest/coverage-v8": "4.1.12",
+    "@vitest/coverage-v8": "5.1.2",
     "jsdom": "28.1.0",
     "openapi-typescript": "7.13.0",
     "prettier": "3.10.3",
     "typescript": "5.9.3",
-    "vitest": "4.1.12"
+    "vitest": "5.1.2"
   }
 }
