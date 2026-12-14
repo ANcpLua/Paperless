@@ -133,10 +133,10 @@
     <!-- renovate: datasource=nuget depName=Azure.Security.KeyVault.Secrets -->
     <AzureKeyVaultSecretsVersion>4.8.0</AzureKeyVaultSecretsVersion>
     <!-- renovate: datasource=nuget depName=Microsoft.Identity.Client -->
-    <MicrosoftIdentityClientVersion>4.92.0</MicrosoftIdentityClientVersion>
+    <MicrosoftIdentityClientVersion>4.93.0</MicrosoftIdentityClientVersion>
     <!-- 4.83.1 is the newest verified working cache implementation on macOS arm64. -->
     <!-- renovate: datasource=nuget depName=Microsoft.Identity.Client.Extensions.Msal -->
-    <MicrosoftIdentityClientExtensionsMsalVersion>4.83.1</MicrosoftIdentityClientExtensionsMsalVersion>
+    <MicrosoftIdentityClientExtensionsMsalVersion>4.93.0</MicrosoftIdentityClientExtensionsMsalVersion>
     <!-- renovate: datasource=nuget depName=Microsoft.IdentityModel.Abstractions -->
     <MicrosoftIdentityModelAbstractionsVersion>8.25.0</MicrosoftIdentityModelAbstractionsVersion>
     <!-- renovate: datasource=nuget depName=System.ClientModel -->
