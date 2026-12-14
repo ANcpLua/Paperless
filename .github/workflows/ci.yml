@@ -191,8 +191,9 @@ jobs:
             -   run: bun run test:coverage
 
     # React, Blazor and Vanilla are proven by the contract tests; this job only checks that React builds.
+    # The name is a required status check of the ci-required-checks ruleset: renaming the job blocks every merge.
     frontend-react:
-        name: Build (PaperlessUI.React)
+        name: Build & Test (PaperlessUI.React)
         runs-on: ubuntu-latest
         defaults:
             run:
@@ -209,7 +210,8 @@ jobs:
             -   run: bun run build
 
     frontend-e2e:
-        name: E2E Contract (Angular, React, Blazor, Vanilla)
+        # Runs Vanilla too; the name is a required status check of the ci-required-checks ruleset, so it stays.
+        name: E2E Contract (Angular, React, Blazor)
         runs-on: ubuntu-latest
         steps:
             -   name: Checkout

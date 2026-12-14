@@ -75,15 +75,15 @@ The UIs carry different gates: Angular is built, unit-tested at 100% per file an
 
 ## CI
 
-`.github/workflows/ci.yml` runs six parallel jobs on every push/PR:
+`.github/workflows/ci.yml` runs six parallel jobs on every push/PR: Five of their names are required status checks of the `ci-required-checks` ruleset (`Container images` is not); a renamed job never reports under the required name, so every pull request stays blocked (2026-12-14).
 
 | job | gate | runs |
 |---|---|---|
 | `Build & Test (backend)` | **required** | `dotnet tool restore` → Fallout `Coverage` (every test project once, unit and integration, with coverage; the separate `UnitTests`/`IntegrationTests` steps ran them twice until 2026-12-14) → contract and Kiota drift checks → 95/75 `ReportCoverage` gate → Codecov upload |
 | `Warnings (build + Rider)` | warnings | `dotnet tool restore` → Fallout `Warnings`: `ref warnings Paperless.slnx --gate` in Release |
 | `Build & Test (PaperlessUI.Angular)` | frontend | `bun install --frozen-lockfile` → generated types match the contract → `bun run build && bun run test:coverage` (100% per-file Vitest gate) |
-| `Build (PaperlessUI.React)` | frontend | `bun install --frozen-lockfile` → generated types match the contract → `bun run lint && bun run build` |
-| `E2E Contract (Angular, React, Blazor, Vanilla)` | frontend E2E | `e2e/`: generated types match the contract → `bun run typecheck && bun run test` (19 tests × 4 UIs = 76 against `e2e/fake-api.ts`, 2026-12-14) |
+| `Build & Test (PaperlessUI.React)` | frontend | `bun install --frozen-lockfile` → generated types match the contract → `bun run lint && bun run build` |
+| `E2E Contract (Angular, React, Blazor)` (runs Vanilla too) | frontend E2E | `e2e/`: generated types match the contract → `bun run typecheck && bun run test` (19 tests × 4 UIs = 76 against `e2e/fake-api.ts`, 2026-12-14) |
 | `Container images` | images | `docker buildx build` of the three Dockerfiles compose.yaml builds (REST, Services, the Angular nginx image), no push; the only place they are built, since this Mac has no container runtime |
 
 The workflow declares `concurrency:` (cancel-in-progress on PRs only) and least-privilege `permissions:` (read defaults; codecov/check annotations escalate as needed).
