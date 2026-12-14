@@ -1,7 +1,7 @@
 {
 	"sdk": {
 		"version": "11.0.101",
-		"rollForward": "latestPatch"
+		"rollForward": "patch"
 	},
 	"msbuild-sdks": {
 		"ANcpLua.NET.Sdk": "6.2.2"
