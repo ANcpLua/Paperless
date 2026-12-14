@@ -7,6 +7,11 @@
 		<!-- Asp.Versioning 10.2.x AV0029/AV0030 push Asp.Versioning.OpenApi and also fire on
 		     Microsoft.AspNetCore.OpenApi / ErrorOrX generated files. PaperlessREST registers a single v1 doc via AddOpenApi(). -->
 		<NoWarn>$(NoWarn);AV0029;AV0030</NoWarn>
+		<!-- The build writes the API contract to openapi/paperless.json (Microsoft.Extensions.ApiDescription.Server);
+		     the UIs generate their clients from that file. The container build has no use for it. -->
+		<OpenApiDocumentsDirectory>../openapi</OpenApiDocumentsDirectory>
+		<OpenApiGenerateDocumentsOptions>--file-name paperless</OpenApiGenerateDocumentsOptions>
+		<OpenApiGenerateDocuments Condition="'$(DOCKER_BUILD)' == 'true'">false</OpenApiGenerateDocuments>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -27,6 +32,10 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi"/>
+		<PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
 		<PackageReference Include="Microsoft.EntityFrameworkCore"/>
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design">
 			<PrivateAssets>all</PrivateAssets>

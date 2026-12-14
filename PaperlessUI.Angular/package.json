@@ -9,11 +9,7 @@
     "test": "bunx --bun ng test --watch=false",
     "test:coverage": "bunx --bun ng test --watch=false --coverage",
     "test:watch": "bunx --bun ng test",
-    "e2e": "bunx --bun playwright test",
-    "e2e:ui": "bunx --bun playwright test --ui",
-    "generate:openapi": "bun -e \"const fs=require('node:fs');fs.rmSync('../PaperlessREST/openapi/paperless.json',{force:true})\" && dotnet build ../PaperlessREST/PaperlessREST.csproj -tlp:ErrorsOnly && bun -e \"if(!require('node:fs').existsSync('../PaperlessREST/openapi/paperless.json')){console.error('paperless.json not generated — backend has no build-time OpenAPI emit yet; api-types.ts is hand-derived from the C# contract');process.exit(1)}\"",
-    "generate:types": "bunx --bun openapi-typescript ../PaperlessREST/openapi/paperless.json -o src/app/core/api/generated/api-types.ts",
-    "generate": "bun run generate:openapi && bun run generate:types"
+    "generate:types": "bunx --bun openapi-typescript ../openapi/paperless.json --root-types --root-types-no-schema-prefix -o src/app/core/api/generated/api-types.ts"
   },
   "private": true,
   "dependencies": {
@@ -30,10 +26,10 @@
     "@angular/build": "21.2.33",
     "@angular/cli": "21.2.33",
     "@angular/compiler-cli": "21.2.27",
-    "@playwright/test": "1.66.0",
     "@types/node": "26.0.0",
     "@vitest/coverage-v8": "4.1.12",
     "jsdom": "28.1.0",
+    "openapi-typescript": "7.13.0",
     "prettier": "3.10.2",
     "typescript": "5.9.3",
     "vitest": "4.1.12"

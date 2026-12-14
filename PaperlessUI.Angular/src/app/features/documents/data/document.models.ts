@@ -1,5 +1,5 @@
-// App-facing document contract, layered over the generated PaperlessREST DTOs in
-// ../../../core/api/generated/api-types.ts (mirrors the C# records — the source of truth).
+// App-facing document contract, layered over the DTOs that `bun run generate:types` writes to
+// ../../../core/api/generated/api-types.ts from the API contract openapi/paperless.json (written by the backend build).
 // This file adds the richer `DocumentStatus` union over the wire's bare `string`, the
 // normalized `DocumentSummary` view model the UI binds to, and the `toSummary` normalizer.
 

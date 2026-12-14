@@ -2,9 +2,11 @@
 # CI for Paperless (https://github.com/ANcpLua/Paperless)
 # Backend: Fallout + MTP v2 + xUnit v3, coverage via MTP CodeCoverage extension.
 # Warnings: ref warnings --gate over the build and Rider's inspections.
-# Frontends: PaperlessUI.Blazor (built via .NET), PaperlessUI.Angular + .React
-#            (built + unit-tested with 100% coverage via Bun), plus shared
-#            Playwright E2E contract tests across Angular, React, and Blazor.
+# Contract: the backend build writes openapi/paperless.json; every generated
+#           client type must match it.
+# Frontends: PaperlessUI.Angular is the reference (built, unit-tested with 100%
+#            coverage, deployed); Angular, React, Blazor and Vanilla all pass the
+#            shared Playwright contract tests against the fake API.
 # ------------------------------------------------------------------------------
 
 name: ci
@@ -73,6 +75,11 @@ jobs:
             -   name: Unit tests
                 run: dotnet fallout UnitTests
 
+            # The build above wrote openapi/paperless.json; a difference means an endpoint changed without
+            # the contract being committed. Run `dotnet build PaperlessREST` and commit the file.
+            -   name: API contract is current
+                run: git diff --exit-code -- openapi/paperless.json
+
             -   name: Integration tests
                 run: dotnet fallout IntegrationTests
 
@@ -113,9 +120,8 @@ jobs:
                     path: TestResults/
                     if-no-files-found: warn
 
-            # PaperlessUI.Blazor is in Paperless.slnx, so it's compiled as part
-            # of the Fallout build above — no separate step needed. Its Dockerfile +
-            # paperless-blazor compose service serve it behind nginx at /.
+            # PaperlessUI.Blazor and PaperlessUI.Vanilla are in Paperless.slnx, so the Fallout build
+            # above compiles them; the contract job runs them.
 
     # The warnings gate. `dotnet fallout Warnings` runs `ref warnings --gate` (RefTrace): it builds Paperless.slnx
     # and runs Rider's inspections on it under the shared rule set of ANcpLua.NET.Sdk, and fails on any warning or
@@ -163,8 +169,8 @@ jobs:
             -   name: PaperlessServices image
                 run: docker buildx build --file PaperlessServices/Dockerfile .
 
-            -   name: PaperlessUI.Blazor image
-                run: docker buildx build --file PaperlessUI.Blazor/Dockerfile .
+            -   name: PaperlessUI.Angular image (nginx)
+                run: docker buildx build --file PaperlessUI.Angular/Dockerfile .
 
     frontend-angular:
         name: Build & Test (PaperlessUI.Angular)
@@ -178,11 +184,14 @@ jobs:
                 with:
                     bun-version: 1.4.5
             -   run: bun install --frozen-lockfile
+            -   name: Generated API types match the contract
+                run: bun run generate:types && git diff --exit-code -- src/app/core/api/generated
             -   run: bun run build
             -   run: bun run test:coverage
 
+    # React, Blazor and Vanilla are proven by the contract tests; this job only checks that React builds.
     frontend-react:
-        name: Build & Test (PaperlessUI.React)
+        name: Build (PaperlessUI.React)
         runs-on: ubuntu-latest
         defaults:
             run:
@@ -193,12 +202,13 @@ jobs:
                 with:
                     bun-version: 1.4.5
             -   run: bun install --frozen-lockfile
+            -   name: Generated API types match the contract
+                run: bun run generate:types && git diff --exit-code -- src/core/api/generated
             -   run: bun run lint
             -   run: bun run build
-            -   run: bun run test:coverage
 
     frontend-e2e:
-        name: E2E Contract (Angular, React, Blazor)
+        name: E2E Contract (Angular, React, Blazor, Vanilla)
         runs-on: ubuntu-latest
         steps:
             -   name: Checkout
@@ -226,12 +236,15 @@ jobs:
                     bun install --frozen-lockfile --cwd PaperlessUI.React
                     bun install --frozen-lockfile --cwd e2e
 
-            -   name: Build PaperlessUI.Blazor
-                run: dotnet build PaperlessUI.Blazor/PaperlessUI.Blazor.csproj
+            -   name: Build PaperlessUI.Blazor and PaperlessUI.Vanilla
+                run: |
+                    dotnet build PaperlessUI.Blazor/PaperlessUI.Blazor.csproj
+                    dotnet build PaperlessUI.Vanilla/PaperlessUI.Vanilla.csproj
 
             -   name: Run shared Playwright E2E contract suite
                 working-directory: e2e
                 run: |
+                    bun run generate:types && git diff --exit-code -- generated
                     bun run typecheck
                     bun run test
 

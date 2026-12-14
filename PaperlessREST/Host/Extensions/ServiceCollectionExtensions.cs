@@ -20,7 +20,6 @@ public static class ServiceCollectionExtensions
 
 		public void ConfigureMiddleware()
 		{
-			app.UseStaticFiles();
 			app.UseExceptionHandler();
 			app.UseStatusCodePages();
 			app.UseHttpLogging();
@@ -134,7 +133,13 @@ public static class ServiceCollectionExtensions
 				HttpLoggingFields.ResponseHeaders);
 
 			services.ConfigureHttpJsonOptions(static o =>
-				o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+			{
+				o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+				// The web defaults also read numbers written as strings, which OpenAPI then describes as
+				// "integer or string" (count: number | string in a generated client). The API takes no JSON
+				// body, so numbers are numbers.
+				o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+			});
 
 			services.AddExceptionHandler<GlobalExceptionHandler>();
 			services.AddProblemDetails();
@@ -347,7 +352,21 @@ public static class ServiceCollectionExtensions
 					doc.Info.Description = "API for uploading and processing PDF documents with OCR";
 					return Task.CompletedTask;
 				});
+				// ErrorOrX names each endpoint "<namespace>_<class>_<method>" so names stay unique across
+				// assemblies. The contract keeps the method name, which client generators turn into getDocuments().
+				o.AddOperationTransformer(static (operation, _, _) =>
+				{
+					if (operation.OperationId is { } operationId)
+					{
+						operation.OperationId = operationId[(operationId.LastIndexOf('_') + 1)..];
+					}
+
+					return Task.CompletedTask;
+				});
 			});
+			// ErrorOrX's endpoints are RequestDelegates, which ApiExplorer cannot see into: the generated
+			// AddErrorOrOpenApi() adds their parameters, request bodies and XML-doc summaries to the same document.
+			services.AddErrorOrOpenApi();
 
 			// ErrorOrX generates the endpoint registrations from the [Get]/[Post]/… attributes;
 			// camelCase + ignore-null JSON keeps the wire format identical to the previous API.

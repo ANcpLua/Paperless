@@ -1,4 +1,52 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>ANcpLua/renovate-config"]
+  "extends": [
+    "github>ANcpLua/renovate-config"
+  ],
+  "customManagers": [
+    {
+      "description": "Container images named in .env.example and .env.test (compose) and in the Testcontainers defaults, so compose and the integration tests run the same image. Renovate keeps them pinned by digest and moves each image in all three files in one pull request.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.env\\.(example|test)$/",
+        "/^Paperless\\.TestSupport/TestContainers\\.cs$/"
+      ],
+      "matchStrings": [
+        "_IMAGE=(?<depName>[^:@\\s]+(?::\\d+)?/?[^:@\\s]*):(?<currentValue>[^@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?",
+        "Image\\s*=\\s*\\n?\\s*\"(?<depName>[^:@\"]+):(?<currentValue>[^@\"]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The images compose builds from this repository (paperless-rest, paperless-services, paperless-ui) are not on a registry.",
+      "matchPackageNames": [
+        "paperless-rest",
+        "paperless-services",
+        "paperless-ui"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "PaperlessUI.React, PaperlessUI.Blazor and PaperlessUI.Vanilla only have to pass the contract tests: their updates come once a month in one pull request per UI and merge themselves when CI is green (majors still wait for review, per the shared preset).",
+      "matchFileNames": [
+        "PaperlessUI.React/**"
+      ],
+      "groupName": "PaperlessUI.React",
+      "schedule": [
+        "before 6am on the first day of the month"
+      ]
+    },
+    {
+      "description": "The Vanilla UI's reverse proxy (Version.props).",
+      "matchPackageNames": [
+        "Yarp.ReverseProxy"
+      ],
+      "groupName": "PaperlessUI.Vanilla",
+      "schedule": [
+        "before 6am on the first day of the month"
+      ]
+    }
+  ]
 }

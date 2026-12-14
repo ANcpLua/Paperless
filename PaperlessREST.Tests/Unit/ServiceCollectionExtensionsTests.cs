@@ -576,6 +576,39 @@ public sealed class ServiceCollectionExtensionsTests
 		doc.Info!.Description.Should().Be("API for uploading and processing PDF documents with OCR");
 	}
 
+	[Theory]
+	[InlineData("PaperlessREST_Features_DocumentManagement_Presentation_Endpoints_DocumentEndpoints_GetDocuments",
+		"GetDocuments")]
+	[InlineData("StreamOcrEvents", "StreamOcrEvents")]
+	[InlineData(null, null)]
+	public async Task AddDependencies_OpenApiOperationTransformer_KeepsTheMethodNameAsOperationId(
+		string? endpointName, string? expectedOperationId)
+	{
+		var builder = CreateWiredBuilder("Production");
+		var configure = GetOpenApiConfigure(builder.Services);
+
+		OpenApiOptions opts = new();
+		configure(opts);
+
+		var transformersField = typeof(OpenApiOptions).GetField("OperationTransformers",
+			BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance)!;
+		// AddOpenApi registers transformers of its own; Paperless's is the one wrapping a delegate.
+		var transformer = ((IList)transformersField.GetValue(opts)!).Cast<IOpenApiOperationTransformer>()
+			.Single(static t => t.GetType().Name.StartsWith("Delegate", StringComparison.Ordinal));
+
+		OpenApiOperation operation = new() { OperationId = endpointName };
+		OpenApiOperationTransformerContext context = new()
+		{
+			DocumentName = "v1",
+			Description = new ApiDescription(),
+			ApplicationServices = new ServiceCollection().BuildServiceProvider()
+		};
+
+		await transformer.TransformAsync(operation, context, TestContext.Current.CancellationToken);
+
+		operation.OperationId.Should().Be(expectedOperationId);
+	}
+
 	[Fact]
 	public void AddDependencies_ApiExplorerOptions_SetsGroupNameFormatAndSubstituteApiVersionInUrl()
 	{

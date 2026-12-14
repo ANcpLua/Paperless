@@ -1,5 +1,5 @@
-// App-facing document contract, layered over the generated PaperlessREST DTOs in
-// ../../../core/api/generated/api-types.ts (mirrors the C# records — the source of truth).
+// App-facing document contract, layered over the DTOs that `bun run generate:types` writes to
+// ../../../core/api/generated/api-types.ts from the API contract openapi/paperless.json (written by the backend build).
 // Mirrors PaperlessUI.Angular's document.models.ts 1:1 with compile-time conformance guards.
 
 import type {

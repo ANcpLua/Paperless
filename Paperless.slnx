@@ -7,5 +7,6 @@
   <Project Path="PaperlessUI.Angular/PaperlessUI.Angular.esproj" />
   <Project Path="PaperlessUI.Blazor/PaperlessUI.Blazor.csproj" />
   <Project Path="PaperlessUI.React/PaperlessUI.React.esproj" />
+  <Project Path="PaperlessUI.Vanilla/PaperlessUI.Vanilla.csproj" />
   <Project Path="Pipeline/Build.csproj" />
 </Solution>

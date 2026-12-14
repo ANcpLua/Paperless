@@ -1,11 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
-const MOCK_API_PORT = process.env.MOCK_API_PORT ?? '5057';
-const MOCK_API_URL = `http://127.0.0.1:${MOCK_API_PORT}`;
+const FAKE_API_PORT = process.env.FAKE_API_PORT ?? '5057';
+const FAKE_API_URL = `http://127.0.0.1:${FAKE_API_PORT}`;
 
 export default defineConfig({
-  testDir: '.',
-  testMatch: '*.spec.ts',
+  testDir: './tests',
   fullyParallel: false,
   workers: 1,
   retries: 0,
@@ -31,14 +30,18 @@ export default defineConfig({
       name: 'blazor',
       use: { baseURL: 'http://127.0.0.1:5200' },
     },
+    {
+      name: 'vanilla',
+      use: { baseURL: 'http://127.0.0.1:5023' },
+    },
   ],
   webServer: [
     {
-      command: 'bun run mock-api.ts',
-      url: `${MOCK_API_URL}/health`,
+      command: 'bun run fake-api.ts',
+      url: `${FAKE_API_URL}/health`,
       reuseExistingServer: false,
       timeout: 30_000,
-      env: { ...process.env, MOCK_API_PORT },
+      env: { ...process.env, FAKE_API_PORT },
     },
     {
       command: 'bunx --bun ng serve --host 127.0.0.1 --port 4200 --proxy-config proxy.conf.json',
@@ -53,7 +56,7 @@ export default defineConfig({
       url: 'http://127.0.0.1:5173',
       reuseExistingServer: false,
       timeout: 60_000,
-      env: { ...process.env, VITE_API_URL: MOCK_API_URL },
+      env: { ...process.env, VITE_API_URL: FAKE_API_URL },
     },
     {
       command:
@@ -65,7 +68,20 @@ export default defineConfig({
         ...process.env,
         ASPNETCORE_URLS: 'http://127.0.0.1:5200',
         ASPNETCORE_ENVIRONMENT: 'Development',
-        Paperless__ApiBaseUrl: MOCK_API_URL,
+        Paperless__ApiBaseUrl: FAKE_API_URL,
+      },
+    },
+    {
+      command:
+        'dotnet run --project ../PaperlessUI.Vanilla/PaperlessUI.Vanilla.csproj --no-launch-profile',
+      url: 'http://127.0.0.1:5023',
+      reuseExistingServer: false,
+      timeout: 120_000,
+      env: {
+        ...process.env,
+        ASPNETCORE_URLS: 'http://127.0.0.1:5023',
+        ASPNETCORE_ENVIRONMENT: 'Development',
+        ReverseProxy__Clusters__backend__Destinations__rest__Address: FAKE_API_URL,
       },
     },
   ],

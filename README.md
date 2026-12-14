@@ -3,7 +3,7 @@
 # Paperless
 
 **Document management with OCR, AI summarization, and full-text search.**
-.NET 11 backend · Angular reference UI + 1:1 React & Blazor copies · Fallout + xUnit v3 + Testcontainers + shared Playwright E2E.
+.NET 11 backend · one OpenAPI contract, four UIs (Angular, React, Blazor, plain JavaScript) · Fallout + xUnit v3 + Testcontainers + Playwright contract tests.
 
 <a href="https://github.com/ANcpLua/Paperless/actions/workflows/ci.yml">
   <img src="https://github.com/ANcpLua/Paperless/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI">
@@ -25,21 +25,53 @@ Paperless.slnx                          # MSBuild slnx (modern format)
 ├── PaperlessREST.Tests/                # xUnit v3 (unit + integration via Testcontainers)
 ├── PaperlessServices.Tests/            # xUnit v3 (unit + integration)
 ├── Paperless.TestSupport/              # Shared test lib (ContainerFixtureBase + builders + TestPdf + AsyncCleanup)
-├── PaperlessREST/wwwroot/              # Original vanilla Bootstrap SPA (served via UseStaticFiles); Blazor took over nginx /
-├── PaperlessUI.Blazor/                 # Blazor Web App (Interactive Server) — 1:1 mirror of Angular, deployed behind nginx /
-│   └── PaperlessUI.Blazor.csproj
-├── PaperlessUI.React/                  # React 19 + Vite 8 + TS + Bun — 1:1 mirror of Angular
-│   └── PaperlessUI.React.esproj
-├── PaperlessUI.Angular/                # Angular 21 + Bun — reference frontend (1:1 with Paperless-Angular)
-│   └── PaperlessUI.Angular.esproj
-├── e2e/                                # Shared Playwright E2E contract suite + Bun mock API (Angular, React, Blazor)
+├── openapi/paperless.json              # The API contract, written by the PaperlessREST build
+├── PaperlessUI.Angular/                # Angular 21 + Bun: the reference UI, deployed behind nginx at /
+├── PaperlessUI.React/                  # React 19 + Vite 8 + TypeScript + Bun
+├── PaperlessUI.Blazor/                 # Blazor Web App (Interactive Server)
+├── PaperlessUI.Vanilla/                # Plain HTML, CSS and JavaScript on the ASP.NET Core Empty template
+├── e2e/                                # Playwright contract tests for all four UIs + the fake API they run against
 ├── Pipeline/                           # Fallout build (`dotnet fallout <Target>`)
-├── docker/                             # nginx config (single file: docker/nginx.conf)
+├── docker/                             # nginx config (docker/nginx.conf), baked into the Angular image
 ├── PaperlessREST/sample-data/          # XML batch fixtures (input/archive/error), mounted by compose
 └── compose.yaml                        # Local stack (postgres, minio, rabbitmq, elastic)
 ```
 
-**PaperlessUI.Angular** is the reference frontend (1:1 with `ANcpLua/Paperless-Angular`). **PaperlessUI.Blazor** (Interactive Server, served by nginx at `/` in `compose.yaml`) and **PaperlessUI.React** (Vite 8 + React 19 + TypeScript) are 1:1 copies of it against the same `/api/*` surface. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`.
+## One contract, four UIs
+
+`dotnet build` of PaperlessREST writes the API contract to [`openapi/paperless.json`](openapi/paperless.json)
+(OpenAPI 3.2, the .NET 11 default; .NET 10 writes 3.1). The four UIs show the same page and call the same
+`/api/v1/*` endpoints and event streams, each in its own way:
+
+| UI | How it talks to the API |
+|---|---|
+| **PaperlessUI.Angular** (reference, deployed) | `HttpClient` services typed with the DTOs [openapi-typescript](https://openapi-ts.dev) generates from the contract (`bun run generate:types`) |
+| **PaperlessUI.React** | `fetch`, typed with the same generated DTOs (`bun run generate:types`) |
+| **PaperlessUI.Blazor** | a typed `HttpClient` (`Services/PaperlessApiClient.cs`) on the server |
+| **PaperlessUI.Vanilla** | plain `fetch` in `wwwroot/js/api-client.js`, one function per operation of the contract |
+
+[`e2e/`](e2e) holds the acceptance tests every UI passes: Playwright drives each UI against
+`e2e/fake-api.ts`, a fake of the backend whose responses are typed with the generated DTOs, so a contract
+change the fake no longer matches fails `bun run typecheck` before a test runs. Each test file covers one
+feature and names the operation it exercises (`Upload: UploadDocument (POST /api/v1/documents)`).
+
+Sources, as checked on 2026-12-14:
+
+- Build-time OpenAPI documents, 3.2 by default in .NET 11 and 3.1 in .NET 10:
+  [Generate OpenAPI documents](https://learn.microsoft.com/aspnet/core/fundamentals/openapi/aspnetcore-openapi?view=aspnetcore-11.0)
+  (Microsoft Learn; package `Microsoft.Extensions.ApiDescription.Server` 11.0.1)
+- Event streams in the contract (`SseItem<T>` becomes an OpenAPI 3.2 `itemSchema`):
+  [Describe Server-Sent Events responses](https://learn.microsoft.com/aspnet/core/fundamentals/openapi/include-metadata?view=aspnetcore-11.0)
+  (Microsoft Learn)
+- TypeScript types from the contract: [openapi-typescript](https://openapi-ts.dev) 7.13.0 (npm, released
+  2026-06-15). It reads OpenAPI 3.2 documents but not yet `itemSchema`; that support is
+  [pull request 2683](https://github.com/openapi-ts/openapi-typescript/pull/2683), open since 2026-06-01.
+- Serving `index.html` for `/` next to `MapStaticAssets`:
+  [Serve default documents](https://learn.microsoft.com/aspnet/core/fundamentals/static-files?view=aspnetcore-11.0#serve-default-documents)
+  (Microsoft Learn)
+- The vanilla UI's reverse proxy: [Yarp.ReverseProxy](https://www.nuget.org/packages/Yarp.ReverseProxy/2.3.0) 2.3.0 (NuGet)
+- Support windows: .NET 10 (LTS) and .NET 11 (STS) are both supported until 2028-11-14
+  ([Releases and support for .NET](https://learn.microsoft.com/dotnet/core/releases-and-support), Microsoft Learn)
 
 Contributor & agent conventions live in [`CLAUDE.md`](CLAUDE.md).
 
@@ -47,7 +79,7 @@ Contributor & agent conventions live in [`CLAUDE.md`](CLAUDE.md).
 
 ```bash
 cp .env.example .env                    # local defaults; add your Gemini key for AI summaries
-docker compose up -d                    # infrastructure, REST API, OCR/GenAI worker, Blazor UI at http://localhost
+docker compose up -d                    # infrastructure, REST API, OCR/GenAI worker, Angular UI at http://localhost
 dotnet tool restore                     # restores the local tools: Fallout, RefTrace, jb (.config/dotnet-tools.json)
 dotnet fallout Compile                  # Fallout: builds the slnx end-to-end
 dotnet fallout Warnings                 # warnings gate: build + Rider's inspections (ref warnings --gate)
@@ -62,16 +94,19 @@ Builds run through the local `fallout` tool manifest (`.config/dotnet-tools.json
 ### Run individual UIs
 
 ```bash
-# Angular (reference frontend)
+# Angular (reference UI)
 cd PaperlessUI.Angular && bun install --frozen-lockfile && bun run start
 
-# React (1:1 mirror of Angular)
+# React
 cd PaperlessUI.React   && bun install --frozen-lockfile && bun run dev
 
-# Blazor (1:1 mirror of Angular, deployed behind nginx /; also compiled by dotnet fallout Compile)
+# Blazor
 dotnet run --project PaperlessUI.Blazor
 
-# Shared Playwright E2E contract suite across Angular, React, and Blazor (no Docker required)
+# Plain HTML, CSS and JavaScript
+dotnet run --project PaperlessUI.Vanilla
+
+# Contract tests for all four UIs against the fake API (no Docker required)
 cd e2e && bun install --frozen-lockfile && bun run test
 ```
 
@@ -81,12 +116,12 @@ cd e2e && bun install --frozen-lockfile && bun run test
 %%{init: {'theme':'dark'}}%%
 flowchart LR
     subgraph Clients
-      Blazor[PaperlessUI.Blazor<br/>1:1 copy — nginx /]
-      React[PaperlessUI.React<br/>1:1 copy]
-      Angular[PaperlessUI.Angular<br/>reference UI]
-      wwwroot[PaperlessREST/wwwroot<br/>original SPA — UseStaticFiles]
+      Angular[PaperlessUI.Angular<br/>reference UI — nginx /]
+      React[PaperlessUI.React]
+      Blazor[PaperlessUI.Blazor]
+      Vanilla[PaperlessUI.Vanilla<br/>plain JavaScript]
     end
-    Blazor & React & Angular & wwwroot -->|HTTPS / SSE| REST[PaperlessREST<br/>ASP.NET Core]
+    Angular & React & Blazor & Vanilla -->|HTTP / SSE<br/>openapi/paperless.json| REST[PaperlessREST<br/>ASP.NET Core]
     REST -->|EF Core| PG[(PostgreSQL)]
     REST -->|S3| MIN[(MinIO)]
     REST -->|HTTP| ES[(Elasticsearch)]
@@ -100,8 +135,8 @@ flowchart LR
 
 ## CI + Coverage
 
-`Build & Test` (gate): backend unit + integration + 95/75 coverage gate + Codecov upload (also compiles `PaperlessUI.Blazor`, which is in the slnx).
-Two parallel Bun jobs build and run 100%-coverage unit tests for `PaperlessUI.Angular` and `PaperlessUI.React` (plus ESLint on React), and `E2E Contract` runs the shared Playwright suite (`e2e/`) across all three UIs against a local mock API.
+`Build & Test` (gate): backend unit + integration + 95/75 coverage gate + Codecov upload, and a check that the committed `openapi/paperless.json` matches what the build writes (it also compiles `PaperlessUI.Blazor` and `PaperlessUI.Vanilla`, which are in the slnx).
+`PaperlessUI.Angular` is built and unit-tested with 100% coverage; `PaperlessUI.React` is linted and built; every job that generates API types checks that they match the contract; and `E2E Contract` runs the Playwright contract tests (`e2e/`) for all four UIs against the fake API.
 
 Coverage uploads to https://codecov.io/gh/ANcpLua/Paperless via tokenless OIDC.
 `codecov.yml` ignores host entry points, EF migrations, and the build pipeline so the score reflects production surface only.
@@ -113,7 +148,7 @@ The course rubric in [`docs/99_Reference/Rating-Matrix/`](docs/99_Reference/Rati
 | Category | Where it lives |
 |---|---|
 | **Use Cases / REST API** | `PaperlessREST/Features/DocumentManagement/Presentation/Endpoints/DocumentEndpoints.cs` |
-| **Web Frontend** | `PaperlessUI.Angular/` (reference frontend, 1:1 with `ANcpLua/Paperless-Angular`) + 1:1 copies in `PaperlessUI.React/` and `PaperlessUI.Blazor/` (Interactive Server, deployed behind nginx at `/`), verified by the shared `e2e/` Playwright contract suite. The original `PaperlessREST/wwwroot/` SPA still ships via `UseStaticFiles`. |
+| **Web Frontend** | `PaperlessUI.Angular/` (reference, deployed behind nginx at `/`), with `PaperlessUI.React/`, `PaperlessUI.Blazor/` and `PaperlessUI.Vanilla/` against the same contract (`openapi/paperless.json`), all verified by the `e2e/` Playwright contract tests |
 | **Queues** | `SWEN3.Paperless.RabbitMq` package consumed by REST + Services |
 | **Logging** | `Microsoft.Extensions.Logging` everywhere; `FakeLogger` in tests |
 | **Validation** | Mapster + DataAnnotations + FluentValidation at the boundary |
@@ -133,7 +168,7 @@ The course rubric in [`docs/99_Reference/Rating-Matrix/`](docs/99_Reference/Rati
 
 | Backend | Frontends | Infra |
 |---|---|---|
-| .NET 11 (C# 15), ASP.NET Core 11, EF Core 11, Mapster, ErrorOrX 7.1, Hangfire 1.8.25, Scalar 3.4.4, Polly | Angular 21 + Bun 1.4.5 (reference), React 19 + Vite 8 + TypeScript 6 + Bun (1:1 copy), Blazor Web App / Interactive Server (1:1 copy, deployed behind nginx), shared Playwright E2E (`e2e/`) | PostgreSQL 17, RabbitMQ 4.3, MinIO (date-pinned), Elasticsearch 9.1, nginx |
+| .NET 11 (C# 15), ASP.NET Core 11 with build-time OpenAPI 3.2, EF Core 11, Mapster, ErrorOrX 7, Hangfire 1.8, Scalar, Polly | Angular 21 + Bun 1.4.5 (reference, deployed), React 19 + Vite 8 + TypeScript, Blazor Web App (Interactive Server), plain JavaScript on ASP.NET Core + YARP, openapi-typescript, Playwright contract tests (`e2e/`) | PostgreSQL 17, RabbitMQ 4.3, MinIO (date-pinned), Elasticsearch 9.1, nginx |
 | xUnit v3 4.0.4, MTP v2, Testcontainers, AwesomeAssertions, Moq | – | OrbStack / Docker Compose |
 
 (Exact pin values live in `Version.props` and `Directory.Packages.props` — the table is commentary.)

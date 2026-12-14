@@ -18,6 +18,7 @@
 
     <!-- ASP.NET Core 11 + OpenAPI + API versioning + health checks -->
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="$(DotNetRuntimeVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(DotNetRuntimeVersion)" />
     <PackageVersion Include="Microsoft.OpenApi" Version="$(MicrosoftOpenApiVersion)" />
     <PackageVersion Include="Asp.Versioning.Http" Version="$(AspVersioningHttpVersion)" />
@@ -55,6 +56,7 @@
     <PackageVersion Include="Minio" Version="$(MinioVersion)" />
     <PackageVersion Include="Scalar.AspNetCore" Version="$(ScalarAspNetCoreVersion)" />
     <PackageVersion Include="SWEN3.Paperless.RabbitMq" Version="$(SwenPaperlessRabbitMqVersion)" />
+    <PackageVersion Include="Yarp.ReverseProxy" Version="$(YarpReverseProxyVersion)" />
   </ItemGroup>
 
   <ItemGroup Label="Test stack">

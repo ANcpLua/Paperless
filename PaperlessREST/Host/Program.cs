@@ -1,3 +1,4 @@
+using DotNetEnv.Configuration;
 using PaperlessREST.Host.Extensions;
 using System.Reflection;
 
@@ -19,18 +20,42 @@ public class Program
 	{
 		var builder = WebApplication.CreateBuilder(args);
 
-		if (!builder.Environment.IsEnvironment("Test"))
+		// The build runs this entry point to write openapi/paperless.json (GetDocument.Insider). That run needs
+		// the endpoints only: it reads the local defaults from .env.example and skips the database, bucket and jobs.
+		var writesOpenApiDocument = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
+
+		if (writesOpenApiDocument)
 		{
-			Env.Load(".env", new LoadOptions(false));
+			builder.Configuration.AddDotNetEnv("../.env.example", LoadOptions.NoEnvVars());
 		}
 
 		builder.AddDependencies();
+
+		if (writesOpenApiDocument)
+		{
+			// The RabbitMQ listeners, the topology setup and the Hangfire server connect when the host starts.
+			var connectingServices = builder.Services
+				.Where(static service => service.ServiceType == typeof(IHostedService) &&
+				                         service.ImplementationType?.Namespace?.StartsWith(
+					                         "Microsoft.AspNetCore", StringComparison.Ordinal) != true)
+				.ToList();
+
+			foreach (var service in connectingServices)
+			{
+				builder.Services.Remove(service);
+			}
+		}
 		TypeAdapterConfig.GlobalSettings.Scan(Assembly.GetExecutingAssembly());
 
 		var app = builder.Build();
 
 		app.ConfigureMiddleware();
-		await app.InitializeApplicationAsync();
+
+		if (!writesOpenApiDocument)
+		{
+			await app.InitializeApplicationAsync();
+		}
+
 		app.MapEndpoints();
 
 		await app.RunAsync();
