@@ -1,67 +1,105 @@
-using System.Net.Http.Headers;
-using System.Text.Json;
+using System.Net;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.Kiota.Abstractions;
+using Microsoft.Kiota.Abstractions.Authentication;
+using Microsoft.Kiota.Http.HttpClientLibrary;
+using PaperlessUI.Blazor.Api;
 using PaperlessUI.Blazor.Models;
 using Polly.Timeout;
+using ApiModels = PaperlessUI.Blazor.Api.Models;
 
 namespace PaperlessUI.Blazor.Services;
 
 /// <summary>Result of a document upload call, distinguishing HTTP ProblemDetails from network faults.</summary>
-public sealed record UploadOutcome(CreateDocumentResponse? Document, string? ProblemDetail, bool IsNetworkError);
+public sealed record UploadOutcome(DocumentSummary? Document, string? ProblemDetail, bool IsNetworkError);
 
 /// <summary>Result of a document delete call, distinguishing HTTP status failures from network faults.</summary>
 public sealed record DeleteOutcome(bool Succeeded, bool IsNetworkError);
 
-/// <summary>REST calls to PaperlessREST's document API. One instance per request (transient typed client).</summary>
-public sealed class PaperlessApiClient(HttpClient http)
+/// <summary>
+///     The page's calls to PaperlessREST, made with <see cref="PaperlessRestClient" />, the client Kiota generates from
+///     openapi/paperless.json into <c>Api/</c> (<c>dotnet kiota update -o Api</c>). It maps the generated DTOs to
+///     <see cref="DocumentSummary" /> and turns an HTTP error into the exceptions and outcomes the page handles.
+/// </summary>
+public sealed class PaperlessApiClient : IDisposable
 {
     public const int PageSize = 50;
     public const long MaxUploadBytes = 50L * 1024 * 1024; // matches nginx client_max_body_size 50m
 
-    private static readonly JsonSerializerOptions s_json = new(JsonSerializerDefaults.Web);
+    private readonly HttpClientRequestAdapter _adapter;
+    private readonly PaperlessRestClient _api;
 
-    public async Task<IReadOnlyList<DocumentDto>> GetDocumentsAsync(CancellationToken ct = default)
+    public PaperlessApiClient(HttpClient http)
     {
-        var page = await http.GetFromJsonAsync<PaginatedDocumentsResponse>(
-            $"/api/v1/documents?PageSize={PageSize}", s_json, ct);
-        return page?.Items ?? [];
+        // The generated client sends its requests through this typed HttpClient, so the base address and the
+        // resilience handler that Program.cs gives it apply to every call.
+        _adapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: http)
+        {
+            BaseUrl = http.BaseAddress?.ToString().TrimEnd('/')
+        };
+        _api = new PaperlessRestClient(_adapter);
     }
 
-    public async Task<IReadOnlyList<DocumentDto>> SearchAsync(
+    // The adapter disposes only an HttpClient it created itself; the factory owns this one.
+    public void Dispose() => _adapter.Dispose();
+
+    /// <summary>GetDocuments: GET /api/v1/documents.</summary>
+    public async Task<IReadOnlyList<DocumentSummary>> GetDocumentsAsync(CancellationToken ct = default)
+    {
+        var page = await Call(() => _api.Api.V1.Documents.GetAsync(
+            static request => request.QueryParameters.PageSize = PageSize, ct));
+        return page?.Items?.ConvertAll(ToSummary) ?? [];
+    }
+
+    /// <summary>SearchDocuments: GET /api/v1/documents/search.</summary>
+    public async Task<IReadOnlyList<DocumentSummary>> SearchAsync(
         string query, int limit = PageSize, CancellationToken ct = default)
     {
-        var url = $"/api/v1/documents/search?Query={Uri.EscapeDataString(query)}&Limit={limit}";
-        var hits = await http.GetFromJsonAsync<List<DocumentSearchResultDto>>(url, s_json, ct);
-        return hits?.ConvertAll(static h => new DocumentDto
+        var hits = await Call(() => _api.Api.V1.Documents.Search.GetAsync(request =>
         {
-            Id = h.Id,
-            FileName = h.FileName,
-            Status = h.Status,
-            CreatedAt = h.CreatedAt,
-            Content = h.Content,
-            Summary = h.Summary
+            request.QueryParameters.Query = query;
+            request.QueryParameters.Limit = limit;
+        }, ct));
+        return hits?.ConvertAll(static hit => new DocumentSummary
+        {
+            Id = hit.Id ?? Guid.Empty,
+            FileName = hit.FileName ?? string.Empty,
+            Status = hit.Status ?? string.Empty,
+            CreatedAt = hit.CreatedAt,
+            Content = hit.Content,
+            Summary = hit.Summary
         }) ?? [];
     }
 
+    /// <summary>UploadDocument: POST /api/v1/documents, the PDF as multipart/form-data.</summary>
     public async Task<UploadOutcome> UploadAsync(IBrowserFile file, CancellationToken ct = default)
     {
         try
         {
-            using var content = new MultipartFormDataContent();
-            await using var stream = file.OpenReadStream(MaxUploadBytes, ct);
-            using var fileContent = new StreamContent(stream);
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
-            content.Add(fileContent, "File", file.Name);
+            // The browser's file stream reads only asynchronously and Kiota writes multipart parts synchronously,
+            // so the file is copied into memory first (at most MaxUploadBytes).
+            await using var browserStream = file.OpenReadStream(MaxUploadBytes, ct);
+            using var buffer = new MemoryStream();
+            await browserStream.CopyToAsync(buffer, ct);
+            buffer.Position = 0;
 
-            using var resp = await http.PostAsync("/api/v1/documents", content, ct);
-            if (resp.IsSuccessStatusCode)
-            {
-                var created = await resp.Content.ReadFromJsonAsync<CreateDocumentResponse>(s_json, ct);
-                return new UploadOutcome(created, ProblemDetail: null, IsNetworkError: false);
-            }
+            var body = new MultipartBody();
+            body.AddOrReplacePart("file", "application/pdf", buffer, file.Name);
 
-            var detail = await TryReadProblemDetailAsync(resp, ct) ?? "upload failed";
-            return new UploadOutcome(Document: null, detail, IsNetworkError: false);
+            var created = await _api.Api.V1.Documents.PostAsync(body, cancellationToken: ct);
+            return new UploadOutcome(created is null ? null : ToSummary(created), ProblemDetail: null, IsNetworkError: false);
+        }
+        catch (ApiModels.HttpValidationProblemDetails problem)
+        {
+            return new UploadOutcome(Document: null, problem.Detail ?? "upload failed", IsNetworkError: false);
+        }
+        catch (ApiModels.ProblemDetails problem)
+        {
+            return new UploadOutcome(Document: null, problem.Detail ?? "upload failed", IsNetworkError: false);
+        }
+        catch (ApiException)
+        {
+            return new UploadOutcome(Document: null, "upload failed", IsNetworkError: false);
         }
         catch (HttpRequestException)
         {
@@ -73,12 +111,17 @@ public sealed class PaperlessApiClient(HttpClient http)
         }
     }
 
+    /// <summary>DeleteDocument: DELETE /api/v1/documents/{id}.</summary>
     public async Task<DeleteOutcome> DeleteAsync(Guid id, CancellationToken ct = default)
     {
         try
         {
-            using var resp = await http.DeleteAsync($"/api/v1/documents/{id}", ct);
-            return new DeleteOutcome(resp.IsSuccessStatusCode, IsNetworkError: false);
+            await _api.Api.V1.Documents[id].DeleteAsync(cancellationToken: ct);
+            return new DeleteOutcome(Succeeded: true, IsNetworkError: false);
+        }
+        catch (ApiException)
+        {
+            return new DeleteOutcome(Succeeded: false, IsNetworkError: false);
         }
         catch (HttpRequestException)
         {
@@ -90,27 +133,37 @@ public sealed class PaperlessApiClient(HttpClient http)
         }
     }
 
-    private static async Task<string?> TryReadProblemDetailAsync(HttpResponseMessage resp, CancellationToken ct)
+    // An HTTP error status arrives from Kiota as ApiException (or the generated ProblemDetails); the page treats it
+    // like a failed request, as it did with HttpClient's GetFromJsonAsync.
+    private static async Task<T?> Call<T>(Func<Task<T?>> request)
     {
-        var body = await resp.Content.ReadAsStringAsync(ct);
-        if (string.IsNullOrWhiteSpace(body)) return null;
-
         try
         {
-            using var doc = JsonDocument.Parse(body);
-            if (doc.RootElement.ValueKind == JsonValueKind.Object &&
-                doc.RootElement.TryGetProperty("detail", out var detailProp) &&
-                detailProp.ValueKind == JsonValueKind.String)
-            {
-                var detail = detailProp.GetString();
-                return string.IsNullOrEmpty(detail) ? null : detail;
-            }
+            return await request();
         }
-        catch (JsonException)
+        catch (ApiException error)
         {
-            // Non-JSON error payload — fall back to generic message.
+            throw new HttpRequestException(error.Message, error, (HttpStatusCode)error.ResponseStatusCode);
         }
-
-        return null;
     }
+
+    private static DocumentSummary ToSummary(ApiModels.DocumentDto dto) => new()
+    {
+        Id = dto.Id ?? Guid.Empty,
+        FileName = dto.FileName ?? string.Empty,
+        Status = dto.Status ?? string.Empty,
+        CreatedAt = dto.CreatedAt,
+        ProcessedAt = dto.ProcessedAt,
+        Content = dto.Content,
+        Summary = dto.Summary,
+        SummaryGeneratedAt = dto.SummaryGeneratedAt
+    };
+
+    private static DocumentSummary ToSummary(ApiModels.CreateDocumentResponse created) => new()
+    {
+        Id = created.Id ?? Guid.Empty,
+        FileName = created.FileName ?? string.Empty,
+        Status = created.Status ?? string.Empty,
+        CreatedAt = created.CreatedAt
+    };
 }

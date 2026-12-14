@@ -80,6 +80,11 @@ jobs:
             -   name: API contract is current
                 run: git diff --exit-code -- openapi/paperless.json
 
+            # Blazor's client is generated from the contract with Kiota (a local tool in .config/dotnet-tools.json).
+            -   name: Blazor's Kiota client matches the contract
+                working-directory: PaperlessUI.Blazor
+                run: dotnet kiota update -o Api && git diff --exit-code -- Api
+
             -   name: Integration tests
                 run: dotnet fallout IntegrationTests
 

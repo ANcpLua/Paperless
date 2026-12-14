@@ -29,11 +29,11 @@
 
     <!-- Microsoft.Extensions 11 -->
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(DotNetRuntimeVersion)" />
-    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="$(MicrosoftExtensionsVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="$(DotNetRuntimeVersion)" />
-    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="$(DotNetRuntimeVersion)" />
-    <PackageVersion Include="Microsoft.Extensions.Telemetry.Abstractions" Version="$(DotNetRuntimeVersion)" />
-    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="$(DotNetRuntimeVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Telemetry.Abstractions" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="$(MicrosoftExtensionsVersion)" />
 
     <!-- Runtime cryptography pins (GHSA overrides for NuGet/MSBuild transitive graph). -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(DotNetRuntimeVersion)" />
@@ -57,6 +57,7 @@
     <PackageVersion Include="Scalar.AspNetCore" Version="$(ScalarAspNetCoreVersion)" />
     <PackageVersion Include="SWEN3.Paperless.RabbitMq" Version="$(SwenPaperlessRabbitMqVersion)" />
     <PackageVersion Include="Yarp.ReverseProxy" Version="$(YarpReverseProxyVersion)" />
+    <PackageVersion Include="Microsoft.Kiota.Bundle" Version="$(MicrosoftKiotaBundleVersion)" />
   </ItemGroup>
 
   <ItemGroup Label="Test stack">
@@ -72,7 +73,7 @@
     <PackageVersion Include="Testably.Abstractions" Version="$(TestablyAbstractionsVersion)" />
     <PackageVersion Include="Testably.Abstractions.Testing" Version="$(TestablyAbstractionsTestingVersion)" />
     <PackageVersion Include="Testcontainers.Elasticsearch" Version="$(TestcontainersVersion)" />
-    <PackageVersion Include="Testcontainers.Minio" Version="$(TestcontainersVersion)" />
+    <PackageVersion Include="Testcontainers.Minio" Version="$(TestcontainersMinioVersion)" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="$(TestcontainersVersion)" />
     <PackageVersion Include="Testcontainers.RabbitMq" Version="$(TestcontainersVersion)" />
   </ItemGroup>

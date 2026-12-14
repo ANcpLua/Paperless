@@ -56,7 +56,7 @@
 </div>
 
 @code {
-    [Parameter, EditorRequired] public required DocumentDto Doc { get; set; }
+    [Parameter, EditorRequired] public required DocumentSummary Doc { get; set; }
     [Parameter] public EventCallback<Guid> OnDelete { get; set; }
 
     private string StatusColor => Doc.Status switch

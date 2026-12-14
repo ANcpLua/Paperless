@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <!-- The client in Api/ is generated from openapi/paperless.json: dotnet kiota update -o Api -->
+    <PackageReference Include="Microsoft.Kiota.Bundle" />
   </ItemGroup>
 
 </Project>

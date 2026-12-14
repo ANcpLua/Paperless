@@ -220,3 +220,6 @@ codecov.json
 
 # Local triage bin — files staged for deletion pending review; not part of the repo
 /alexander has to decide/
+
+# Kiota writes a log next to the client it generates (PaperlessUI.Blazor/Api)
+.kiota.log

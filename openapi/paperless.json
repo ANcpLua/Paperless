@@ -13,6 +13,24 @@
         ],
         "summary": "Lists documents with GUIDv7 cursor pagination (metadata only, straight from Postgres).",
         "operationId": "GetDocuments",
+        "parameters": [
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -65,7 +83,18 @@
         "requestBody": {
           "content": {
             "multipart/form-data": {
-              "schema": { }
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
             }
           },
           "required": true

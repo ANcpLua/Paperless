@@ -117,7 +117,7 @@
     private static readonly TimeSpan s_toastDuration = TimeSpan.FromSeconds(2);
 
     private readonly CancellationTokenSource _disposeCts = new();
-    private readonly List<DocumentDto> _documents = [];
+    private readonly List<DocumentSummary> _documents = [];
     private readonly List<ToastNotification> _toasts = [];
     private long _nextToastId;
     private string _searchText = "";
@@ -126,7 +126,7 @@
     private bool _loading = true;
     private bool _themeHydrated;
 
-    private IReadOnlyList<DocumentDto> VisibleDocuments =>
+    private IReadOnlyList<DocumentSummary> VisibleDocuments =>
         string.IsNullOrEmpty(_activeSearch)
             ? _documents
             : _documents
@@ -263,13 +263,7 @@
             if (outcome.Document is { } created)
             {
                 _documents.RemoveAll(d => d.Id == created.Id);
-                _documents.Add(new DocumentDto
-                {
-                    Id = created.Id,
-                    FileName = created.FileName,
-                    Status = created.Status,
-                    CreatedAt = created.CreatedAt
-                });
+                _documents.Add(created);
             }
 
             Notify($"Uploaded {file.Name}", "success");

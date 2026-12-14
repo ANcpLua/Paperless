@@ -47,7 +47,7 @@ Paperless.slnx                          # MSBuild slnx (modern format)
 |---|---|
 | **PaperlessUI.Angular** (reference, deployed) | `HttpClient` services typed with the DTOs [openapi-typescript](https://openapi-ts.dev) generates from the contract (`bun run generate:types`) |
 | **PaperlessUI.React** | `fetch`, typed with the same generated DTOs (`bun run generate:types`) |
-| **PaperlessUI.Blazor** | a typed `HttpClient` (`Services/PaperlessApiClient.cs`) on the server |
+| **PaperlessUI.Blazor** | the client [Kiota](https://learn.microsoft.com/openapi/kiota/) generates from the contract into `Api/` (`dotnet kiota update -o Api`), wrapped by `Services/PaperlessApiClient.cs` on the server |
 | **PaperlessUI.Vanilla** | plain `fetch` in `wwwroot/js/api-client.js`, one function per operation of the contract |
 
 [`e2e/`](e2e) holds the acceptance tests every UI passes: Playwright drives each UI against
@@ -66,6 +66,10 @@ Sources, as checked on 2026-12-14:
 - TypeScript types from the contract: [openapi-typescript](https://openapi-ts.dev) 7.13.0 (npm, released
   2026-06-15). It reads OpenAPI 3.2 documents but not yet `itemSchema`; that support is
   [pull request 2683](https://github.com/openapi-ts/openapi-typescript/pull/2683), open since 2026-06-01.
+- C# client from the contract: [Kiota](https://learn.microsoft.com/openapi/kiota/quickstarts/dotnet) 1.39.0 (local tool;
+  quick start page updated 2026-03-11) with `Microsoft.Kiota.Bundle` 2.2.0. It reads OpenAPI 3.2; client generation
+  for event streams is [issue 7435](https://github.com/microsoft/kiota/issues/7435), open since 2026-03-02, so Blazor reads
+  the two streams itself (`Services/DocumentEventStream.cs`).
 - Serving `index.html` for `/` next to `MapStaticAssets`:
   [Serve default documents](https://learn.microsoft.com/aspnet/core/fundamentals/static-files?view=aspnetcore-11.0#serve-default-documents)
   (Microsoft Learn)

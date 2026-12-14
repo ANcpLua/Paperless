@@ -8,6 +8,9 @@
     <!-- Unified .NET 11 runtime, EF Core, ASP.NET Core, and Microsoft.Extensions servicing line. -->
     <!-- renovate: datasource=nuget depName=Microsoft.EntityFrameworkCore -->
     <DotNetRuntimeVersion>11.0.1</DotNetRuntimeVersion>
+    <!-- The dotnet/extensions packages release apart from the runtime: 11.1.0 on 2026-12-14, runtime 11.0.1. -->
+    <!-- renovate: datasource=nuget depName=Microsoft.Extensions.Http.Resilience -->
+    <MicrosoftExtensionsVersion>11.1.0</MicrosoftExtensionsVersion>
     <!-- renovate: datasource=nuget depName=Npgsql -->
     <NpgsqlVersion>11.0.0</NpgsqlVersion>
     <!-- renovate: datasource=nuget depName=Microsoft.OpenApi -->
@@ -30,7 +33,7 @@
     <!-- renovate: datasource=nuget depName=Elastic.Clients.Elasticsearch -->
     <ElasticClientsElasticsearchVersion>9.6.1</ElasticClientsElasticsearchVersion>
     <!-- renovate: datasource=nuget depName=ErrorOrX -->
-    <ErrorOrXVersion>7.2.0</ErrorOrXVersion>
+    <ErrorOrXVersion>7.3.0</ErrorOrXVersion>
     <!-- Hangfire + Hangfire.AspNetCore must move together (NU1107). -->
     <!-- renovate: datasource=nuget depName=Hangfire -->
     <HangfireVersion>1.8.25</HangfireVersion>
@@ -48,6 +51,8 @@
     <MinioVersion>7.0.0</MinioVersion>
     <!-- renovate: datasource=nuget depName=Scalar.AspNetCore -->
     <ScalarAspNetCoreVersion>3.5.0</ScalarAspNetCoreVersion>
+    <!-- renovate: datasource=nuget depName=Microsoft.Kiota.Bundle -->
+    <MicrosoftKiotaBundleVersion>2.2.0</MicrosoftKiotaBundleVersion>
     <!-- renovate: datasource=nuget depName=Yarp.ReverseProxy -->
     <YarpReverseProxyVersion>2.3.0</YarpReverseProxyVersion>
     <!-- renovate: datasource=nuget depName=SWEN3.Paperless.RabbitMq -->
@@ -77,8 +82,11 @@
     <!-- All Testcontainers.* packages must move together: Testcontainers 4.17.0 changed
          ContainerConfiguration..ctor, throwing MissingMethodException from Testcontainers.Minio 4.15.0
          (the latest Minio release on nuget.org). Verified 2026-12-08. -->
+    <!-- renovate: datasource=nuget depName=Testcontainers.PostgreSql -->
+    <TestcontainersVersion>4.17.0</TestcontainersVersion>
+    <!-- Testcontainers.Minio releases apart from the other modules: 4.15.0 was its newest on 2026-12-14, when they were at 4.17.0. -->
     <!-- renovate: datasource=nuget depName=Testcontainers.Minio -->
-    <TestcontainersVersion>4.15.0</TestcontainersVersion>
+    <TestcontainersMinioVersion>4.15.0</TestcontainersMinioVersion>
   </PropertyGroup>
 
   <PropertyGroup Label="Build tooling">

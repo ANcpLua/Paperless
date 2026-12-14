@@ -276,7 +276,10 @@ export type $defs = Record<string, never>;
 export interface operations {
     GetDocuments: {
         parameters: {
-            query?: never;
+            query?: {
+                PageSize?: number;
+                Cursor?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -330,7 +333,10 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": unknown;
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
             };
         };
         responses: {
