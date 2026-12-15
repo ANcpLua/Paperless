@@ -123,7 +123,7 @@
     <!-- renovate: datasource=nuget depName=Polly.Core -->
     <PollyVersion>8.9.1</PollyVersion>
     <!-- renovate: datasource=nuget depName=RabbitMQ.Client -->
-    <RabbitMqClientVersion>7.3.0</RabbitMqClientVersion>
+    <RabbitMqClientVersion>7.3.1</RabbitMqClientVersion>
     <!-- renovate: datasource=nuget depName=SSH.NET -->
     <SshNetVersion>2026.0.1</SshNetVersion>
     <!-- renovate: datasource=nuget depName=Superpower -->
