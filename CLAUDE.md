@@ -106,7 +106,7 @@ What the compiler, the .NET analyzers and Rider report as a warning comes from t
 
 ## Coverage tooling — dotcov
 
-Coverage uses `DotCov.Fallout` (`Version.props`, 4.8.0 on 2026-12-14; NuGet, owner `ANcpLua/dotcov`) as a Fallout component package — `Pipeline/Build.csproj` references it, `Pipeline/Build.cs` mixes `ICoverageReport` into the build class. Run the gate via `dotnet fallout ReportCoverage`:
+Coverage uses `DotCov.Fallout` (version: `DotCovFalloutVersion` in `Version.props`; NuGet, owner `ANcpLua/dotcov`) as a Fallout component package — `Pipeline/Build.csproj` references it, `Pipeline/Build.cs` mixes `ICoverageReport` into the build class. Run the gate via `dotnet fallout ReportCoverage`:
 
 - `--coverage-exclude-generated-param true`, `--coverage-exclude-test-code-param true`, and `--coverage-exclude-external-param true` strip generated files, test fixtures, and SourceLink `/_/` dependency frames before gating. Pass `--coverage-pattern "**/coverage.cobertura.xml"` so ReportGenerator's merged `Artifacts/coverage/Cobertura.xml` is not double-counted alongside the per-project MTP Cobertura files.
 - `--coverage-min-line` / `--coverage-min-branch` set the gate threshold (DotCov.Fallout requires at least one threshold; CI passes `95 / 75`). Per-file numbers and the overall summary publish to the workflow log and `$GITHUB_STEP_SUMMARY` as markdown. Codecov-side gating is configured in `codecov.yml` (project: auto, patch: 80%).
