@@ -44,7 +44,7 @@
     <!-- renovate: datasource=nuget depName=JetBrains.Annotations -->
     <JetBrainsAnnotationsVersion>2026.2.0</JetBrainsAnnotationsVersion>
     <!-- renovate: datasource=nuget depName=Mapster.DependencyInjection -->
-    <MapsterDependencyInjectionVersion>10.0.14</MapsterDependencyInjectionVersion>
+    <MapsterDependencyInjectionVersion>10.0.15</MapsterDependencyInjectionVersion>
     <!-- renovate: datasource=nuget depName=MapsterExtensions.Generator -->
     <MapsterExtensionsGeneratorVersion>3.1.0</MapsterExtensionsGeneratorVersion>
     <!-- renovate: datasource=nuget depName=Minio -->
