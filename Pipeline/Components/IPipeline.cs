@@ -62,16 +62,4 @@ internal interface IPipeline : ICoverage, IWarnings
 		{
 			Log.Information("Verify completed — artifacts in Artifacts/coverage/");
 		});
-
-	/// <summary>Start full stack for development.</summary>
-	Target Dev => d => d
-		.Description("Start development environment (Docker + compile)")
-		.DependsOn<IDockerCompose>(x => x.DockerUp)
-		.DependsOn<ICompile>(x => x.Compile)
-		.Executes(() =>
-		{
-			Log.Information("Development environment ready");
-			Log.Information("  Dashboard: http://localhost:18888");
-			Log.Information("  API:       http://localhost:8080");
-		});
 }

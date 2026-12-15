@@ -24,22 +24,10 @@
     "ExecutableTarget": {
       "type": "string",
       "enum": [
-        "Changelog",
         "CI",
         "Clean",
         "Compile",
         "Coverage",
-        "Dev",
-        "DockerBuildRest",
-        "DockerBuildServices",
-        "DockerDown",
-        "DockerImageBuild",
-        "DockerImagePush",
-        "DockerLogs",
-        "DockerPull",
-        "DockerRestart",
-        "DockerStatus",
-        "DockerUp",
         "IntegrationTests",
         "Print",
         "ReportCoverage",
@@ -184,54 +172,6 @@
         "CoverageSourceRoot": {
           "type": "string",
           "description": "Resolve a relative filename under several <source> roots against this declared root"
-        },
-        "IDockerBuildImageTag": {
-          "type": "string",
-          "description": "Docker image tag"
-        },
-        "IDockerBuildPush": {
-          "type": [
-            "boolean",
-            "null"
-          ],
-          "description": "Push images after build"
-        },
-        "IDockerBuildRegistry": {
-          "type": "string",
-          "description": "Docker registry prefix"
-        },
-        "IDockerComposeDockerBuild": {
-          "type": [
-            "boolean",
-            "null"
-          ],
-          "description": "Build images before starting (--build)"
-        },
-        "IDockerComposeForceRecreate": {
-          "type": [
-            "boolean",
-            "null"
-          ],
-          "description": "Force recreate containers (--force-recreate)"
-        },
-        "IDockerComposeLogTail": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "format": "int32",
-          "description": "Number of log lines to tail"
-        },
-        "IDockerComposeRemoveVolumes": {
-          "type": [
-            "boolean",
-            "null"
-          ],
-          "description": "Remove volumes on down (-v)"
-        },
-        "IDockerComposeService": {
-          "type": "string",
-          "description": "Target specific service"
         },
         "ITestLiveOutput": {
           "type": [

@@ -24,12 +24,6 @@ internal interface IHasSolution : IFalloutBuild
 	/// <summary>Coverage reports directory.</summary>
 	AbsolutePath CoverageDirectory => ArtifactsDirectory / "coverage";
 
-	/// <summary>Docker compose file path.</summary>
-	AbsolutePath ComposeFile => RootDirectory / "compose.yaml";
-
-	/// <summary>Environment file for Docker Compose.</summary>
-	AbsolutePath EnvFile => RootDirectory / ".env";
-
 	/// <summary>Safe accessor for Solution.Path with fallback.</summary>
 	AbsolutePath GetSolutionPath() =>
 		Solution.Path ?? RootDirectory.GlobFiles("*.slnx").FirstOrDefault()

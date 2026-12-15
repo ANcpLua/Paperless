@@ -18,10 +18,7 @@ namespace Build;
 ///     - ITest: xUnit v3 / MTP testing
 ///     - ICoverage: Code coverage with ReportGenerator
 ///     - ICoverageReport (DotCov.Fallout): Cobertura aggregation, gating, and Markdown summary
-///     - IChangelog: Git-based changelog generation
-///     - IDockerBuild: Application image builds
-///     - IDockerCompose: Docker Compose orchestration
-///     - IPipeline: CI, Verify, Dev and Print, which order targets of the components above
+///     - IPipeline: CI, Verify and Print, which order targets of the components above
 ///
 /// CI is hand-authored at .github/workflows/ci.yml.
 /// </remarks>
@@ -30,14 +27,10 @@ internal sealed class Build : FalloutBuild,
 	IRestore,
 	ICompile,
 	IWarnings,
-	IChangelog,
 	// Testing
 	ITest,
 	ICoverage,
 	ICoverageReport,
-	// Docker
-	IDockerBuild,
-	IDockerCompose,
 	// Pipelines over the components above
 	IPipeline
 {

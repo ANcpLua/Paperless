@@ -45,7 +45,7 @@ Paperless.slnx                       # modern slnx; flat layout
 
 ## Build & test
 
-Fallout-based, single entry point via the local tool manifest (`.config/dotnet-tools.json`: `fallout.globaltool 10.5.0`, and `reftrace` and `jetbrains.resharper.globaltools` for the warnings gate) and `.fallout/parameters.json`. Targets compose via `Pipeline/Components/*.cs` (`ICompile`, `IWarnings`, `ITest`, `ICoverage`, `ICoverageReport`, `IPipeline`).
+Fallout-based, single entry point via the local tool manifest (`.config/dotnet-tools.json`: `fallout.globaltool`, `reftrace` and `jetbrains.resharper.globaltools` for the warnings gate) and `.fallout/parameters.json`. Targets compose via `Pipeline/Components/*.cs` (`ICompile`, `IWarnings`, `ITest`, `ICoverage`, `ICoverageReport`, `IPipeline`).
 
 ```bash
 dotnet tool restore                         # once per checkout
@@ -167,28 +167,29 @@ Anti-patterns that fail the self-check:
 
 ## Stack pins
 
-Inline versions drift; treat `Version.props` + `Directory.Packages.props` as the source of truth and the table below as commentary on what matters.
+Renovate moves the versions, so this table names the file that holds each one, and what a bump has to respect. Copied
+versions go stale: on 2026-12-15 six rows of this table were behind their files.
 
-| | version (see `Version.props` for exact, verified 2026-12-08) |
+| | where the version lives |
 |---|---|
-| .NET SDK | 11.0.101 (`global.json`, rollForward latestFeature; the Dockerfiles' `sdk:11.0` and `aspnet:11.0` digests carry SDK 11.0.101 and runtime 11.0.1, 2026-12-13) + `ANcpLua.NET.Sdk` 6.2.1 (`global.json` `msbuild-sdks`, named in `Directory.Build.props`) |
-| Analyzers | ANcpLua.Ward (WD rules for mistakes coding agents make; ANcpLua.NET.Sdk 6.1 installs it), Microsoft.CodeAnalysis.BannedApiAnalyzers with the SDK's banned-API list (ANcpLua.NET.Sdk 6.2 ships both) |
-| EF Core / .NET 11 runtime line | 11.0.1 (`Version.props:DotNetRuntimeVersion`) |
-| ErrorOrX | 7.1.0 (C# 15 union `ErrorOr<T>`) |
-| Hangfire | 1.8.25 (Hangfire + Hangfire.AspNetCore share `$(HangfireVersion)` MSBuild var; Hangfire.PostgreSql 1.21.1) |
-| Scalar.AspNetCore | 3.4.4 |
-| Fallout / DotCov.Fallout | 10.5.0 / 4.8.0 (`.config/dotnet-tools.json` + `Version.props`) |
-| RefTrace / jb (JetBrains.ReSharper.GlobalTools) | 0.19.0 / 2026.3.1 (`.config/dotnet-tools.json`, both without roll-forward) |
-| xUnit / AwesomeAssertions | v3 4.0.4 + MTP v2 (`Version.props:XunitV3MtpV2Version`) / 9.6.0 |
-| SWEN3.Paperless.RabbitMq | 2.4.0 (its two event streams are typed in the contract: `StreamOcrEvents`, `StreamGenAIEvents`) |
-| React | 19.x + Vite 8 + TypeScript 6 (Bun 1.4.5) |
-| Angular | 21 (Bun 1.4.5) |
-| Contract | `Microsoft.Extensions.ApiDescription.Server` 11.0.1 (build-time OpenAPI 3.2), openapi-typescript 7.13.0 (Angular, React, e2e), Kiota 1.39.0 + Microsoft.Kiota.Bundle 2.2.0 (Blazor), Yarp.ReverseProxy 2.3.0 (Vanilla) |
-| E2E | Playwright 1.66.0 (`e2e/`, all four UIs) |
+| .NET SDK | `global.json` (`sdk.version`, `rollForward` `patch`); the Dockerfiles' `sdk:11.0` and `aspnet:11.0` digests carry their own SDK and runtime |
+| ANcpLua.NET.Sdk, with ANcpLua.Ward and the banned-API list | `global.json` `msbuild-sdks`; named in `Directory.Build.props`. It installs both analyzers, so neither has a pin of its own |
+| EF Core / .NET 11 runtime line | `Version.props`: `DotNetRuntimeVersion` |
+| ErrorOrX | `Version.props`: `ErrorOrXVersion` (since 7.0 `ErrorOr<T>` is a C# 15 union) |
+| Hangfire | `Version.props`: `HangfireVersion`, shared by Hangfire and Hangfire.AspNetCore; `HangfirePostgreSqlVersion` |
+| Scalar.AspNetCore | `Version.props`: `ScalarAspNetCoreVersion` |
+| Fallout / DotCov.Fallout | `Version.props`: `FalloutVersion`, `DotCovFalloutVersion`; the `fallout` command in `.config/dotnet-tools.json` |
+| RefTrace / jb / Kiota | `.config/dotnet-tools.json` |
+| xUnit / AwesomeAssertions | `Version.props`: `XunitV3MtpV2Version` (MTP v2), `AwesomeAssertionsVersion` |
+| SWEN3.Paperless.RabbitMq | `Version.props`: `SwenPaperlessRabbitMqVersion` (its two event streams are typed in the contract: `StreamOcrEvents`, `StreamGenAIEvents`) |
+| React, Angular, Vite, TypeScript, openapi-typescript | `package.json` and `bun.lock` of `PaperlessUI.React`, `PaperlessUI.Angular` and `e2e` |
+| Bun | `bun-version` in `.github/workflows/ci.yml` (three jobs) and the `oven/bun` image in `PaperlessUI.Angular/Dockerfile` |
+| Contract | `Microsoft.Extensions.ApiDescription.Server` follows `DotNetRuntimeVersion`; `MicrosoftKiotaBundleVersion` (Blazor) and `YarpReverseProxyVersion` (Vanilla) in `Version.props` |
+| Playwright | `e2e/package.json` |
 | Postgres / RabbitMQ / MinIO / Elasticsearch | pinned by digest in `.env.example`, `.env.test` and `Paperless.TestSupport/TestContainers.cs`; Renovate moves an image in all three in one pull request (majors wait for review). Postgres 19 since 2026-12-14: a local `postgres_data` volume from an older major does not start, `docker compose down -v` resets it |
 
 ## House rules
 
-- Commit directly to `main` after the local gate passes and push at once (no pull request required; as of 2026-12-07 GitHub branch protection on `main` blocks force-pushes and deletions, with `enforce_admins: false` and no required PR reviews or status checks).
+- Commit directly to `main` after the local gate passes and push at once; no pull request is required. Branch protection on `main` blocks force-pushes and deletions. The ruleset `ci-required-checks` requires every CI job except `Container images` before a pull request merges; repository admins bypass it, so a direct push goes through (read 2026-12-15).
 - No "AI slop" in commit messages or PR titles/bodies. Write what the change does and why, no meta narration.
 - Don't rewrite a test to pass; rewrite the production code (or the timing) to make the assertion truthful. See `OcrWorker.EmptyStream_CompletesGracefully` for the canonical fix.
