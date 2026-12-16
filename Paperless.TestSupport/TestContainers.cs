@@ -7,7 +7,7 @@ namespace Paperless.TestSupport;
 /// </summary>
 public static class TestContainers
 {
-	private const string DefaultPostgresImage = "postgres:19-alpine@sha256:2733e4d56b195916b8776e21c56d5505ad8a7c855cd8fba6ee0ec7a65a54e884";
+	private const string DefaultPostgresImage = "postgres:19-alpine@sha256:c11abae8b93955fd349fc6aa13cb13b950b8dd7a9317ed11d48f87446a2e641b";
 	private const string DefaultRabbitmqImage = "rabbitmq:4.4.2-management@sha256:55a4d0c7057da93a9888eaba861745a673c863b6fd161e2bb01f0de4802c1df5";
 	private const string DefaultMinioImage = "pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372";
 
