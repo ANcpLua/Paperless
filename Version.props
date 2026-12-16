@@ -98,7 +98,7 @@
     <!-- renovate: datasource=nuget depName=NuGet.Packaging -->
     <NuGetVersion>8.0.1</NuGetVersion>
     <!-- renovate: datasource=nuget depName=GitVersion.Tool -->
-    <GitVersionToolVersion>7.0.1</GitVersionToolVersion>
+    <GitVersionToolVersion>7.0.2</GitVersionToolVersion>
     <!-- renovate: datasource=nuget depName=ReportGenerator -->
     <ReportGeneratorVersion>5.6.3</ReportGeneratorVersion>
   </PropertyGroup>
