@@ -133,7 +133,7 @@
   <PropertyGroup Label="Fallout transitive dependencies">
     <!-- Keep the coherent Azure / MSAL family verified on macOS arm64 (matches nami/Version.props). -->
     <!-- renovate: datasource=nuget depName=Azure.Core -->
-    <AzureCoreVersion>1.65.0</AzureCoreVersion>
+    <AzureCoreVersion>1.65.1</AzureCoreVersion>
     <!-- renovate: datasource=nuget depName=Azure.Identity -->
     <AzureIdentityVersion>1.21.0</AzureIdentityVersion>
     <!-- renovate: datasource=nuget depName=Azure.Security.KeyVault.Certificates -->
