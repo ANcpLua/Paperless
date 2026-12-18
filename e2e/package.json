@@ -13,7 +13,7 @@
     "generate:types": "bunx --bun openapi-typescript ../openapi/paperless.json --root-types --root-types-no-schema-prefix -o generated/api-types.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/bun": "1.4.5",
     "@types/node": "26.6.12",
     "openapi-typescript": "7.13.0",
