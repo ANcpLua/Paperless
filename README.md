@@ -67,7 +67,7 @@ Sources, as checked on 2026-12-14:
 - TypeScript types from the contract: [openapi-typescript](https://openapi-ts.dev) 7.13.0 (npm, published
   2026-02-11). It reads OpenAPI 3.2 documents but not yet `itemSchema`; that support is
   [pull request 2683](https://github.com/openapi-ts/openapi-typescript/pull/2683), open since 2026-03-13.
-- C# client from the contract: [Kiota](https://learn.microsoft.com/openapi/kiota/quickstarts/dotnet) 1.39.0 (local tool;
+- C# client from the contract: [Kiota](https://learn.microsoft.com/openapi/kiota/quickstarts/dotnet) 1.40.0 (local tool;
   quick start page updated 2026-03-11) with `Microsoft.Kiota.Bundle` 2.2.0. It reads OpenAPI 3.2; client generation
   for event streams is [issue 7435](https://github.com/microsoft/kiota/issues/7435), open since 2026-03-02, so Blazor reads
   the two streams itself (`Services/DocumentEventStream.cs`).
