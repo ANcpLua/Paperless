@@ -2,7 +2,7 @@
   "descriptionHash": "7F71856E9AE8AF09E2DE5D61254EC8DC3BC8166C834D6BDF366FBD3E9C0B64A50A02C85FC6BC548BA9031513ECF2405E155250563F3CF5E96B50FD147714C098",
   "descriptionLocation": "../../openapi/paperless.json",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.39.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "PaperlessRestClient",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "PaperlessUI.Blazor.Api",
