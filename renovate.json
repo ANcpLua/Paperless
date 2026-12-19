@@ -59,16 +59,6 @@
       "allowedVersions": "<6.1"
     },
     {
-      "description": "jsdom 31 calls undici's interceptors.decompress, which Bun 1.4.5 does not provide: Angular's unit tests (bunx --bun ng test) failed to start their workers (pull request 140, 2026-12-14).",
-      "matchFileNames": [
-        "PaperlessUI.Angular/**"
-      ],
-      "matchPackageNames": [
-        "jsdom"
-      ],
-      "allowedVersions": "<31"
-    },
-    {
       "description": "vitest in PaperlessUI.Angular stays inside the range Angular's test builder accepts (@angular/build 21.2 peer: vitest ^4.0.8, read 2026-12-14); raise it with the next Angular major.",
       "matchFileNames": [
         "PaperlessUI.Angular/**"
