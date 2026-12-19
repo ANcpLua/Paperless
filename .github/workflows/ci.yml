@@ -183,7 +183,7 @@ jobs:
             -   uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
             -   uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
                 with:
-                    bun-version: 1.4.5
+                    bun-version: 1.5.0
             -   run: bun install --frozen-lockfile
             -   name: Generated API types match the contract
                 run: bun run generate:types && git diff --exit-code -- src/app/core/api/generated
@@ -206,7 +206,7 @@ jobs:
             -   uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
             -   uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
                 with:
-                    bun-version: 1.4.5
+                    bun-version: 1.5.0
             -   run: bun install --frozen-lockfile
             -   name: Generated API types match the contract
                 run: bun run generate:types && git diff --exit-code -- src/core/api/generated
@@ -235,7 +235,7 @@ jobs:
             -   name: Setup Bun
                 uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
                 with:
-                    bun-version: 1.4.5
+                    bun-version: 1.5.0
 
             -   name: Install frontend & E2E dependencies
                 run: |
