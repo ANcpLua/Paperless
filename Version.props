@@ -65,7 +65,7 @@
     <!-- renovate: datasource=nuget depName=AwesomeAssertions.Analyzers -->
     <AwesomeAssertionsAnalyzersVersion>9.0.8</AwesomeAssertionsAnalyzersVersion>
     <!-- renovate: datasource=nuget depName=MartinCostello.Logging.XUnit.v3 -->
-    <MartinCostelloLoggingXUnitV3Version>0.7.1</MartinCostelloLoggingXUnitV3Version>
+    <MartinCostelloLoggingXUnitV3Version>0.7.2</MartinCostelloLoggingXUnitV3Version>
     <!-- renovate: datasource=nuget depName=Moq -->
     <MoqVersion>4.21.0</MoqVersion>
     <!-- renovate: datasource=nuget depName=xunit.v3.mtp-v2 -->
