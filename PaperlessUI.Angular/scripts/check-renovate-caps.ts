@@ -15,12 +15,12 @@ const capFor = (pkg: string) =>
 const peerOf = (owner: string, pkg: string): string =>
   JSON.parse(readFileSync(`node_modules/${owner}/package.json`, 'utf8')).peerDependencies?.[pkg] ?? '';
 
-// ">=5.9 <6.1" -> "<6.1"; "^4.0.8" -> "<5"
+// ">=5.9 <6.1" -> "<6.1"; "^4.0.8" -> "<5"; "^4.0.8 || ^5.0.0" -> "<6"
 function upperBound(range: string): string | undefined {
-  const lessThan = /<\s*([\d.]+)/.exec(range);
-  if (lessThan) return `<${lessThan[1]}`;
-  const caret = /\^\s*(\d+)/.exec(range);
-  return caret ? `<${Number(caret[1]) + 1}` : undefined;
+  const lessThans = [...range.matchAll(/<\s*([\d.]+)/g)].map((m) => m[1]);
+  if (lessThans.length > 0) return `<${lessThans.at(-1)}`;
+  const carets = [...range.matchAll(/\^\s*(\d+)/g)].map((m) => Number(m[1]));
+  return carets.length > 0 ? `<${Math.max(...carets) + 1}` : undefined;
 }
 
 for (const [pkg, owner] of [

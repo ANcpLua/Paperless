@@ -7,9 +7,9 @@
     "dev": "bunx --bun vite",
     "build": "bunx --bun tsc --noEmit && bunx --bun vite build",
     "preview": "bunx --bun vite preview",
-    "lint": "bunx --bun eslint .",
+    "lint": "bun lint --no-script",
     "typecheck": "bunx --bun tsc --noEmit",
-    "generate:types": "bunx --bun openapi-typescript ../openapi/paperless.json --root-types --root-types-no-schema-prefix -o src/core/api/generated/api-types.ts"
+    "generate:types": "cp ../PaperlessUI.Angular/src/app/core/api/generated/api-types.ts src/core/api/generated/api-types.ts"
   },
   "dependencies": {
     "react": "^19.2.6",
@@ -17,18 +17,11 @@
     "react-router-dom": "^7.14.2"
   },
   "devDependencies": {
-    "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.0.3",
-    "eslint": "10.17.0",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "eslint-plugin-react-refresh": "0.5.8",
-    "globals": "17.15.0",
-    "openapi-typescript": "7.13.0",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.62.0",
+    "typescript": "7.1.2",
     "vite": "8.4.2"
   }
 }

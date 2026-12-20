@@ -1,0 +1,10 @@
+[lint]
+typeAware = true
+
+[lint.rules]
+"react/rules-of-hooks" = "error"
+"react/exhaustive-deps" = "warn"
+"react/only-export-components" = "warn"
+"bun/react-no-latest-value-ref" = "warn"
+"bun/react-no-local-render-helpers" = "warn"
+"bun/react-prefer-updater-function" = "warn"

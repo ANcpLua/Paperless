@@ -49,7 +49,7 @@
       ]
     },
     {
-      "description": "TypeScript in PaperlessUI.Angular stays inside the range Angular's compiler accepts (@angular/compiler-cli 21.2 peer: >=5.9 <6.1, read 2026-12-14); raise it with the next Angular major.",
+      "description": "TypeScript in PaperlessUI.Angular stays inside the range Angular's compiler accepts (@angular/compiler-cli 22.3 peer: >=6.0 <6.1, read 2026-12-20); raise it once Angular supports TypeScript 7.1.",
       "matchFileNames": [
         "PaperlessUI.Angular/**"
       ],
@@ -59,7 +59,7 @@
       "allowedVersions": "<6.1"
     },
     {
-      "description": "vitest in PaperlessUI.Angular stays inside the range Angular's test builder accepts (@angular/build 21.2 peer: vitest ^4.0.8, read 2026-12-14); raise it with the next Angular major.",
+      "description": "vitest in PaperlessUI.Angular stays inside the range Angular's test builder accepts (@angular/build 22.3 peer: vitest ^4.0.8 || ^5.0.0, read 2026-12-20); raise it with the next Angular major.",
       "matchFileNames": [
         "PaperlessUI.Angular/**"
       ],
@@ -67,7 +67,7 @@
         "vitest",
         "@vitest/*"
       ],
-      "allowedVersions": "<5"
+      "allowedVersions": "<6"
     }
   ]
 }

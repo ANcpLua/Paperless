@@ -10,13 +10,12 @@
     "test:blazor": "bunx --bun playwright test --project=blazor",
     "fake-api": "bun run fake-api.ts",
     "test:vanilla": "bunx --bun playwright test --project=vanilla",
-    "generate:types": "bunx --bun openapi-typescript ../openapi/paperless.json --root-types --root-types-no-schema-prefix -o generated/api-types.ts"
+    "generate:types": "cp ../PaperlessUI.Angular/src/app/core/api/generated/api-types.ts generated/api-types.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "@types/bun": "1.5.0",
     "@types/node": "26.6.12",
-    "openapi-typescript": "7.13.0",
     "typescript": "7.1.2"
   }
 }

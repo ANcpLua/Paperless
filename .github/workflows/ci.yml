@@ -186,10 +186,12 @@ jobs:
                     bun-version: 1.5.0
             -   run: bun install --frozen-lockfile
             -   name: Generated API types match the contract
-                run: bun run generate:types && git diff --exit-code -- src/app/core/api/generated
-            # renovate.json caps TypeScript, vitest and jsdom for this UI; fails when a cap no longer matches
-            # Angular's peer ranges or the newest jsdom runs under Bun, so a cap is raised or removed in time.
-            -   name: Renovate caps still match Angular and Bun
+                run: |
+                    bun run generate:types
+                    git diff --exit-code -- src/app/core/api/generated
+            # renovate.json caps TypeScript and vitest for this UI; fails when a cap no longer matches
+            # Angular's peer ranges, so a cap is raised or removed in time.
+            -   name: Renovate caps still match Angular
                 run: bun run check:renovate-caps
             -   run: bun run build
             -   run: bun run test:coverage
@@ -209,7 +211,7 @@ jobs:
                     bun-version: 1.5.0
             -   run: bun install --frozen-lockfile
             -   name: Generated API types match the contract
-                run: bun run generate:types && git diff --exit-code -- src/core/api/generated
+                run: cmp -s ../PaperlessUI.Angular/src/app/core/api/generated/api-types.ts src/core/api/generated/api-types.ts
             -   run: bun run lint
             -   run: bun run build
 
@@ -251,7 +253,7 @@ jobs:
             -   name: Run shared Playwright E2E contract suite
                 working-directory: e2e
                 run: |
-                    bun run generate:types && git diff --exit-code -- generated
+                    cmp -s ../PaperlessUI.Angular/src/app/core/api/generated/api-types.ts generated/api-types.ts
                     bun run typecheck
                     bun run test
 
