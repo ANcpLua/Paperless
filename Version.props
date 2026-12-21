@@ -161,7 +161,7 @@
     <!-- renovate: datasource=nuget depName=SharpCompress -->
     <SharpCompressVersion>0.50.12</SharpCompressVersion>
     <!-- renovate: datasource=nuget depName=YamlDotNet -->
-    <YamlDotNetVersion>18.1.1</YamlDotNetVersion>
+    <YamlDotNetVersion>18.1.2</YamlDotNetVersion>
   </PropertyGroup>
 
 </Project>
