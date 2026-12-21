@@ -89,7 +89,7 @@ jobs:
 
             # This is the only coverage check that can fail a push to main. Codecov's
             # project/patch statuses are configured non-informational in codecov.yml, but
-            # main has no required status checks, and commits land here by direct push —
+            # commits land here by direct push, which bypasses the ci-required-checks ruleset,
             # so nothing enforces them. Thresholds sit below the current 99.9% line /
             # 96.3% branch to catch regressions, not to ratchet; raise them deliberately.
             -   name: Coverage gate + markdown summary
