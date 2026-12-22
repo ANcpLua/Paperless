@@ -100,7 +100,7 @@
     <!-- renovate: datasource=nuget depName=GitVersion.Tool -->
     <GitVersionToolVersion>7.0.2</GitVersionToolVersion>
     <!-- renovate: datasource=nuget depName=ReportGenerator -->
-    <ReportGeneratorVersion>5.6.3</ReportGeneratorVersion>
+    <ReportGeneratorVersion>5.6.4</ReportGeneratorVersion>
   </PropertyGroup>
 
   <PropertyGroup Label="Verified transitive compatibility">
