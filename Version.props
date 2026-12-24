@@ -147,7 +147,7 @@
     <!-- renovate: datasource=nuget depName=Microsoft.Identity.Client.Extensions.Msal -->
     <MicrosoftIdentityClientExtensionsMsalVersion>4.94.0</MicrosoftIdentityClientExtensionsMsalVersion>
     <!-- renovate: datasource=nuget depName=Microsoft.IdentityModel.Abstractions -->
-    <MicrosoftIdentityModelAbstractionsVersion>8.25.0</MicrosoftIdentityModelAbstractionsVersion>
+    <MicrosoftIdentityModelAbstractionsVersion>8.26.0</MicrosoftIdentityModelAbstractionsVersion>
     <!-- renovate: datasource=nuget depName=System.ClientModel -->
     <SystemClientModelVersion>1.18.0</SystemClientModelVersion>
     <!-- renovate: datasource=nuget depName=Serilog -->
