@@ -31,9 +31,9 @@ public sealed class DocumentAccessRepositoryIntegrationTests : IClassFixture<Dat
 			TestContext.Current.CancellationToken);
 		Guid[] documentIds = [Guid.CreateVersion7(), Guid.CreateVersion7()];
 
-		// Act - capture the query that EF Core generates
+		// Act - capture the query that EF Core generates (matches DocumentAccessRepository.GetExistingDocumentIdsAsync)
 		var query = db.Documents
-			.Where(d => documentIds.Contains(d.Id))
+			.Where(d => documentIds.AsEnumerable().Contains(d.Id))
 			.Select(d => d.Id);
 
 		var sql = query.ToQueryString();
@@ -330,6 +330,60 @@ public sealed class DocumentAccessRepositoryIntegrationTests : IClassFixture<Dat
 
 			yesterdayRecord.Should().NotBeNull();
 			yesterdayRecord.AccessCount.Should().Be(YesterdayCount);
+		}
+		finally
+		{
+			await CleanupDailyAccessAsync(docId);
+		}
+	}
+
+	[Fact]
+	public async Task UpsertDailyAccessAsync_Supports64BitAccessCounts()
+	{
+		// Arrange
+		var docId = await SeedDocumentAsync($"{TestFilePrefix}-upsert-bigint-{Guid.NewGuid():N}.pdf");
+		var date = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime);
+		const long LargeCount = 3_000_000_000L;
+
+		try
+		{
+			// Act
+			await Repository.UpsertDailyAccessAsync(
+				date,
+				[(docId, LargeCount)],
+				TestContext.Current.CancellationToken);
+
+			// Assert
+			var record = await GetDailyAccessAsync(docId, date);
+			record.Should().NotBeNull();
+			record.AccessCount.Should().Be(LargeCount);
+		}
+		finally
+		{
+			await CleanupDailyAccessAsync(docId);
+		}
+	}
+
+	[Fact]
+	public async Task UpsertDailyAccessAsync_PartialFailure_RollsBackEntireBatch()
+	{
+		// Arrange — second item references a non-existent document ID (FK violation)
+		var docId = await SeedDocumentAsync($"{TestFilePrefix}-upsert-rollback-{Guid.NewGuid():N}.pdf");
+		var missingDocId = Guid.CreateVersion7();
+		var date = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime);
+
+		try
+		{
+			// Act
+			Func<Task> act = () => Repository.UpsertDailyAccessAsync(
+				date,
+				[(docId, 42L), (missingDocId, 10L)],
+				TestContext.Current.CancellationToken);
+
+			// Assert — exception propagates and the first item was rolled back atomically
+			await act.Should().ThrowAsync<PostgresException>();
+			var record = await GetDailyAccessAsync(docId, date);
+			record.Should().BeNull();
 		}
 		finally
 		{

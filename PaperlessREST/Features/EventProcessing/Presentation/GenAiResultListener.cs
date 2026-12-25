@@ -94,6 +94,10 @@ public class GenAiResultListener(
 			sseStream.Publish(genAiEvent);
 			await consumer.AckAsync();
 		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
 		catch (Exception ex)
 		{
 			logger.LogError(ex, "Error processing GenAI result for document {DocumentId}", genAiEvent.DocumentId);

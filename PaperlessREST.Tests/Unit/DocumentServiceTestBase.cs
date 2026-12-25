@@ -25,6 +25,7 @@ public abstract class DocumentServiceTestBase : IDisposable
 	protected Mock<IDocumentSearchService> Search { get; }
 	protected Mock<IDocumentStorageService> Storage { get; }
 	protected Mock<IRabbitMqPublisher> Publisher { get; }
+	protected Mock<IOutputCacheStore> OutputCache { get; }
 
 	protected DocumentServiceTestBase()
 	{
@@ -32,6 +33,7 @@ public abstract class DocumentServiceTestBase : IDisposable
 		Storage = _mocks.Create<IDocumentStorageService>();
 		Search = _mocks.Create<IDocumentSearchService>();
 		Publisher = _mocks.Create<IRabbitMqPublisher>();
+		OutputCache = _mocks.Create<IOutputCacheStore>();
 		Logger = new FakeLogger<DocumentService>(_logs);
 		Clock.SetUtcNow(FixedInstant);
 	}
@@ -44,7 +46,7 @@ public abstract class DocumentServiceTestBase : IDisposable
 	}
 
 	protected DocumentService CreateSut(IDocumentStorageService? storage = null) =>
-		new(Repository.Object, storage ?? Storage.Object, Search.Object, Publisher.Object, Clock, Logger);
+		new(Repository.Object, storage ?? Storage.Object, Search.Object, Publisher.Object, OutputCache.Object, Clock, Logger);
 
 	/// <summary>Asserts exactly one log entry at <paramref name="level" /> whose message contains every fragment.</summary>
 	protected void ShouldHaveLog(LogLevel level, params string[] fragments) =>

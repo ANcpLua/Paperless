@@ -76,6 +76,10 @@ public class OcrWorker(
 				request.JobId
 			);
 		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
 		catch (Exception ex)
 		{
 			logger.LogError(

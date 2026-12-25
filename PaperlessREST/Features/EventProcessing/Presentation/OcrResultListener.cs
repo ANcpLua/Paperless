@@ -42,10 +42,18 @@ public class OcrResultListener(
 				return;
 			}
 
-			sseStream.Publish(result);
+			// DocumentService marks Status="Completed" with null text as Failed; emit the truthful status.
+			OcrEvent publishedEvent = result.Status is "Completed" && content is null
+				? result with { Status = "Failed" }
+				: result;
+			sseStream.Publish(publishedEvent);
 
 			await consumer.AckAsync();
 			logger.LogInformation("Successfully processed OCR result for job {JobId}", result.JobId);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
 		}
 		catch (Exception ex)
 		{

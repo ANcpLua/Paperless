@@ -109,16 +109,38 @@ public static class DocumentEndpoints
 		IDocumentService documentService,
 		CancellationToken cancellationToken)
 	{
+		if (file.Length == 0)
+		{
+			return Error.Validation("File", "File cannot be empty");
+		}
+
 		if (file.Length > FileUploadConstraints.MaxFileSizeBytes)
 		{
 			return Error.Validation("File",
 				$"File size cannot exceed {FileUploadConstraints.MaxFileSizeBytes / FileUploadConstraints.BytesPerMegabyte:F0} MB");
 		}
 
+		if (file.FileName.Length > FileUploadConstraints.MaxFileNameLength)
+		{
+			return Error.Validation("File",
+				$"File name cannot exceed {FileUploadConstraints.MaxFileNameLength} characters");
+		}
+
 		var contentType = file.ContentType.Split(';')[0].Trim();
 		if (!contentType.Equals("application/pdf", StringComparison.OrdinalIgnoreCase))
 		{
 			return Error.Validation("File", "Only PDF files are allowed");
+		}
+
+		await using (var headerStream = file.OpenReadStream())
+		{
+			byte[] header = new byte[5];
+			var bytesRead = await headerStream.ReadAtLeastAsync(
+				header, header.Length, throwOnEndOfStream: false, cancellationToken);
+			if (!header.AsSpan(0, bytesRead).SequenceEqual("%PDF-"u8))
+			{
+				return Error.Validation("File", "Only PDF files are allowed");
+			}
 		}
 
 		var result = await documentService.UploadDocumentAsync(

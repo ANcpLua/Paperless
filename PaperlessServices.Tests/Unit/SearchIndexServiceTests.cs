@@ -320,7 +320,7 @@ public sealed class SearchIndexServiceTests : IDisposable
 
 		FakeLogCollector collector = new();
 		FakeLogger<SearchIndexService> logger = new(collector);
-		SearchIndexService sut = new(
+		using SearchIndexService sut = new(
 			throwingClient,
 			Options.Create(new ElasticsearchOptions { Uri = UnreachableHost, DefaultIndex = TestIndexName }),
 			_timeProvider,

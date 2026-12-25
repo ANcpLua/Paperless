@@ -190,6 +190,61 @@ public sealed class DocumentEndpointTests : IAsyncLifetime
 		body.Should().Contain("Only PDF files are allowed");
 	}
 
+	[Fact]
+	public async Task Upload_EmptyFile_ReturnsBadRequest()
+	{
+		using var content = CreateUpload(
+			$"{TestFilePrefix}-empty.pdf",
+			ContentTypePdf,
+			[]);
+
+		using var response = await _fixture.Client.PostAsync(
+			DocumentsEndpoint,
+			content,
+			TestContext.Current.CancellationToken);
+		var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+		using AssertionScope _ = new();
+		response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+		body.Should().Contain("File cannot be empty");
+	}
+
+	[Fact]
+	public async Task Upload_FileNameExceedsMaxLength_ReturnsBadRequest()
+	{
+		var longName = $"{new string('a', FileUploadConstraints.MaxFileNameLength - 3)}.pdf";
+		using var content = await CreatePdfUploadAsync(longName);
+
+		using var response = await _fixture.Client.PostAsync(
+			DocumentsEndpoint,
+			content,
+			TestContext.Current.CancellationToken);
+		var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+		using AssertionScope _ = new();
+		response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+		body.Should().Contain("255 characters");
+	}
+
+	[Fact]
+	public async Task Upload_InvalidPdfMagicHeader_ReturnsBadRequest()
+	{
+		using var content = CreateUpload(
+			$"{TestFilePrefix}-spoofed.pdf",
+			ContentTypePdf,
+			"not a pdf"u8.ToArray());
+
+		using var response = await _fixture.Client.PostAsync(
+			DocumentsEndpoint,
+			content,
+			TestContext.Current.CancellationToken);
+		var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+		using AssertionScope _ = new();
+		response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+		body.Should().Contain("Only PDF files are allowed");
+	}
+
 	#endregion
 
 	#region Tests - GetById and summary

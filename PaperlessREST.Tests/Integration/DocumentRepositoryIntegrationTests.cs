@@ -212,6 +212,37 @@ public sealed class DocumentRepositoryIntegrationTests : IClassFixture<DatabaseF
 		result.Should().BeFalse();
 	}
 
+	[Fact]
+	public async Task UpdateAsync_PreservesConcurrentSummaryAndRejectsNonPending()
+	{
+		// Arrange — simulate GenAI summary racing ahead before OCR UpdateAsync writes back
+		var original = new DocumentBuilder()
+			.WithFileName($"{TestFilePrefix}-race-{Guid.NewGuid():N}.pdf")
+			.Build();
+		var saved = await Repository.AddAsync(original, TestContext.Current.CancellationToken);
+
+		var summaryTime = TimeProvider.System.GetUtcNow();
+		(await Repository.UpdateSummaryAsync(saved.Id, AiSummary, summaryTime, TestContext.Current.CancellationToken))
+			.Should().BeTrue();
+
+		saved.MarkAsCompleted(OcrContent, TimeProvider.System).IsError.Should().BeFalse();
+
+		// Act — saved snapshot still has Summary == null, so UpdateAsync must preserve the DB summary
+		var firstUpdate = await Repository.UpdateAsync(saved, TestContext.Current.CancellationToken);
+		var duplicateUpdate = await Repository.UpdateAsync(saved, TestContext.Current.CancellationToken);
+
+		// Assert
+		firstUpdate.Should().BeTrue();
+		duplicateUpdate.Should().BeFalse("only Pending documents should be updated by OCR results");
+
+		var found = await Repository.GetByIdAsync(saved.Id, TestContext.Current.CancellationToken);
+		found.Should().NotBeNull();
+		found.Status.Should().Be(DocumentStatus.Completed);
+		found.Content.Should().Be(OcrContent);
+		found.Summary.Should().Be(AiSummary);
+		found.SummaryGeneratedAt.Should().BeCloseTo(summaryTime, TimeSpan.FromSeconds(1));
+	}
+
 	#endregion
 
 	#region Tests - DeleteAsync

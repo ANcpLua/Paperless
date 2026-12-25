@@ -410,6 +410,29 @@ public sealed class GenAiResultListenerTests : IDisposable
 				l.Message.Contains("Error processing", StringComparison.OrdinalIgnoreCase));
 	}
 
+	[Fact]
+	public async Task ProcessGenAiEventAsync_ShutdownCancellation_RethrowsWithoutNack()
+	{
+		// Arrange
+		using CancellationTokenSource cts = new();
+		await cts.CancelAsync();
+		GenAIEvent genAiEvent = CreateGenAiEvent();
+
+		_documentService.Setup(s => s.UpdateDocumentSummaryAsync(
+				It.IsAny<Guid>(),
+				It.IsAny<string>(),
+				It.IsAny<DateTimeOffset>(),
+				cts.Token))
+			.ThrowsAsync(new OperationCanceledException(cts.Token));
+
+		using GenAiResultListener sut = CreateSut();
+
+		// Act & Assert
+		Func<Task> act = () => sut.ProcessGenAiEventAsync(genAiEvent, _consumer.Object, cts.Token);
+		await act.Should().ThrowAsync<OperationCanceledException>();
+		_consumer.Verify(c => c.NackAsync(It.IsAny<bool>()), Times.Never);
+	}
+
 	// ═══════════════════════════════════════════════════════════════
 	// TESTS: ProcessGenAiEventAsync - Logging
 	// ═══════════════════════════════════════════════════════════════

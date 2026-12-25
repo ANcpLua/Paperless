@@ -239,7 +239,14 @@
 
     private async Task OnFilesSelectedAsync(InputFileChangeEventArgs e)
     {
-        foreach (var file in e.GetMultipleFiles(maximumFileCount: 20))
+        const int maxFiles = 20;
+        if (e.FileCount > maxFiles)
+        {
+            Notify($"Select at most {maxFiles} files at once", "warning");
+            return;
+        }
+
+        foreach (var file in e.GetMultipleFiles(maximumFileCount: maxFiles))
         {
             if (!string.Equals(file.ContentType, "application/pdf", StringComparison.OrdinalIgnoreCase))
             {

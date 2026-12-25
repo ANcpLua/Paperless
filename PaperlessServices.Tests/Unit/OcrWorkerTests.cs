@@ -282,6 +282,23 @@ public static class OcrWorkerTests
 					l.Level == LogLevel.Error &&
 					l.Message.Contains(jobId.ToString(), StringComparison.OrdinalIgnoreCase));
 		}
+
+		[Fact]
+		public async Task ShutdownCancellation_RethrowsWithoutNack()
+		{
+			using CancellationTokenSource cts = new();
+			await cts.CancelAsync();
+			var command = CreateCommand(Guid.CreateVersion7());
+
+			_ocrProcessor.Setup(p => p.ProcessDocumentAsync(command, cts.Token))
+				.ThrowsAsync(new OperationCanceledException(cts.Token));
+
+			using var sut = CreateSut();
+
+			Func<Task> act = () => sut.ProcessMessage(command, _consumer.Object, cts.Token);
+			await act.Should().ThrowAsync<OperationCanceledException>();
+			_consumer.Verify(c => c.NackAsync(It.IsAny<bool>()), Times.Never);
+		}
 	}
 
 	public sealed class ExecuteAsync : IDisposable

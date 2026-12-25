@@ -37,12 +37,9 @@ comment:
   require_head: true
 
 flags:
-  rest:
+  backend:
     paths:
       - PaperlessREST/
-    carryforward: false
-  services:
-    paths:
       - PaperlessServices/
     carryforward: false
 

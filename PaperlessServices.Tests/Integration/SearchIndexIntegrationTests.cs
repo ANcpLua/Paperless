@@ -68,15 +68,11 @@ public class SearchIndexIntegrationTests(SharedContainerFixture fixture)
 		errorOrResult.IsError.Should().BeFalse();
 		errorOrResult.SuccessValue.Status.Should().Be("Completed");
 
-		// Check if indexing failed during processing (SearchIndexService logs warning but continues)
+		// Fail explicitly if indexing failed during processing rather than silently passing
 		bool indexingFailed = Logs.GetSnapshot()
 			.Any(l => l.Message.Contains("Failed to index document") && l.Message.Contains(jobId.ToString()));
-
-		if (indexingFailed)
-		{
-			TestContext.Current.SendDiagnosticMessage("Indexing failed - full logs:\n{0}", Logs.GetFullLoggerText());
-			return; // Indexing failed - skip Elasticsearch verification
-		}
+		indexingFailed.Should().BeFalse("OCR processing should index the document in Elasticsearch; logs:\n{0}",
+			Logs.GetFullLoggerText());
 
 		// Poll for document
 		GetResponse<JsonElement> getResponse = await fixture.WaitForDocumentAsync<JsonElement>(

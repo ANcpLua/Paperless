@@ -23,8 +23,9 @@ public sealed class DocumentAccessRepository(IDbContextFactory<DocumentPersisten
 		}
 
 		await using var db = await factory.CreateDbContextAsync(ct);
+		await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
-		// Use raw SQL upsert instead of BulkExtensions to handle snake_case column naming correctly
+		// Use raw SQL upsert inside one transaction so partial batch failures roll back atomically
 		foreach ((var documentId, var accessCount) in items)
 		{
 			await db.Database.ExecuteSqlAsync($"""
@@ -35,5 +36,7 @@ public sealed class DocumentAccessRepository(IDbContextFactory<DocumentPersisten
 			                                                 updated_at = CURRENT_TIMESTAMP
 			                                   """, ct);
 		}
+
+		await transaction.CommitAsync(ct);
 	}
 }

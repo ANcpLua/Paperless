@@ -36,7 +36,7 @@ public class SearchIndexService(
 	/// <param name="id">Document identifier.</param>
 	/// <param name="fileName">Original filename of the PDF.</param>
 	/// <param name="content">OCR-extracted text content.</param>
-	/// <param name="createdAt">Original document upload timestamp (null falls back to processing time).</param>
+	/// <param name="createdAt">Original document upload timestamp (stored as null if not provided).</param>
 	/// <param name="cancellationToken">Cancellation token.</param>
 	/// <remarks>
 	///     Indexes the document with status="Completed".
@@ -121,9 +121,8 @@ public class SearchIndexService(
 			if (createResponse.IsValidResponse)
 			{
 				logger.LogInformation("Created Elasticsearch index: {IndexName}", indexName);
+				_initializedIndices.TryAdd(indexName, true);
 			}
-
-			_initializedIndices.TryAdd(indexName, true);
 		}
 		finally
 		{

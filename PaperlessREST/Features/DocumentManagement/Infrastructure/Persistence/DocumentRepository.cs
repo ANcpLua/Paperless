@@ -94,16 +94,14 @@ public sealed class DocumentRepository(
 	{
 		await using var db = await dbf.CreateDbContextAsync(ct);
 
-		// Single UPDATE statement - no entity loading required
+		// Single UPDATE statement - only updates OCR-owned fields on Pending documents,
+		// avoiding lost-update races with concurrent GenAI summary updates or duplicate OCR events
 		var rowsAffected = await db.Documents
-			.Where(d => d.Id == document.Id)
+			.Where(d => d.Id == document.Id && d.Status == DocumentStatus.Pending)
 			.ExecuteUpdateAsync(s => s
-				.SetProperty(d => d.FileName, document.FileName)
 				.SetProperty(d => d.Status, document.Status)
 				.SetProperty(d => d.Content, document.Content)
-				.SetProperty(d => d.Summary, document.Summary)
-				.SetProperty(d => d.ProcessedAt, document.ProcessedAt)
-				.SetProperty(d => d.SummaryGeneratedAt, document.SummaryGeneratedAt), ct);
+				.SetProperty(d => d.ProcessedAt, document.ProcessedAt), ct);
 
 		if (rowsAffected > 0)
 		{

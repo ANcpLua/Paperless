@@ -126,14 +126,16 @@ public sealed class SharedRestContainerFixture() : ContainerFixtureBase(usesPost
 			{
 				services.RemoveAll<IHostedService>();
 
+				services.RemoveAll<NpgsqlDataSource>();
 				services.RemoveAll<IDbContextFactory<DocumentPersistence>>();
 
 				var dataSource = new NpgsqlDataSourceBuilder(postgresConnectionString)
 					.MapEnum<DocumentStatus>("document_status")
 					.Build();
 
+				services.AddSingleton(dataSource);
 				services.AddPooledDbContextFactory<DocumentPersistence>(opts =>
-					opts.UseNpgsql(dataSource));
+					opts.UseNpgsql(dataSource, npgsql => npgsql.MapEnum<DocumentStatus>("document_status")));
 
 				services.RemoveAll<JobStorage>();
 				services.AddSingleton<JobStorage>(new MemoryStorage());

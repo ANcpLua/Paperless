@@ -10,6 +10,9 @@ public static class FileUploadConstraints
 
 	/// <summary>Bytes per megabyte for display conversion.</summary>
 	public const double BytesPerMegabyte = 1024 * 1024;
+
+	/// <summary>Maximum allowed filename length matching the database column constraint.</summary>
+	public const int MaxFileNameLength = 255;
 }
 
 /// <summary>
@@ -37,4 +40,7 @@ public static class CachePolicies
 
 	/// <summary>Per-document cache with ETag.</summary>
 	public const string DocumentById = "document-by-id";
+
+	/// <summary>Cache tag shared by all document GET responses for mutation-driven eviction.</summary>
+	public const string DocumentsTag = "documents";
 }

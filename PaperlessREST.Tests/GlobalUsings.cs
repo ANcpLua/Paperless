@@ -15,6 +15,7 @@ global using Microsoft.AspNetCore.Http.HttpResults;
 global using Microsoft.AspNetCore.Http.Metadata;
 global using Microsoft.AspNetCore.Mvc;
 global using Microsoft.AspNetCore.Mvc.Testing;
+global using Microsoft.AspNetCore.OutputCaching;
 global using Microsoft.AspNetCore.Routing;
 global using Microsoft.AspNetCore.Routing.Patterns;
 global using Microsoft.AspNetCore.TestHost;

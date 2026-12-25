@@ -29,7 +29,7 @@ public sealed class DocumentPersistence(DbContextOptions<DocumentPersistence> op
 			e.Property(x => x.DocumentId).HasColumnName("document_id");
 			e.Property(x => x.LogDate).HasColumnName("log_date");
 			e.Property(x => x.AccessCount).HasColumnName("access_count");
-			e.Property(x => x.UpdatedAt).HasColumnName("updated_at");
+			e.Property(x => x.UpdatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP").HasColumnName("updated_at");
 
 			e.HasOne<DocumentEntity>()
 				.WithMany()

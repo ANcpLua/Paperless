@@ -148,37 +148,22 @@ public static class ServiceCollectionExtensions
 			services.AddHealthChecks();
 			services.AddMapster();
 
-			// Rate limiting with tiered policies
+			// Rate limiting with tiered per-IP policies
 			services.AddRateLimiter(static options =>
 			{
 				options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
 				// Read operations: 100 requests per minute per IP
-				options.AddFixedWindowLimiter(RateLimitPolicies.ReadOperations, limiter =>
-				{
-					limiter.PermitLimit = 100;
-					limiter.Window = TimeSpan.FromMinutes(1);
-					limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-					limiter.QueueLimit = 10;
-				});
+				options.AddPolicy(RateLimitPolicies.ReadOperations, static context =>
+					CreateFixedWindowPartition(context, permitLimit: 100, queueLimit: 10));
 
 				// Write operations: 20 requests per minute per IP
-				options.AddFixedWindowLimiter(RateLimitPolicies.WriteOperations, limiter =>
-				{
-					limiter.PermitLimit = 20;
-					limiter.Window = TimeSpan.FromMinutes(1);
-					limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-					limiter.QueueLimit = 5;
-				});
+				options.AddPolicy(RateLimitPolicies.WriteOperations, static context =>
+					CreateFixedWindowPartition(context, permitLimit: 20, queueLimit: 5));
 
 				// Search operations: 60 requests per minute per IP
-				options.AddFixedWindowLimiter(RateLimitPolicies.SearchOperations, limiter =>
-				{
-					limiter.PermitLimit = 60;
-					limiter.Window = TimeSpan.FromMinutes(1);
-					limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-					limiter.QueueLimit = 10;
-				});
+				options.AddPolicy(RateLimitPolicies.SearchOperations, static context =>
+					CreateFixedWindowPartition(context, permitLimit: 60, queueLimit: 10));
 			});
 
 			// Output caching for GET operations
@@ -188,13 +173,13 @@ public static class ServiceCollectionExtensions
 				options.AddPolicy(CachePolicies.DocumentList, static builder =>
 					builder.Expire(TimeSpan.FromSeconds(10))
 						.SetVaryByQuery("pageSize", "cursor")
-						.Tag("documents"));
+						.Tag(CachePolicies.DocumentsTag));
 
 				// Document by ID: cache for 30 seconds, vary by route
 				options.AddPolicy(CachePolicies.DocumentById, static builder =>
 					builder.Expire(TimeSpan.FromSeconds(30))
 						.SetVaryByRouteValue("id")
-						.Tag("documents"));
+						.Tag(CachePolicies.DocumentsTag));
 			});
 
 			return services;
@@ -223,12 +208,10 @@ public static class ServiceCollectionExtensions
 				.MapEnum<DocumentStatus>("document_status")
 				.Build();
 
+			services.AddSingleton(dataSource);
 			services.AddPooledDbContextFactory<DocumentPersistence>(opts =>
-			{
 				opts.UseNpgsql(dataSource, npgsql => npgsql.MapEnum<DocumentStatus>("document_status"))
-					.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
-				opts.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
-			});
+					.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
 
 			return services;
 		}
@@ -265,7 +248,11 @@ public static class ServiceCollectionExtensions
 		{
 			services.AddOptionsWithValidateOnStart<ElasticsearchOptions>()
 				.BindConfiguration(ElasticsearchOptions.SectionName)
-				.ValidateDataAnnotations();
+				.ValidateDataAnnotations()
+				.Validate(
+					static options => options.Uri is { IsAbsoluteUri: true } uri &&
+					                  (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps),
+					$"{ElasticsearchOptions.SectionName}:Uri must be an absolute HTTP or HTTPS URI");
 
 			services.AddSingleton(static sp =>
 			{
@@ -386,5 +373,20 @@ public static class ServiceCollectionExtensions
 				opts.SubstituteApiVersionInUrl = true;
 			});
 		}
+	}
+
+	internal static RateLimitPartition<string> CreateFixedWindowPartition(
+		HttpContext context,
+		int permitLimit,
+		int queueLimit)
+	{
+		var partitionKey = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+		return RateLimitPartition.GetFixedWindowLimiter(partitionKey, _ => new FixedWindowRateLimiterOptions
+		{
+			PermitLimit = permitLimit,
+			Window = TimeSpan.FromMinutes(1),
+			QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+			QueueLimit = queueLimit
+		});
 	}
 }

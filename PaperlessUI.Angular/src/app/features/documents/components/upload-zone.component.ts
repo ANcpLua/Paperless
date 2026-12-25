@@ -35,7 +35,9 @@ export class UploadZoneComponent {
   }
 
   protected onChange(event: Event): void {
-    this.emit((event.target as HTMLInputElement).files);
+    const input = event.target as HTMLInputElement;
+    this.emit(input.files);
+    input.value = '';
   }
 
   protected browse(): void {

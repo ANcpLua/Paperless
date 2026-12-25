@@ -21,9 +21,19 @@ builder.Services.AddHttpClient("paperless", c =>
     c.Timeout = Timeout.InfiniteTimeSpan;
 });
 
-// Typed client for short REST calls (list / upload / search / delete).
-builder.Services.AddHttpClient<PaperlessApiClient>(c => c.BaseAddress = apiBase)
+// Named clients for REST calls: safe idempotent GETs use standard resilience (with retries);
+// unsafe mutations (POST upload / DELETE) omit retries so a slow upload or transient 5xx after
+// server-side persistence cannot create duplicate documents.
+builder.Services.AddHttpClient(PaperlessApiClient.ReadClientName, c => c.BaseAddress = apiBase)
     .AddStandardResilienceHandler();
+
+builder.Services.AddHttpClient(PaperlessApiClient.WriteClientName, c =>
+{
+    c.BaseAddress = apiBase;
+    c.Timeout = TimeSpan.FromSeconds(90);
+});
+
+builder.Services.AddScoped<PaperlessApiClient>();
 
 builder.Services.AddScoped<DocumentEventStream>();
 

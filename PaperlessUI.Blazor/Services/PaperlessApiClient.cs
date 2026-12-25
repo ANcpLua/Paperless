@@ -23,30 +23,47 @@ public sealed record DeleteOutcome(bool Succeeded, bool IsNetworkError);
 /// </summary>
 public sealed class PaperlessApiClient : IDisposable
 {
+    public const string ReadClientName = "paperless-read";
+    public const string WriteClientName = "paperless-write";
     public const int PageSize = 50;
-    public const long MaxUploadBytes = 50L * 1024 * 1024; // matches nginx client_max_body_size 50m
+    public const long MaxUploadBytes = 10L * 1024 * 1024; // matches PaperlessREST FileUploadConstraints.MaxFileSizeBytes
 
-    private readonly HttpClientRequestAdapter _adapter;
-    private readonly PaperlessRestClient _api;
+    private readonly HttpClient _readHttp;
+    private readonly HttpClient _writeHttp;
+    private readonly HttpClientRequestAdapter _readAdapter;
+    private readonly HttpClientRequestAdapter _writeAdapter;
+    private readonly PaperlessRestClient _readApi;
+    private readonly PaperlessRestClient _writeApi;
 
-    public PaperlessApiClient(HttpClient http)
+    public PaperlessApiClient(IHttpClientFactory factory)
     {
-        // The generated client sends its requests through this typed HttpClient, so the base address and the
-        // resilience handler that Program.cs gives it apply to every call.
-        _adapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: http)
+        // Safe reads use the resilient client; unsafe writes (POST/DELETE) use the non-retrying client.
+        _readHttp = factory.CreateClient(ReadClientName);
+        _writeHttp = factory.CreateClient(WriteClientName);
+        _readAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: _readHttp)
         {
-            BaseUrl = http.BaseAddress?.ToString().TrimEnd('/')
+            BaseUrl = _readHttp.BaseAddress?.ToString().TrimEnd('/')
         };
-        _api = new PaperlessRestClient(_adapter);
+        _writeAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: _writeHttp)
+        {
+            BaseUrl = _writeHttp.BaseAddress?.ToString().TrimEnd('/')
+        };
+        _readApi = new PaperlessRestClient(_readAdapter);
+        _writeApi = new PaperlessRestClient(_writeAdapter);
     }
 
-    // The adapter disposes only an HttpClient it created itself; the factory owns this one.
-    public void Dispose() => _adapter.Dispose();
+    public void Dispose()
+    {
+        _readAdapter.Dispose();
+        _writeAdapter.Dispose();
+        _readHttp.Dispose();
+        _writeHttp.Dispose();
+    }
 
     /// <summary>GetDocuments: GET /api/v1/documents.</summary>
     public async Task<IReadOnlyList<DocumentSummary>> GetDocumentsAsync(CancellationToken ct = default)
     {
-        var page = await Call(() => _api.Api.V1.Documents.GetAsync(
+        var page = await Call(() => _readApi.Api.V1.Documents.GetAsync(
             static request => request.QueryParameters.PageSize = PageSize, ct));
         return page?.Items?.ConvertAll(ToSummary) ?? [];
     }
@@ -55,7 +72,7 @@ public sealed class PaperlessApiClient : IDisposable
     public async Task<IReadOnlyList<DocumentSummary>> SearchAsync(
         string query, int limit = PageSize, CancellationToken ct = default)
     {
-        var hits = await Call(() => _api.Api.V1.Documents.Search.GetAsync(request =>
+        var hits = await Call(() => _readApi.Api.V1.Documents.Search.GetAsync(request =>
         {
             request.QueryParameters.Query = query;
             request.QueryParameters.Limit = limit;
@@ -74,6 +91,14 @@ public sealed class PaperlessApiClient : IDisposable
     /// <summary>UploadDocument: POST /api/v1/documents, the PDF as multipart/form-data.</summary>
     public async Task<UploadOutcome> UploadAsync(IBrowserFile file, CancellationToken ct = default)
     {
+        if (file.Size > MaxUploadBytes)
+        {
+            return new UploadOutcome(
+                Document: null,
+                ProblemDetail: "File size cannot exceed 10 MB",
+                IsNetworkError: false);
+        }
+
         try
         {
             // The browser's file stream reads only asynchronously and Kiota writes multipart parts synchronously,
@@ -86,8 +111,12 @@ public sealed class PaperlessApiClient : IDisposable
             var body = new MultipartBody();
             body.AddOrReplacePart("file", "application/pdf", buffer, file.Name);
 
-            var created = await _api.Api.V1.Documents.PostAsync(body, cancellationToken: ct);
+            var created = await _writeApi.Api.V1.Documents.PostAsync(body, cancellationToken: ct);
             return new UploadOutcome(created is null ? null : ToSummary(created), ProblemDetail: null, IsNetworkError: false);
+        }
+        catch (IOException)
+        {
+            return new UploadOutcome(Document: null, "File could not be read or exceeds 10 MB", IsNetworkError: false);
         }
         catch (ApiModels.HttpValidationProblemDetails problem)
         {
@@ -109,6 +138,10 @@ public sealed class PaperlessApiClient : IDisposable
         {
             return new UploadOutcome(Document: null, ProblemDetail: null, IsNetworkError: true);
         }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return new UploadOutcome(Document: null, ProblemDetail: null, IsNetworkError: true);
+        }
     }
 
     /// <summary>DeleteDocument: DELETE /api/v1/documents/{id}.</summary>
@@ -116,7 +149,7 @@ public sealed class PaperlessApiClient : IDisposable
     {
         try
         {
-            await _api.Api.V1.Documents[id].DeleteAsync(cancellationToken: ct);
+            await _writeApi.Api.V1.Documents[id].DeleteAsync(cancellationToken: ct);
             return new DeleteOutcome(Succeeded: true, IsNetworkError: false);
         }
         catch (ApiException)
@@ -128,6 +161,10 @@ public sealed class PaperlessApiClient : IDisposable
             return new DeleteOutcome(Succeeded: false, IsNetworkError: true);
         }
         catch (TimeoutRejectedException)
+        {
+            return new DeleteOutcome(Succeeded: false, IsNetworkError: true);
+        }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
         {
             return new DeleteOutcome(Succeeded: false, IsNetworkError: true);
         }

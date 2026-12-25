@@ -21,10 +21,17 @@ public sealed class DocumentEventStream(IHttpClientFactory factory, ILogger<Docu
     public event EventHandler<DocumentStreamEventArgs>? OnEvent;
 
     /// <summary>True when neither stream is in a disconnected retry backoff state.</summary>
-    public bool Connected => _ocrConnected && _genAiConnected;
+    public bool Connected
+    {
+        get
+        {
+            lock (_stateLock) return _ocrConnected && _genAiConnected;
+        }
+    }
 
-    private volatile bool _ocrConnected = true;
-    private volatile bool _genAiConnected = true;
+    private readonly Lock _stateLock = new();
+    private bool _ocrConnected = true;
+    private bool _genAiConnected = true;
     private CancellationTokenSource? _cts;
     private Task _ocrTask = Task.CompletedTask;
     private Task _genAiTask = Task.CompletedTask;
@@ -60,6 +67,9 @@ public sealed class DocumentEventStream(IHttpClientFactory factory, ILogger<Docu
                     logger.LogInformation("SSE {Event} on {Path}", item.EventType, path);
                     OnEvent?.Invoke(this, new DocumentStreamEventArgs(item.EventType, isConnectionChange: false));
                 }
+
+                // Server closed the SSE response cleanly (EOF); back off before reconnecting to avoid a busy loop.
+                if (await ReconnectAfterAsync(ex: null)) break;
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -71,10 +81,13 @@ public sealed class DocumentEventStream(IHttpClientFactory factory, ILogger<Docu
 
         return;
 
-        async Task<bool> ReconnectAfterAsync(Exception ex)
+        async Task<bool> ReconnectAfterAsync(Exception? ex)
         {
             SetStreamConnected(isOcr, false);
-            logger.LogWarning(ex, "SSE {Path} dropped; reconnecting in {Seconds}s", path, retry.TotalSeconds);
+            if (ex is null)
+                logger.LogWarning("SSE {Path} closed cleanly; reconnecting in {Seconds}s", path, retry.TotalSeconds);
+            else
+                logger.LogWarning(ex, "SSE {Path} dropped; reconnecting in {Seconds}s", path, retry.TotalSeconds);
             try { await Task.Delay(retry, ct); return false; }
             catch (OperationCanceledException) { return true; }
         }
@@ -82,13 +95,18 @@ public sealed class DocumentEventStream(IHttpClientFactory factory, ILogger<Docu
 
     private void SetStreamConnected(bool isOcr, bool value)
     {
-        var previous = Connected;
-        if (isOcr)
-            _ocrConnected = value;
-        else
-            _genAiConnected = value;
+        bool changed;
+        lock (_stateLock)
+        {
+            var previous = _ocrConnected && _genAiConnected;
+            if (isOcr)
+                _ocrConnected = value;
+            else
+                _genAiConnected = value;
+            changed = (_ocrConnected && _genAiConnected) != previous;
+        }
 
-        if (Connected == previous) return;
+        if (!changed) return;
         OnEvent?.Invoke(this, new DocumentStreamEventArgs(eventType: null, isConnectionChange: true));
     }
 

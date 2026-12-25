@@ -193,9 +193,9 @@ public sealed class OcrResultListenerTests : IDisposable
 	}
 
 	[Fact]
-	public async Task ProcessMessage_CompletedStatusWithNullText_PassesNullContent()
+	public async Task ProcessMessage_CompletedStatusWithNullText_PassesNullContentAndPublishesFailedStatus()
 	{
-		// Arrange - Status is "Completed" but Text is null
+		// Arrange - Status is "Completed" but Text is null; DB marks Failed so SSE must reflect Failed.
 		OcrEvent ocrEvent = CreateOcrEvent(status: CompletedStatus, text: null);
 
 		_documentService.Setup(s => s.ProcessOcrResultAsync(
@@ -205,7 +205,8 @@ public sealed class OcrResultListenerTests : IDisposable
 				It.IsAny<CancellationToken>()))
 			.ReturnsAsync(Result.Updated);
 
-		_sseStream.Setup(s => s.Publish(ocrEvent));
+		OcrEvent expectedPublished = ocrEvent with { Status = FailedStatus };
+		_sseStream.Setup(s => s.Publish(expectedPublished));
 		_consumer.Setup(c => c.AckAsync()).Returns(Task.CompletedTask);
 
 		using OcrResultListener sut = CreateSut();
@@ -346,6 +347,29 @@ public sealed class OcrResultListenerTests : IDisposable
 
 		// Assert - Ack should never be called on error
 		_consumer.Verify(c => c.AckAsync(), Times.Never);
+	}
+
+	[Fact]
+	public async Task ProcessMessage_ShutdownCancellation_RethrowsWithoutNack()
+	{
+		// Arrange
+		using CancellationTokenSource cts = new();
+		await cts.CancelAsync();
+		OcrEvent ocrEvent = CreateOcrEvent();
+
+		_documentService.Setup(s => s.ProcessOcrResultAsync(
+				It.IsAny<Guid>(),
+				It.IsAny<string>(),
+				It.IsAny<string?>(),
+				cts.Token))
+			.ThrowsAsync(new OperationCanceledException(cts.Token));
+
+		using OcrResultListener sut = CreateSut();
+
+		// Act & Assert
+		Func<Task> act = () => sut.ProcessMessage(ocrEvent, _consumer.Object, cts.Token);
+		await act.Should().ThrowAsync<OperationCanceledException>();
+		_consumer.Verify(c => c.NackAsync(It.IsAny<bool>()), Times.Never);
 	}
 
 	// ═══════════════════════════════════════════════════════════════

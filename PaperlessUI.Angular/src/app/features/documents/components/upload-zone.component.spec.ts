@@ -50,11 +50,21 @@ describe('UploadZoneComponent', () => {
     expect(emitted).toHaveLength(0);
   });
 
-  it('emits the files chosen via the file input', () => {
+  it('emits the files chosen via the file input and clears its value for re-selection', () => {
     const file = pdf('chosen.pdf');
-    Object.defineProperty(input(), 'files', { value: [file], configurable: true });
-    input().dispatchEvent(new Event('change'));
+    const el = input();
+    Object.defineProperty(el, 'files', { value: [file], configurable: true });
+    let clearedValue: string | undefined;
+    Object.defineProperty(el, 'value', {
+      configurable: true,
+      get: () => clearedValue ?? 'C:\\fakepath\\chosen.pdf',
+      set: (v: string) => {
+        clearedValue = v;
+      },
+    });
+    el.dispatchEvent(new Event('change'));
     expect(emitted).toEqual([[file]]);
+    expect(clearedValue).toBe('');
   });
 
   it('opens the native dialog when "Choose Files" is clicked', () => {

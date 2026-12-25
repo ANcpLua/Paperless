@@ -108,11 +108,12 @@ internal interface ITest : ICompile
 			.. mtpArgs.Count > 0 ? ["--", .. mtpArgs] : Array.Empty<string>()
 		];
 
-		Log.Debug("Executing: dotnet {Arguments}", string.Join(" ", args));
+		string formattedArgs = string.Join(" ", args.ConvertAll(static a => a.Contains(' ') ? $"\"{a}\"" : a));
+		Log.Debug("Executing: dotnet {Arguments}", formattedArgs);
 
 		IProcess? process = ProcessTasks.StartProcess(
 			ToolPathResolver.GetPathExecutable("dotnet"),
-			string.Join(" ", args),
+			formattedArgs,
 			RootDirectory,
 			logOutput: true);
 

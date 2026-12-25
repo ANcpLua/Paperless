@@ -64,6 +64,9 @@ public sealed class DocumentServiceContractTests : DocumentServiceTestBase
 			})
 			.Returns(Task.CompletedTask);
 
+		OutputCache.Setup(c => c.EvictByTagAsync(CachePolicies.DocumentsTag, ct))
+			.Returns(ValueTask.CompletedTask);
+
 		ErrorOr<Document> result = await CreateSut().UploadDocumentAsync(request, ct);
 
 		using AssertionScope _ = new();
@@ -231,6 +234,8 @@ public sealed class DocumentServiceContractTests : DocumentServiceTestBase
 		Repository.Setup(r => r.UpdateAsync(It.Is<Document>(d => d.Id == document.Id), ct))
 			.Callback<Document, CancellationToken>((updated, _) => documentGivenToRepository = Snapshot(updated))
 			.ReturnsAsync(true);
+		OutputCache.Setup(c => c.EvictByTagAsync(CachePolicies.DocumentsTag, ct))
+			.Returns(ValueTask.CompletedTask);
 
 		ErrorOr<Updated> result = await CreateSut().ProcessOcrResultAsync(document.Id, incomingStatus, incomingContent, ct);
 
@@ -323,6 +328,8 @@ public sealed class DocumentServiceContractTests : DocumentServiceTestBase
 		Guid id = Guid.CreateVersion7();
 
 		Repository.Setup(r => r.UpdateSummaryAsync(id, Summary, s_summaryGeneratedAt, ct)).ReturnsAsync(true);
+		OutputCache.Setup(c => c.EvictByTagAsync(CachePolicies.DocumentsTag, ct))
+			.Returns(ValueTask.CompletedTask);
 
 		ErrorOr<Updated> result = await CreateSut().UpdateDocumentSummaryAsync(id, Summary, s_summaryGeneratedAt, ct);
 
@@ -361,6 +368,8 @@ public sealed class DocumentServiceContractTests : DocumentServiceTestBase
 		Search.Setup(s => s.DeleteAsync(document.Id, ct)).Returns(Task.CompletedTask);
 		Storage.Setup(s => s.DeleteAsync(document.StoragePath, ct)).Returns(Task.CompletedTask);
 		Repository.Setup(r => r.DeleteAsync(document.Id, ct)).ReturnsAsync(true);
+		OutputCache.Setup(c => c.EvictByTagAsync(CachePolicies.DocumentsTag, ct))
+			.Returns(ValueTask.CompletedTask);
 
 		ErrorOr<Deleted> result = await CreateSut().DeleteDocumentAsync(document.Id, ct);
 

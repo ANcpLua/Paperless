@@ -6,6 +6,7 @@ using Fallout.Solutions;
 using Serilog;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -156,13 +157,17 @@ internal interface ICoverage : ITest
 		var colonIdx = line.IndexOf(':');
 		var percentIdx = line.IndexOf('%');
 		if (colonIdx < 0 || percentIdx <= colonIdx) return 0;
-		return double.TryParse(line[(colonIdx + 1)..percentIdx].Trim(), out var result) ? result : 0;
+		return double.TryParse(line[(colonIdx + 1)..percentIdx].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var result)
+			? result
+			: 0;
 	}
 
 	private static int ExtractNumber(ReadOnlySpan<char> line)
 	{
 		var colonIdx = line.IndexOf(':');
 		if (colonIdx < 0) return 0;
-		return int.TryParse(line[(colonIdx + 1)..].Trim(), out var result) ? result : 0;
+		return int.TryParse(line[(colonIdx + 1)..].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var result)
+			? result
+			: 0;
 	}
 }

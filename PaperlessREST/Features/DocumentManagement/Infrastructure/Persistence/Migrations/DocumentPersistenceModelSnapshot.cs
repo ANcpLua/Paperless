@@ -12,7 +12,7 @@ internal class DocumentPersistenceModelSnapshot : ModelSnapshot
 	{
 #pragma warning disable 612, 618
 		modelBuilder
-			.HasAnnotation("ProductVersion", "10.0.0-rc.1.25451.107")
+			.HasAnnotation("ProductVersion", "11.0.1")
 			.HasAnnotation("Relational:MaxIdentifierLength", 63);
 
 		modelBuilder.HasPostgresEnum("document_status", [
@@ -20,7 +20,7 @@ internal class DocumentPersistenceModelSnapshot : ModelSnapshot
 		]);
 		modelBuilder.UseIdentityByDefaultColumns();
 
-		modelBuilder.Entity("PaperlessREST.DAL.DailyDocumentAccess", static b =>
+		modelBuilder.Entity("PaperlessREST.Features.DocumentManagement.Infrastructure.Persistence.DailyDocumentAccess", static b =>
 		{
 			b.Property<Guid>("Id")
 				.ValueGeneratedOnAdd()
@@ -28,8 +28,8 @@ internal class DocumentPersistenceModelSnapshot : ModelSnapshot
 				.HasColumnName("id")
 				.HasDefaultValueSql("gen_random_uuid()");
 
-			b.Property<int>("AccessCount")
-				.HasColumnType("integer")
+			b.Property<long>("AccessCount")
+				.HasColumnType("bigint")
 				.HasColumnName("access_count");
 
 			b.Property<Guid>("DocumentId")
@@ -56,7 +56,7 @@ internal class DocumentPersistenceModelSnapshot : ModelSnapshot
 			b.ToTable("daily_document_access", (string)null);
 		});
 
-		modelBuilder.Entity("PaperlessREST.DAL.DocumentEntity", static b =>
+		modelBuilder.Entity("PaperlessREST.Features.DocumentManagement.Infrastructure.Persistence.DocumentEntity", static b =>
 		{
 			b.Property<Guid>("Id")
 				.ValueGeneratedOnAdd()
@@ -110,9 +110,9 @@ internal class DocumentPersistenceModelSnapshot : ModelSnapshot
 			b.ToTable("documents", (string)null);
 		});
 
-		modelBuilder.Entity("PaperlessREST.DAL.DailyDocumentAccess", static b =>
+		modelBuilder.Entity("PaperlessREST.Features.DocumentManagement.Infrastructure.Persistence.DailyDocumentAccess", static b =>
 		{
-			b.HasOne("PaperlessREST.DAL.DocumentEntity", null)
+			b.HasOne("PaperlessREST.Features.DocumentManagement.Infrastructure.Persistence.DocumentEntity", null)
 				.WithMany()
 				.HasForeignKey("DocumentId")
 				.OnDelete(DeleteBehavior.Cascade)

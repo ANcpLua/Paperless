@@ -34,10 +34,14 @@ describe('NotificationService', () => {
     expect(svc.notifications()).toHaveLength(0);
   });
 
-  it('dismiss removes a specific notification by id', () => {
+  it('dismiss removes a specific notification by id and cancels its timer', () => {
+    const clearSpy = vi.spyOn(globalThis, 'clearTimeout');
     svc.show('a');
     svc.show('b');
     svc.dismiss(0);
+    expect(clearSpy).toHaveBeenCalledTimes(1);
     expect(svc.notifications().map((n) => n.message)).toEqual(['b']);
+    svc.dismiss(0); // already dismissed: no timer to clear
+    expect(clearSpy).toHaveBeenCalledTimes(1);
   });
 });

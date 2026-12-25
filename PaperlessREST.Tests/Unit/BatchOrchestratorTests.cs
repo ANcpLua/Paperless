@@ -572,6 +572,42 @@ public static class BatchOrchestratorTests
 					l.Message.Contains("Reclaiming orphaned", StringComparison.OrdinalIgnoreCase));
 		}
 
+		[Fact]
+		public async Task WildcardFilePattern_DoesNotReclaimOrphanAsNewFile()
+		{
+			// Arrange
+			await _fileSystem.File.WriteAllTextAsync(Path.Combine(InputPath, "orphan.xml.processing"), "<test/>",
+				TestContext.Current.CancellationToken);
+			CreateTestFile("fresh.xml");
+
+			_reportProcessor.Setup(p => p.ProcessAsync(
+					It.Is<string>(s => s.EndsWith("orphan.xml.processing", StringComparison.Ordinal)),
+					It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new ProcessingResult(1, 0));
+			_reportProcessor.Setup(p => p.ProcessAsync(
+					It.Is<string>(s => s.EndsWith("fresh.xml.processing", StringComparison.Ordinal)),
+					It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new ProcessingResult(1, 0));
+
+			BatchOptions wildcardOptions = CreateOptions() with { FilePattern = "*" };
+			BatchOrchestrator sut = new(
+				Options.Create(wildcardOptions),
+				_fileSystem,
+				_timeProvider.Object,
+				_reportProcessor.Object,
+				_logger);
+
+			// Act
+			await sut.ProcessAsync(CreateToken());
+
+			// Assert - orphan processed once, never double-renamed to .processing.processing
+			_fileSystem.Directory.GetFiles(InputPath).Should().BeEmpty();
+			_fileSystem.Directory.GetFiles(ArchivePath).Should().HaveCount(2);
+			_reportProcessor.Verify(p => p.ProcessAsync(
+				It.Is<string>(s => s.EndsWith(".processing.processing", StringComparison.Ordinal)),
+				It.IsAny<CancellationToken>()), Times.Never);
+		}
+
 		#endregion
 
 		#region Tests - Directory Creation

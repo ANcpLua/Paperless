@@ -84,6 +84,11 @@ public sealed class BatchOrchestrator(
 	{
 		foreach (var file in inputDir.EnumerateFiles(_opts.FilePattern))
 		{
+			if (file.Name.EndsWith(ProcessingExt, StringComparison.OrdinalIgnoreCase))
+			{
+				continue;
+			}
+
 			var claimedPath = $"{file.FullName}{ProcessingExt}";
 
 			try

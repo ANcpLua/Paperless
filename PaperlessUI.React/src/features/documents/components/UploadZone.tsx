@@ -32,6 +32,7 @@ export function UploadZone({ onFilesSelected }: UploadZoneProps) {
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     emit(event.target.files);
+    event.target.value = '';
   };
 
   const handleBrowse = () => {

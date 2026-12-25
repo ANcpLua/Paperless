@@ -70,12 +70,11 @@ public sealed class DatabaseFixture : IAsyncLifetime
 			.MapEnum<DocumentStatus>("document_status")
 			.Build();
 
+		services.AddSingleton(dataSource);
 		services.AddPooledDbContextFactory<DocumentPersistence>(options =>
 		{
 			options.UseNpgsql(dataSource, npgsql => npgsql.MapEnum<DocumentStatus>("document_status"));
 			options.EnableSensitiveDataLogging();
-			// Suppress pending model changes warning for test environment
-			options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
 		});
 
 		services.AddOptions<BatchOptions>()

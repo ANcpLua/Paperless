@@ -246,7 +246,8 @@ public sealed class ServiceCollectionExtensionsTests
 
 	private static WebApplicationBuilder CreateWiredBuilder(
 		string environment,
-		string minioEndpoint = "http://localhost:9000")
+		string minioEndpoint = "http://localhost:9000",
+		string elasticsearchUri = "http://localhost:9200")
 	{
 		var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 		{
@@ -261,7 +262,7 @@ public sealed class ServiceCollectionExtensionsTests
 			["Storage:Minio:AccessKey"] = "k",
 			["Storage:Minio:SecretKey"] = "s",
 			["Storage:Minio:BucketName"] = "b",
-			["Elasticsearch:Uri"] = "http://localhost:9200",
+			["Elasticsearch:Uri"] = elasticsearchUri,
 			["Elasticsearch:DefaultIndex"] = "docs",
 			["Batch:InputPath"] = "/in",
 			["Batch:ArchivePath"] = "/arch",
@@ -613,11 +614,58 @@ public sealed class ServiceCollectionExtensionsTests
 	public void AddDependencies_ApiExplorerOptions_SetsGroupNameFormatAndSubstituteApiVersionInUrl()
 	{
 		var builder = CreateWiredBuilder("Production");
-		var app = builder.Build();
+		using var app = builder.Build();
 
 		var opts = app.Services.GetRequiredService<IOptions<ApiExplorerOptions>>().Value;
 
 		opts.GroupNameFormat.Should().Be("'v'VVV");
 		opts.SubstituteApiVersionInUrl.Should().BeTrue();
+	}
+
+	[Theory]
+	[InlineData("ftp://elastic.local:9200")]
+	[InlineData("elastic.local:9200")]
+	public void AddDependencies_WithInvalidElasticsearchUri_RejectsOptions(string uri)
+	{
+		var builder = CreateWiredBuilder("Production", elasticsearchUri: uri);
+		using var app = builder.Build();
+		Action resolve = () => _ = app.Services.GetRequiredService<IOptions<ElasticsearchOptions>>().Value;
+
+		resolve.Should().Throw<OptionsValidationException>()
+			.WithMessage("*absolute HTTP or HTTPS URI*");
+	}
+
+	[Fact]
+	public void AddDependencies_RegistersNpgsqlDataSourceForDisposal()
+	{
+		var builder = CreateWiredBuilder("Production");
+		using var app = builder.Build();
+
+		app.Services.GetRequiredService<NpgsqlDataSource>().Should().NotBeNull();
+	}
+
+	[Fact]
+	public void CreateFixedWindowPartition_PartitionsByRemoteIpOrUnknownFallback()
+	{
+		DefaultHttpContext withIp = new();
+		withIp.Connection.RemoteIpAddress = IPAddress.Parse("192.0.2.10");
+		DefaultHttpContext withoutIp = new();
+
+		var ipPartition = PaperlessREST.Host.Extensions.ServiceCollectionExtensions.CreateFixedWindowPartition(withIp, 100, 10);
+		var unknownPartition = PaperlessREST.Host.Extensions.ServiceCollectionExtensions.CreateFixedWindowPartition(withoutIp, 20, 5);
+
+		ipPartition.PartitionKey.Should().Be("192.0.2.10");
+		unknownPartition.PartitionKey.Should().Be("unknown");
+	}
+
+	[Fact]
+	public async Task DocumentPersistence_ModelSnapshotMatchesCurrentModel_HasNoPendingModelChanges()
+	{
+		var builder = CreateWiredBuilder("Production");
+		await using var app = builder.Build();
+		var factory = app.Services.GetRequiredService<IDbContextFactory<DocumentPersistence>>();
+		await using var db = await factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
+
+		db.Database.HasPendingModelChanges().Should().BeFalse();
 	}
 }

@@ -87,6 +87,7 @@ public sealed class DocumentService(
 	IDocumentStorageService storage,
 	IDocumentSearchService search,
 	IRabbitMqPublisher publisher,
+	IOutputCacheStore outputCacheStore,
 	TimeProvider timeProvider,
 	ILogger<DocumentService> logger) : IDocumentService
 {
@@ -125,6 +126,7 @@ public sealed class DocumentService(
 			savedDocument.StoragePath,
 			savedDocument.CreatedAt);
 		await publisher.PublishOcrCommandAsync(ocrRequest);
+		await outputCacheStore.EvictByTagAsync(CachePolicies.DocumentsTag, cancellationToken);
 
 		logger.LogInformation("Document {DocumentId} uploaded successfully", savedDocument.Id);
 		return savedDocument;
@@ -160,6 +162,7 @@ public sealed class DocumentService(
 			return DocumentErrors.NotFound(id);
 		}
 
+		await outputCacheStore.EvictByTagAsync(CachePolicies.DocumentsTag, cancellationToken);
 		logger.LogInformation("Document {DocumentId} processed with status {Status}", id, document.Status);
 		return Result.Updated;
 	}
@@ -177,6 +180,7 @@ public sealed class DocumentService(
 			return DocumentErrors.NotFound(id);
 		}
 
+		await outputCacheStore.EvictByTagAsync(CachePolicies.DocumentsTag, cancellationToken);
 		logger.LogInformation("Document {DocumentId} updated with GenAI summary ({SummaryLength} chars)",
 			id, summary.Length);
 		return Result.Updated;
@@ -216,6 +220,7 @@ public sealed class DocumentService(
 		await search.DeleteAsync(id, cancellationToken);
 		await storage.DeleteAsync(document.StoragePath, cancellationToken);
 		await repository.DeleteAsync(id, cancellationToken);
+		await outputCacheStore.EvictByTagAsync(CachePolicies.DocumentsTag, cancellationToken);
 
 		logger.LogInformation("Document {DocumentId} deleted successfully", id);
 		return Result.Deleted;

@@ -15,16 +15,23 @@ export interface AppNotification {
 export class NotificationService {
   private static readonly AUTO_DISMISS_MS = 2000;
   private nextId = 0;
+  private readonly timers = new Map<number, ReturnType<typeof setTimeout>>();
 
   readonly notifications = signal<readonly AppNotification[]>([]);
 
   show(message: string, type: NotificationType = 'info'): void {
     const id = this.nextId++;
     this.notifications.update((list) => [...list, { id, message, type }]);
-    setTimeout(() => this.dismiss(id), NotificationService.AUTO_DISMISS_MS);
+    const timer = setTimeout(() => this.dismiss(id), NotificationService.AUTO_DISMISS_MS);
+    this.timers.set(id, timer);
   }
 
   dismiss(id: number): void {
+    const timer = this.timers.get(id);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      this.timers.delete(id);
+    }
     this.notifications.update((list) => list.filter((n) => n.id !== id));
   }
 }
