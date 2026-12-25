@@ -135,7 +135,7 @@ public sealed class SharedRestContainerFixture() : ContainerFixtureBase(usesPost
 
 				services.AddSingleton(dataSource);
 				services.AddPooledDbContextFactory<DocumentPersistence>(opts =>
-					opts.UseNpgsql(dataSource, npgsql => npgsql.MapEnum<DocumentStatus>("document_status")));
+					opts.UseNpgsql(dataSource));
 
 				services.RemoveAll<JobStorage>();
 				services.AddSingleton<JobStorage>(new MemoryStorage());
