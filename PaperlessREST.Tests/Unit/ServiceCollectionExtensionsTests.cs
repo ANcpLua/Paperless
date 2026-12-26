@@ -1,5 +1,6 @@
 using Asp.Versioning.ApiExplorer;
 using Hangfire.Common;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
@@ -639,9 +640,29 @@ public sealed class ServiceCollectionExtensionsTests
 	public void AddDependencies_RegistersNpgsqlDataSourceForDisposal()
 	{
 		var builder = CreateWiredBuilder("Production");
-		using var app = builder.Build();
+		NpgsqlDataSource dataSource;
+		using (var app = builder.Build())
+		{
+			dataSource = app.Services.GetRequiredService<NpgsqlDataSource>();
+			dataSource.Should().NotBeNull();
+		}
 
-		app.Services.GetRequiredService<NpgsqlDataSource>().Should().NotBeNull();
+		Action useAfterDispose = () => _ = dataSource.OpenConnection();
+		useAfterDispose.Should().Throw<ObjectDisposedException>();
+	}
+
+	[Fact]
+	public void AddDependencies_ConfiguresForwardedHeadersForReverseProxyRateLimiting()
+	{
+		var builder = CreateWiredBuilder("Production");
+		using var app = builder.Build();
+		var options = app.Services.GetRequiredService<IOptions<ForwardedHeadersOptions>>().Value;
+
+		options.ForwardedHeaders.Should().Be(
+			ForwardedHeaders.XForwardedFor |
+			ForwardedHeaders.XForwardedProto);
+		options.ForwardLimit.Should().Be(1);
+		options.KnownIPNetworks.Should().Contain(n => n.BaseAddress.Equals(IPAddress.Parse("172.16.0.0")) && n.PrefixLength == 12);
 	}
 
 	[Fact]

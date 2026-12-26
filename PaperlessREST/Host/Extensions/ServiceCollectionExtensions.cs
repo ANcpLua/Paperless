@@ -20,6 +20,7 @@ public static class ServiceCollectionExtensions
 
 		public void ConfigureMiddleware()
 		{
+			app.UseForwardedHeaders();
 			app.UseExceptionHandler();
 			app.UseStatusCodePages();
 			app.UseHttpLogging();
@@ -148,6 +149,17 @@ public static class ServiceCollectionExtensions
 			services.AddHealthChecks();
 			services.AddMapster();
 
+			// Honor X-Forwarded-For / X-Forwarded-Proto from reverse proxies on loopback or RFC 1918 / Docker bridge networks
+			// (such as docker/nginx.conf) so per-IP rate limiting partitions by client IP instead of the proxy address.
+			services.Configure<ForwardedHeadersOptions>(static options =>
+			{
+				options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+				options.ForwardLimit = 1;
+				options.KnownIPNetworks.Add(new System.Net.IPNetwork(IPAddress.Parse("10.0.0.0"), 8));
+				options.KnownIPNetworks.Add(new System.Net.IPNetwork(IPAddress.Parse("172.16.0.0"), 12));
+				options.KnownIPNetworks.Add(new System.Net.IPNetwork(IPAddress.Parse("192.168.0.0"), 16));
+			});
+
 			// Rate limiting with tiered per-IP policies
 			services.AddRateLimiter(static options =>
 			{
@@ -204,13 +216,12 @@ public static class ServiceCollectionExtensions
 
 		private IServiceCollection AddPostgres(IConfiguration config)
 		{
-			var dataSource = new NpgsqlDataSourceBuilder(config.GetConnectionString("PaperlessDb"))
+			var connectionString = config.GetConnectionString("PaperlessDb");
+			services.AddSingleton(_ => new NpgsqlDataSourceBuilder(connectionString)
 				.MapEnum<DocumentStatus>("document_status")
-				.Build();
-
-			services.AddSingleton(dataSource);
-			services.AddPooledDbContextFactory<DocumentPersistence>(opts =>
-				opts.UseNpgsql(dataSource, npgsql => npgsql.MapEnum<DocumentStatus>("document_status"))
+				.Build());
+			services.AddPooledDbContextFactory<DocumentPersistence>(static (sp, opts) =>
+				opts.UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>(), npgsql => npgsql.MapEnum<DocumentStatus>("document_status"))
 					.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
 
 			return services;
