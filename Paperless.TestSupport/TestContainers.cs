@@ -14,10 +14,11 @@ public static class TestContainers
 	private const string DefaultElasticsearchImage =
 		"docker.elastic.co/elasticsearch/elasticsearch:9.6.0@sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17";
 
+	// Rely on PostgreSqlBuilder's built-in pg_isready (--host localhost) wait strategy:
+	// UntilMessageIsLogged("database system is ready to accept connections") matches the temporary
+	// initdb server before entrypoint restarts Postgres, racing DatabaseFixture.MigrateAsync() into EOF.
 	public static PostgreSqlContainer Postgres() =>
 		new PostgreSqlBuilder(TestEnv.Image("POSTGRES_IMAGE", DefaultPostgresImage))
-			.WithWaitStrategy(Wait.ForUnixContainer()
-				.UntilMessageIsLogged("database system is ready to accept connections"))
 			.Build();
 
 	public static RabbitMqContainer RabbitMq() =>
