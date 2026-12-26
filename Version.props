@@ -94,7 +94,7 @@
     <!-- renovate: datasource=nuget depName=Fallout.Common -->
     <FalloutVersion>10.5.1</FalloutVersion>
     <!-- renovate: datasource=nuget depName=DotCov.Fallout -->
-    <DotCovFalloutVersion>4.8.2</DotCovFalloutVersion>
+    <DotCovFalloutVersion>4.8.3</DotCovFalloutVersion>
     <!-- renovate: datasource=nuget depName=NuGet.Packaging -->
     <NuGetVersion>8.0.1</NuGetVersion>
     <!-- renovate: datasource=nuget depName=GitVersion.Tool -->
