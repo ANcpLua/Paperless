@@ -33,7 +33,7 @@
     <!-- renovate: datasource=nuget depName=Elastic.Clients.Elasticsearch -->
     <ElasticClientsElasticsearchVersion>9.6.2</ElasticClientsElasticsearchVersion>
     <!-- renovate: datasource=nuget depName=ErrorOrX -->
-    <ErrorOrXVersion>7.3.2</ErrorOrXVersion>
+    <ErrorOrXVersion>7.3.3</ErrorOrXVersion>
     <!-- Hangfire + Hangfire.AspNetCore must move together (NU1107). -->
     <!-- renovate: datasource=nuget depName=Hangfire -->
     <HangfireVersion>1.8.25</HangfireVersion>
