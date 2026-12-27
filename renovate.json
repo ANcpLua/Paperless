@@ -68,6 +68,13 @@
         "@vitest/*"
       ],
       "allowedVersions": "<6"
+    },
+    {
+      "description": "GitVersion.Tool 7.x switched to .NET 10 RID-specific pointer packages (tools/any/any/DotnetToolSettings.xml with no gitversion.dll), which Fallout.Common 10.5.1 NuGetToolPathResolver cannot resolve (measured 2026-12-27); raise once Fallout resolves RID tool packages.",
+      "matchPackageNames": [
+        "GitVersion.Tool"
+      ],
+      "allowedVersions": "<7"
     }
   ]
 }

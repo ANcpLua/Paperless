@@ -113,18 +113,26 @@ public sealed class BatchOrchestrator(
 
 		var result = await processor.ProcessAsync(path, ct);
 
-		if (result.Value is Failure failure)
+		return result switch
 		{
-			var first = failure.Errors[0];
-			logger.LogError(
-				"File {File} quarantined: [{Code}] {Description}",
-				originalName, first.Code, first.Description);
+			Failure failure => QuarantineFile(path, originalName, failure),
+			Success<ProcessingResult>(var processed) => ArchiveFile(path, originalName, processed),
+		};
+	}
 
-			MoveFileOrThrow(path, _opts.ErrorPath, originalName, FailedExt);
-			return false;
-		}
+	private bool QuarantineFile(string path, string originalName, Failure failure)
+	{
+		var first = failure.Errors[0];
+		logger.LogError(
+			"File {File} quarantined: [{Code}] {Description}",
+			originalName, first.Code, first.Description);
 
-		var processed = result.SuccessValue;
+		MoveFileOrThrow(path, _opts.ErrorPath, originalName, FailedExt);
+		return false;
+	}
+
+	private bool ArchiveFile(string path, string originalName, ProcessingResult processed)
+	{
 		MoveFileOrThrow(path, _opts.ArchivePath, originalName);
 
 		logger.LogInformation(

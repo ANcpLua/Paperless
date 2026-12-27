@@ -17,23 +17,33 @@ public class OcrProcessor(
 		CancellationToken cancellationToken = default)
 	{
 		// Step 1: Download PDF from storage
-		ErrorOr<Stream> streamResult = await DownloadAsync(command.FilePath, cancellationToken);
-		if (streamResult.Value is Failure streamFailure)
+		return await DownloadAsync(command.FilePath, cancellationToken) switch
 		{
-			return streamFailure;
-		}
+			Failure streamFailure => streamFailure,
+			Success<Stream>(var stream) => await ExtractAndIndexAsync(command, stream, cancellationToken),
+		};
+	}
 
-		await using Stream stream = streamResult.SuccessValue;
+	private async Task<ErrorOr<OcrEvent>> ExtractAndIndexAsync(
+		OcrCommand command,
+		Stream stream,
+		CancellationToken cancellationToken)
+	{
+		await using Stream ownedStream = stream;
 
 		// Step 2: Extract text using OCR
-		ErrorOr<string> textResult = await pdfExtractor.ExtractTextAsync(stream, cancellationToken);
-		if (textResult.Value is Failure textFailure)
+		return await pdfExtractor.ExtractTextAsync(ownedStream, cancellationToken) switch
 		{
-			return textFailure;
-		}
+			Failure textFailure => textFailure,
+			Success<string>(var text) => await IndexAndCompleteAsync(command, text, cancellationToken),
+		};
+	}
 
-		string text = textResult.SuccessValue;
-
+	private async Task<ErrorOr<OcrEvent>> IndexAndCompleteAsync(
+		OcrCommand command,
+		string text,
+		CancellationToken cancellationToken)
+	{
 		// Step 3: Index document in search engine
 		await searchService.IndexDocumentAsync(
 			command.JobId,

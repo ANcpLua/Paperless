@@ -1,12 +1,20 @@
 <Project>
 
-	<!-- ANcpLua.NET.Sdk 6, pinned in global.json under msbuild-sdks: build and restore defaults, the language
-	     conventions (LangVersion, Nullable, ImplicitUsings, documentation files, warnings as errors in CI and Release),
-	     each only where a project sets none, and the shared rule set (docs/specs/shared-rule-set.md in
-	     ANcpLua/ANcpLua.NET.Sdk): what the compiler, the .NET analyzers and Rider report as a warning. Since 6.2 it adds
-	     its banned-API list (RS0030) with the analyzer it ships. It reaches every C# project of Paperless.slnx,
-	     Pipeline/Build.csproj included, and none of its settings reaches the two .esproj frontends. `dotnet fallout Warnings` fails on every warning or error under the set. -->
+	<!-- ANcpLua.NET.Sdk, pinned in global.json under msbuild-sdks: build and restore defaults, the language
+	     conventions (LangVersion, Nullable, ImplicitUsings, documentation files), each only where a project sets
+	     none, and the shared rule set (docs/specs/shared-rule-set.md in ANcpLua/ANcpLua.NET.Sdk): what the compiler,
+	     the .NET analyzers and Rider report as a warning. Since 6.2 it adds its banned-API list (RS0030) with the
+	     analyzer it ships. It reaches every C# project of Paperless.slnx, Pipeline/Build.csproj included, and none
+	     of its settings reaches the two .esproj frontends. `dotnet fallout Warnings` fails on every warning or error
+	     under the set. -->
 	<Sdk Name="ANcpLua.NET.Sdk" />
+
+	<!-- ANcpLua.NET.Sdk 7.0 stopped forcing TreatWarningsAsErrors/MSBuildTreatWarningsAsErrors globally;
+	     Paperless keeps strict warnings as errors in CI and Release. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' OR '$(CI)' == 'true'">
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
+	</PropertyGroup>
 
 	<!-- The global usings ANcpLua.NET.Sdk 5 added to every project with implicit usings: the code relies on all three
 	     (ExcludeFromCodeCoverage, CultureInfo, StringBuilder). Pipeline/Build.csproj turns implicit usings off, so they

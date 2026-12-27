@@ -38,43 +38,11 @@ public class OcrWorker(
 
 			ErrorOr<OcrEvent> result = await processor.ProcessDocumentAsync(request, cancellationToken);
 
-			if (result.Value is Failure failure)
+			await (result switch
 			{
-				Error error = failure.Errors[0];
-				logger.LogWarning(
-					"OCR job {JobId} failed: [{Code}] {Description}",
-					request.JobId,
-					error.Code,
-					error.Description
-				);
-
-				OcrEvent failedEvent = new(
-					request.JobId,
-					"Failed",
-					null,
-					timeProvider.GetUtcNow()
-				);
-
-				await publisher.PublishOcrEventAsync(failedEvent);
-				await consumer.AckAsync();
-				return;
-			}
-
-			OcrEvent ocrResult = result.SuccessValue;
-
-			// Publish the processor's result directly — reconstructing an OcrEvent with
-			// identical field values added no behavior and obscured the pass-through.
-			await publisher.PublishOcrEventAsync(ocrResult);
-
-			GenAICommand genAiCommand = new(request.JobId, ocrResult.Text!);
-			await publisher.PublishGenAICommandAsync(genAiCommand);
-
-			await consumer.AckAsync();
-
-			logger.LogInformation(
-				"Published OCR result for job {JobId}",
-				request.JobId
-			);
+				Failure failure => HandleFailureAsync(request, consumer, failure),
+				Success<OcrEvent>(var ocrResult) => HandleSuccessAsync(request, consumer, ocrResult),
+			});
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -90,5 +58,49 @@ public class OcrWorker(
 
 			await consumer.NackAsync();
 		}
+	}
+
+	private async Task HandleFailureAsync(
+		OcrCommand request,
+		IRabbitMqConsumer<OcrCommand> consumer,
+		Failure failure)
+	{
+		Error error = failure.Errors[0];
+		logger.LogWarning(
+			"OCR job {JobId} failed: [{Code}] {Description}",
+			request.JobId,
+			error.Code,
+			error.Description
+		);
+
+		OcrEvent failedEvent = new(
+			request.JobId,
+			"Failed",
+			null,
+			timeProvider.GetUtcNow()
+		);
+
+		await publisher.PublishOcrEventAsync(failedEvent);
+		await consumer.AckAsync();
+	}
+
+	private async Task HandleSuccessAsync(
+		OcrCommand request,
+		IRabbitMqConsumer<OcrCommand> consumer,
+		OcrEvent ocrResult)
+	{
+		// Publish the processor's result directly — reconstructing an OcrEvent with
+		// identical field values added no behavior and obscured the pass-through.
+		await publisher.PublishOcrEventAsync(ocrResult);
+
+		GenAICommand genAiCommand = new(request.JobId, ocrResult.Text!);
+		await publisher.PublishGenAICommandAsync(genAiCommand);
+
+		await consumer.AckAsync();
+
+		logger.LogInformation(
+			"Published OCR result for job {JobId}",
+			request.JobId
+		);
 	}
 }

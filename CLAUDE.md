@@ -139,7 +139,7 @@ Anti-patterns that fail the self-check:
 - **Fallout sets `DOTNET_ROLL_FORWARD=Major`** for the build process, and every process it starts inherits it. On a GitHub runner, which has the .NET 8 and 9 runtimes beside 10 and 11, `jb inspectcode` then stopped at its start with exit 134, "Could not load file or assembly 'System.Runtime, Version=10.0.0.0'" (2026-12-11); this Mac, without runtimes below 10, passed. `IWarnings` starts `ref` without the variable; a new target that starts jb or another .NET tool does the same.
 - **Gemini placeholder key**: `.env.test` ships `GEMINI__APIKEY=test-gemini-key-placeholder`. The integration test must mock `ITextSummarizer` (`FakeTextSummarizer` in `PaperlessServices.Tests/Integration/`), not hit the real API.
 - **`.NET 11.0.100` Debug `StaticWebAssets` in `PaperlessREST.Tests`**: `PaperlessREST.Tests.csproj` sets `<StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>` to avoid a Debug `BlazorWeb.HotReload` JSModule build error when referencing a Web SDK project.
-- **C# 15 union `ErrorOr<T>` + `CA1508` / `EOE037`**: use `if (result.Value is Failure failure) return failure;` and `result.SuccessValue` rather than `result is Failure` (triggers false-positive `CA1508`) or raw `.Value` (flagged by `EOE037`).
+- **C# 15 union `ErrorOr<T>` + `WD7005` / `CA1508` / `EOE037`**: match `ErrorOr<T>` with an exhaustive `switch` expression over its cases (`Failure failure => ...`, `Success<T>(var value) => ...`) rather than `result.Value is Failure` (flagged by `WD7005` in `ANcpLua.Ward` 1.0.2+, bundled by `ANcpLua.NET.Sdk` 7.0.2+, checked 2026-12-27), `result is Failure` (triggers false-positive `CA1508`), or raw `.Value` (flagged by `EOE037`). `result.IsError` checks and `.SuccessValue` reads are not flagged by `WD7005` (and test projects are exempt from `WD7005`).
 - **ANcpLua.NET.Sdk in Dockerfiles**: the root `Directory.Build.props` names `ANcpLua.NET.Sdk` (version pinned in `global.json` msbuild-sdks) and holds the global usings the code relies on. For docker builds, `global.json` + `nuget.config` + `Directory.Build.props` + `Directory.Packages.props` + `Version.props` must be COPYed into the build context BEFORE `dotnet restore`: without `Directory.Build.props` a project builds without the SDK's defaults and the global usings, and without `global.json` the SDK resolver errors with "Could not resolve SDK". Both .NET Dockerfiles (`PaperlessREST/Dockerfile` and `PaperlessServices/Dockerfile`) do this; if you copy a Dockerfile for a new project, preserve those COPY lines.
 
 ## Rating-Matrix mapping (course grading)
@@ -160,7 +160,7 @@ Anti-patterns that fail the self-check:
 | Packaging | `compose.yaml` + Dockerfiles for `PaperlessREST`, `PaperlessServices`, and `PaperlessUI.Angular` |
 | Loose Coupling | every cross-layer call is interface-mediated |
 | Mapper | Mapster (`MapsterExtensions.Generator`) |
-| DI | `IServiceCollection` extension methods per feature |
+| DI | `IServiceCollection` extension methods in `PaperlessREST/Host/Extensions/ServiceCollectionExtensions.cs` and `PaperlessServices/Host/Extensions/ServiceCollectionExtensions.cs` |
 | DAL | EF Core 11 + repository pattern (`IDocumentRepository`) |
 | BL | `DocumentService`, `OcrProcessor`, GenAI worker |
 | Trunk-based / CI / Docs | `.github/workflows/ci.yml`, branch-protected `main`, this file |

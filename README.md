@@ -166,7 +166,7 @@ The course rubric in [`docs/99_Reference/Rating-Matrix/`](docs/99_Reference/Rati
 | **Packaging** | `compose.yaml` + Dockerfiles for REST, Services, and the Angular nginx image |
 | **Loose Coupling** | every cross-layer call is interface-mediated |
 | **Mapper** | Mapster (`MapsterExtensions.Generator`) |
-| **DI** | `IServiceCollection` extension methods per feature |
+| **DI** | `IServiceCollection` extension methods in `PaperlessREST/Host/Extensions/ServiceCollectionExtensions.cs` and `PaperlessServices/Host/Extensions/ServiceCollectionExtensions.cs` |
 | **DAL** | EF Core 11 + repository pattern (`IDocumentRepository`) |
 | **BL** | `DocumentService`, `OcrProcessor`, GenAI worker |
 | **GitFlow / Issues / CI / Docs** | this README + `.github/workflows/ci.yml` + branch-protected `main` |

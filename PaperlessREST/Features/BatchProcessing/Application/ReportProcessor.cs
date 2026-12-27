@@ -12,14 +12,18 @@ public sealed class ReportProcessor(
 
 	public async Task<ErrorOr<ProcessingResult>> ProcessAsync(string path, CancellationToken ct)
 	{
-		var parseResult = await ParseAndValidateXmlAsync(path);
-		if (parseResult.Value is Failure failure)
+		return await ParseAndValidateXmlAsync(path) switch
 		{
-			return failure;
-		}
+			Failure failure => failure,
+			Success<(AccessReportDto Dto, DateOnly Date)>((var dto, var date)) => await PersistReportAsync(dto, date, ct),
+		};
+	}
 
-		var (dto, date) = parseResult.SuccessValue;
-
+	private async Task<ErrorOr<ProcessingResult>> PersistReportAsync(
+		AccessReportDto dto,
+		DateOnly date,
+		CancellationToken ct)
+	{
 		if (dto.Documents.Count is 0)
 		{
 			logger.LogInformation("Report for {Date} contains no documents", date);
