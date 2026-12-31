@@ -18,9 +18,9 @@
     <!-- renovate: datasource=nuget depName=Asp.Versioning.Http.Client -->
     <AspVersioningHttpClientVersion>10.2.0</AspVersioningHttpClientVersion>
     <!-- renovate: datasource=nuget depName=Asp.Versioning.Mvc.ApiExplorer -->
-    <AspVersioningMvcApiExplorerVersion>10.2.1</AspVersioningMvcApiExplorerVersion>
+    <AspVersioningMvcApiExplorerVersion>10.2.3</AspVersioningMvcApiExplorerVersion>
     <!-- renovate: datasource=nuget depName=Asp.Versioning.Http -->
-    <AspVersioningHttpVersion>10.2.3</AspVersioningHttpVersion>
+    <AspVersioningHttpVersion>10.2.4</AspVersioningHttpVersion>
     <!-- renovate: datasource=nuget depName=AspNetCore.HealthChecks.NpgSql -->
     <AspNetCoreHealthChecksVersion>9.0.0</AspNetCoreHealthChecksVersion>
   </PropertyGroup>
