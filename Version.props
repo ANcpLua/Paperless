@@ -159,7 +159,7 @@
     <!-- renovate: datasource=nuget depName=Serilog.Sinks.File -->
     <SerilogSinksFileVersion>8.0.0</SerilogSinksFileVersion>
     <!-- renovate: datasource=nuget depName=SharpCompress -->
-    <SharpCompressVersion>0.50.12</SharpCompressVersion>
+    <SharpCompressVersion>0.51.0</SharpCompressVersion>
     <!-- renovate: datasource=nuget depName=YamlDotNet -->
     <YamlDotNetVersion>18.1.2</YamlDotNetVersion>
   </PropertyGroup>
